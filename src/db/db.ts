@@ -217,6 +217,20 @@ export interface Purchase {
   usedFor?: string
 }
 
+/** A duel the learner sent or answered (Duelo por link), kept for the history on the Caravana screen. */
+export interface DuelRecord {
+  id?: number
+  duelId: string
+  role: 'sent' | 'received'
+  /** The challenger's name, for a duel the learner answered. */
+  opponent?: string
+  mine: number
+  /** The challenger's score, for a duel the learner answered. */
+  theirs?: number
+  total: number
+  at: Date
+}
+
 export class WordTripDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>
   settings!: EntityTable<Settings, 'id'>
@@ -233,6 +247,7 @@ export class WordTripDB extends Dexie {
   workshops!: EntityTable<WorkshopSession, 'id'>
   schoolLessons!: EntityTable<SchoolLesson, 'id'>
   purchases!: EntityTable<Purchase, 'id'>
+  duels!: EntityTable<DuelRecord, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -263,6 +278,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(6).stores({
       purchases: '++id, itemId, at',
+    })
+    this.version(7).stores({
+      duels: '++id, duelId, at',
     })
   }
 }
