@@ -1,3 +1,4 @@
+import { STORIES, type CityStory } from '../content/en/stories.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -96,6 +97,7 @@ export default function Boss() {
     <section className="screen">
       <p className="eyebrow">Fase {city.number} · {city.name}</p>
       <h1>⚔️ {title}</h1>
+      {STORIES[city.phaseId] && <BossCharacter story={STORIES[city.phaseId]} />}
       <div className="card boss-intro">
         <p>{border
           ? `O último desafio do trecho ${LEGS[legIndex]?.name ?? ''} antes de cruzar a fronteira: ${count} perguntas com palavras de todas as cidades do trecho.`
@@ -192,6 +194,11 @@ function BossResult({ cities, cityIndex, border, answers, passed, correct, rewar
     <section className="screen">
       <h1>{passed ? '🏆 Chefão vencido!' : '💥 Não foi dessa vez'}</h1>
       <div className="card">
+        {STORIES[city.phaseId] && (
+          <p className="muted">
+            {STORIES[city.phaseId].boss.icon} {passed ? `Você venceu ${STORIES[city.phaseId].boss.name}!` : `${STORIES[city.phaseId].boss.name} venceu desta vez. Revise e volte para a revanche.`}
+          </p>
+        )}
         <p><strong>{correct}</strong> de {answers.length} acertos (precisava de {passMark(answers.length)}).</p>
         {passed ? (
           <>
@@ -218,5 +225,18 @@ function BossResult({ cities, cityIndex, border, answers, passed, correct, rewar
         <Link className={`button ${retryNow ? '' : 'primary'}`} to="/mapa">Voltar ao mapa</Link>
       </div>
     </section>
+  )
+}
+
+function BossCharacter({ story }: { story: CityStory }) {
+  return (
+    <div className="card boss-character">
+      <span className="boss-character-icon" aria-hidden="true">{story.boss.icon}</span>
+      <div>
+        <p className="muted">Seu adversário</p>
+        <strong>{story.boss.name}</strong>
+        <p>{story.boss.about}</p>
+      </div>
+    </div>
   )
 }

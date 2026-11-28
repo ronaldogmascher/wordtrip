@@ -124,9 +124,11 @@ button.icon { border: 0; background: none; font-size: 1.2rem; padding: 0 4px; }
 .verb-forms { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
 .verb-forms-title { font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .verb-forms-title .badge { margin: 0; }
-.verb-forms dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-.verb-forms dt { font-size: 0.75rem; color: var(--muted); }
-.verb-forms dd { margin: 0; font-weight: 600; }
+.verb-forms dl { margin: 0; display: flex; flex-direction: column; }
+.verb-forms dl > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border); }
+.verb-forms dl > div:first-child { border-top: none; }
+.verb-forms dt { font-size: 0.8rem; font-weight: 600; color: var(--primary); }
+.verb-forms dd { margin: 0; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 
 .settings-group { display: flex; flex-direction: column; gap: 8px; }
 .toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
@@ -379,7 +381,7 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .ipa-options-pair { grid-template-columns: 1fr 1fr; }
 .ipa-options-pair .choice { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 1.4rem; padding: 16px 4px; }
 .verb-form-say { border: none; background: none; color: var(--text); font: inherit; font-weight: 600; padding: 4px 0; min-height: 32px; cursor: pointer; text-align: left; }
-.verb-form-ipa { display: block; font-weight: 400; color: var(--muted); font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', serif; font-size: 0.9rem; }
+.verb-form-ipa { font-weight: 400; color: var(--muted); font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', serif; font-size: 0.9rem; }
 .word-related p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; text-align: left; }
 .word-chip { display: inline-flex; align-items: center; gap: 4px; }
 .word-chip-ipa { font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', serif; }
@@ -404,3 +406,14 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .topic-stats { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 12px; }
 .topic-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; text-align: left; }
 .stat-icon { font-size: 1rem; vertical-align: middle; }
+
+/* City stories: boss character and curiosity */
+.boss-character { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--primary); }
+.boss-character-icon { font-size: 2.6rem; line-height: 1; }
+.boss-character p { margin: 2px 0; }
+.info-button { border: 1px solid var(--primary); color: var(--primary); background: var(--surface); border-radius: 999px; width: 30px; height: 30px; margin-left: 6px; font-weight: 700; cursor: pointer; vertical-align: middle; }
+.info-button[aria-expanded="true"] { background: var(--primary); color: #fff; }
+.curiosity { background: var(--bg); border-radius: 12px; padding: 8px 10px; margin: 6px 0; }
+.curiosity-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.segmented.small button { padding: 4px 10px; min-height: 32px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; }
+.trail-boss-name { font-weight: 600; }

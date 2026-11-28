@@ -1,0 +1,183 @@
+// The story of each city: its boss (a fictional local character) and a curiosity about the place,
+// in Portuguese and English. Shown on the boss screen and in the ⓘ of the city on the map.
+
+export interface CityStory {
+  boss: {
+    name: string
+    /** Who the boss is and how they challenge the traveler, in Portuguese. */
+    about: string
+    icon: string
+  }
+  curiosity: { pt: string; en: string }
+}
+
+export const STORIES: Record<string, CityStory> = {
+  'en:a1:01': {
+    boss: { name: 'Dona Neide, a vizinha curiosa', icon: '👵', about: 'Ela só deixa o motorhome sair da rua depois de ouvir tudo sobre a viagem. E quer ouvir em inglês!' },
+    curiosity: {
+      pt: 'O inglês e o português têm milhares de palavras parecidas, os chamados cognatos: hospital, animal, chocolate, problem, important… Você já sabe mais inglês do que imagina.',
+      en: 'English and Portuguese share thousands of similar words, called cognates: hospital, animal, chocolate, problem, important… You already know more English than you think.',
+    },
+  },
+  'en:a1:02': {
+    boss: { name: 'Seu Jorge do Pastel', icon: '🥟', about: 'Feirante há 30 anos, ele desafia os fregueses na barraca de pastel com caldo de cana. Quem erra paga o pastel.' },
+    curiosity: {
+      pt: 'Aos domingos, a Avenida Paulista fecha para os carros e vira uma grande área de lazer, com música, bicicletas e artistas de rua.',
+      en: 'On Sundays, Paulista Avenue closes to cars and becomes a big open space for people, with music, bikes and street artists.',
+    },
+  },
+  'en:a1:03': {
+    boss: { name: 'Zé do Pandeiro', icon: '🪘', about: 'Sambista das noites da Lapa. Cada resposta certa vale um compasso de samba; cada erro, uma batida fora do ritmo.' },
+    curiosity: {
+      pt: 'O Cristo Redentor foi inaugurado em 1931. Tem 30 metros de altura, mais 8 de pedestal, e foi eleito uma das Sete Maravilhas do Mundo Moderno em 2007.',
+      en: 'Christ the Redeemer opened in 1931. It is 30 meters tall, plus an 8-meter base, and in 2007 it was named one of the New Seven Wonders of the World.',
+    },
+  },
+  'en:a1:04': {
+    boss: { name: 'Seu Tonico, o sineiro', icon: '🔔', about: 'Guarda as igrejas barrocas há décadas e toca o sino a cada resposta errada. Dizem que ele conhece todas as ladeiras da cidade.' },
+    curiosity: {
+      pt: 'Ouro Preto foi a capital de Minas Gerais até 1897 e, em 1980, virou o primeiro lugar do Brasil a ser Patrimônio Mundial da UNESCO.',
+      en: 'Ouro Preto was the capital of Minas Gerais until 1897. In 1980, it became the first place in Brazil on the UNESCO World Heritage list.',
+    },
+  },
+  'en:a1:05': {
+    boss: { name: 'Mestra Dandara', icon: '🤸', about: 'Comanda a roda de capoeira no Pelourinho. O desafio acontece no ritmo do berimbau: quem hesita, sai da roda.' },
+    curiosity: {
+      pt: 'Salvador foi a primeira capital do Brasil, de 1549 a 1763. O Pelourinho, seu centro histórico, é Patrimônio Mundial da UNESCO.',
+      en: 'Salvador was the first capital of Brazil, from 1549 to 1763. Pelourinho, its historic center, is a UNESCO World Heritage Site.',
+    },
+  },
+  'en:a1:06': {
+    boss: { name: 'Seu Raimundo, o pescador das lagoas', icon: '🎣', about: 'Ele só leva você de barco pelo rio Preguiças se acertar as perguntas. Conhece cada duna pelo nome.' },
+    curiosity: {
+      pt: 'Os Lençóis Maranhenses não são um deserto: chove muito no começo do ano, e é a água da chuva que forma as lagoas entre as dunas. A melhor época para ver as lagoas cheias vai de junho a setembro.',
+      en: 'Lençóis Maranhenses is not a desert: it rains a lot at the start of the year, and the rain fills the lagoons between the dunes. The best time to see them full is from June to September.',
+    },
+  },
+  'en:a1:07': {
+    boss: { name: 'Capitã Iara, guarda do parque marinho', icon: '🐬', about: 'Protege os golfinhos e as tartarugas da ilha e só deixa mergulhar quem mostra que sabe as palavras.' },
+    curiosity: {
+      pt: 'A Baía do Sancho, em Fernando de Noronha, já foi eleita várias vezes a melhor praia do mundo. Para proteger a natureza, o número de visitantes na ilha é controlado.',
+      en: 'Sancho Bay, in Fernando de Noronha, has been voted the best beach in the world many times. To protect nature, the number of visitors on the island is limited.',
+    },
+  },
+  'en:a1:08': {
+    boss: { name: 'O Boto-cor-de-rosa', icon: '🐬', about: 'Na lenda amazônica, ele vira um moço elegante de chapéu branco e aparece nas festas. Aqui, ele testa os visitantes antes de voltar para o rio.' },
+    curiosity: {
+      pt: 'O Teatro Amazonas foi inaugurado em 1896, no tempo da borracha, com materiais trazidos da Europa. Perto de Manaus, o rio Negro e o Solimões correm lado a lado sem se misturar: é o Encontro das Águas.',
+      en: 'The Amazon Theatre opened in 1896, during the rubber boom, with materials brought from Europe. Near Manaus, the Negro and Solimões rivers run side by side without mixing: the Meeting of the Waters.',
+    },
+  },
+  'en:a1:09': {
+    boss: { name: 'Tião da Comitiva', icon: '🤠', about: 'Peão pantaneiro, atravessa o gado pelos campos alagados. Você vai junto, mas só se responder certo no caminho.' },
+    curiosity: {
+      pt: 'O Pantanal é a maior planície alagável do mundo. O tuiuiú, uma ave de pescoço preto e vermelho, é o símbolo da região.',
+      en: 'The Pantanal is the largest tropical wetland in the world. The jabiru, a bird with a black and red neck, is the symbol of the region.',
+    },
+  },
+  'en:a1:10': {
+    boss: { name: 'Kauã, guia de flutuação', icon: '🤿', about: 'Só libera o rio para quem souber as palavras. Ele diz que a água é tão clara que dá para ler os pensamentos dos peixes.' },
+    curiosity: {
+      pt: 'A água dos rios de Bonito é muito transparente porque o calcário do solo segura as partículas de terra. Dá para ver os peixes a vários metros de profundidade.',
+      en: 'The rivers in Bonito are very clear because the limestone in the ground holds the dirt particles. You can see fish several meters deep.',
+    },
+  },
+  'en:a1:11': {
+    boss: { name: 'DJ Marola', icon: '🎧', about: 'O rei da balada da orla. O desafio é na pista: cada acerto aumenta o volume, cada erro arranha o disco.' },
+    curiosity: {
+      pt: 'Em 2021, a faixa de areia da praia central de Balneário Camboriú foi alargada de cerca de 25 para 70 metros, porque os prédios altos faziam sombra na praia à tarde.',
+      en: 'In 2021, the main beach in Balneário Camboriú was widened from about 25 to 70 meters, because the tall buildings covered the sand with shade in the afternoon.',
+    },
+  },
+  'en:a1:12': {
+    boss: { name: 'Fiscal Bento, da aduana', icon: '🛂', about: 'O chefão de fronteira: confere o passaporte, a bagagem e todo o inglês que você aprendeu no Brasil antes de liberar a saída.' },
+    curiosity: {
+      pt: 'As Cataratas do Iguaçu têm cerca de 275 quedas. A maior é a Garganta do Diabo. Foz do Iguaçu fica na Tríplice Fronteira, onde o Brasil encontra a Argentina e o Paraguai.',
+      en: 'Iguazu Falls has about 275 waterfalls. The biggest one is the Devil’s Throat. Foz do Iguaçu is on the Triple Frontier, where Brazil meets Argentina and Paraguay.',
+    },
+  },
+  'en:a2:01': {
+    boss: { name: 'Don Carlitos', icon: '💃', about: 'Dançarino de tango em San Telmo. Cada pergunta é um passo da dança, e ele não perdoa quem pisa no pé.' },
+    curiosity: {
+      pt: 'O tango nasceu nos bairros do porto de Buenos Aires e Montevidéu no fim do século XIX. Em 2009, virou Patrimônio Cultural Imaterial da Humanidade.',
+      en: 'Tango was born in the port neighborhoods of Buenos Aires and Montevideo at the end of the 19th century. In 2009, UNESCO added it to the list of Intangible Cultural Heritage.',
+    },
+  },
+  'en:a2:02': {
+    boss: { name: 'Mestre Hans, o chocolateiro', icon: '🍫', about: 'Dá um pedaço de chocolate para cada acerto. Para cada erro, ele come um na sua frente.' },
+    curiosity: {
+      pt: 'Bariloche cresceu com imigrantes alemães, suíços e austríacos. Com as montanhas, os lagos e o chocolate, ganhou o apelido de "Suíça argentina".',
+      en: 'Bariloche grew with German, Swiss and Austrian immigrants. With its mountains, lakes and chocolate, it got the nickname "the Argentine Switzerland".',
+    },
+  },
+  'en:a2:03': {
+    boss: { name: 'Ramón, o gaúcho da estância', icon: '🐎', about: 'Desafia os viajantes perto da fogueira, com chimarrão na mão e o vento da Patagônia nas costas.' },
+    curiosity: {
+      pt: 'A geleira Perito Moreno tem uma parede de gelo de cerca de 60 metros acima da água. De tempos em tempos, blocos enormes se soltam e caem no lago com um estrondo.',
+      en: 'The Perito Moreno Glacier has a wall of ice about 60 meters above the water. Now and then, huge blocks break off and fall into the lake with a loud crash.',
+    },
+  },
+  'en:a2:04': {
+    boss: { name: 'Dona Carmen das empanadas', icon: '🥟', about: 'Só vende empanada para quem pedir em inglês. E as dela são as melhores do Mercado Central.' },
+    curiosity: {
+      pt: 'O Chile tem cerca de 4.300 km de comprimento e, em média, só 180 km de largura. De Santiago, dá para ver a Cordilheira dos Andes logo ali.',
+      en: 'Chile is about 4,300 km long but, on average, only 180 km wide. From Santiago, you can see the Andes mountains very close.',
+    },
+  },
+  'en:a2:05': {
+    boss: { name: 'Diego, o astrônomo', icon: '🔭', about: 'O desafio é de madrugada, olhando as estrelas. Para cada resposta certa, ele mostra uma constelação nova.' },
+    curiosity: {
+      pt: 'O Atacama é o deserto não polar mais seco do mundo. O céu limpo atrai alguns dos maiores observatórios do planeta, como o ALMA.',
+      en: 'The Atacama is the driest non-polar desert in the world. Its clear sky brings some of the biggest observatories on the planet, like ALMA.',
+    },
+  },
+  'en:a2:06': {
+    boss: { name: 'Dom Evaristo, o mineiro de sal', icon: '⛏️', about: 'Corta blocos de sal há 40 anos. As perguntas dele são duras como o chão do salar.' },
+    curiosity: {
+      pt: 'O Salar de Uyuni é o maior deserto de sal do mundo, com cerca de 10.000 km². Na época das chuvas, uma camada fina de água transforma o salar num espelho gigante.',
+      en: 'Salar de Uyuni is the largest salt flat in the world, about 10,000 km². In the rainy season, a thin layer of water turns it into a giant mirror.',
+    },
+  },
+  'en:a2:07': {
+    boss: { name: 'Amaru, guardião inca', icon: '🏔️', about: 'Protege a cidade sagrada e só deixa entrar quem prova que aprendeu. Amaru quer dizer "serpente" em quéchua.' },
+    curiosity: {
+      pt: 'Machu Picchu foi construída no século XV com pedras encaixadas sem argamassa, tão bem que nem uma lâmina passa entre elas. O mundo só conheceu a cidade em 1911.',
+      en: 'Machu Picchu was built in the 15th century with stones that fit together without mortar, so well that not even a blade fits between them. The world only learned about it in 1911.',
+    },
+  },
+  'en:a2:08': {
+    boss: { name: 'Chef Rosa do ceviche', icon: '👩‍🍳', about: 'O desafio é na cozinha dela: limão, peixe fresco, pimenta e perguntas rápidas como uma faca afiada.' },
+    curiosity: {
+      pt: 'Quase nunca chove em Lima, apesar da neblina frequente. O ceviche é tão importante que é patrimônio cultural do Peru e tem até um dia nacional.',
+      en: 'It almost never rains in Lima, even with the frequent fog. Ceviche is so important that it is part of Peru’s cultural heritage and even has a national day.',
+    },
+  },
+  'en:a2:09': {
+    boss: { name: 'Vovó Tartaruga', icon: '🐢', about: 'Tem mais de 100 anos e já viu muito viajante passar. É lenta, mas não perdoa erro.' },
+    curiosity: {
+      pt: 'Charles Darwin visitou as Ilhas Galápagos em 1835, e o que viu ali ajudou a criar a teoria da evolução. As tartarugas gigantes das ilhas podem viver mais de 100 anos.',
+      en: 'Charles Darwin visited the Galápagos Islands in 1835, and what he saw there helped him create the theory of evolution. The giant tortoises can live more than 100 years.',
+    },
+  },
+  'en:a2:10': {
+    boss: { name: 'Don Arturo, o silletero', icon: '💐', about: 'Carrega flores nas costas na Feira das Flores e perguntas na ponta da língua.' },
+    curiosity: {
+      pt: 'Medellín é chamada de "cidade da eterna primavera" por causa do clima ameno o ano todo. Na Comuna 13, escadas rolantes ao ar livre ajudaram a transformar o bairro.',
+      en: 'Medellín is called "the city of eternal spring" because of its mild weather all year. In Comuna 13, outdoor escalators helped change the neighborhood.',
+    },
+  },
+  'en:a2:11': {
+    boss: { name: 'Doña Fátima, a palenquera', icon: '🍍', about: 'Com o vestido colorido e a bacia de frutas na cabeça, ela desafia os turistas nas ruas da cidade murada.' },
+    curiosity: {
+      pt: 'As muralhas de Cartagena têm cerca de 11 km e foram construídas para proteger a cidade dos ataques de piratas. As palenqueras vêm de San Basilio de Palenque, uma comunidade fundada por africanos que fugiram da escravidão.',
+      en: 'The walls of Cartagena are about 11 km long and were built to protect the city from pirate attacks. The palenqueras come from San Basilio de Palenque, a community founded by Africans who escaped slavery.',
+    },
+  },
+  'en:a2:12': {
+    boss: { name: 'Capitã Marina, piloto do canal', icon: '⚓', about: 'O chefão de fronteira: ela leva o motorhome pelas eclusas, mas só se você provar todo o inglês da América do Sul.' },
+    curiosity: {
+      pt: 'No Canal do Panamá, os navios sobem cerca de 26 metros pelas eclusas até o Lago Gatún e depois descem do outro lado. O canal foi inaugurado em 1914 e liga o Atlântico ao Pacífico.',
+      en: 'In the Panama Canal, ships go up about 26 meters through the locks to Gatún Lake and then down on the other side. The canal opened in 1914 and connects the Atlantic to the Pacific.',
+    },
+  },
+}

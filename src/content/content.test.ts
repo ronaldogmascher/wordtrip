@@ -55,3 +55,17 @@ describe('verb forms', () => {
     for (const s of allSenses().filter((s) => s.pos === 'verb')) expect(s.forms, s.id).toBeDefined()
   })
 })
+
+describe('city stories', () => {
+  it('gives every available city a boss and a curiosity in both languages', async () => {
+    const { STORIES } = await import('./en/stories.ts')
+    const { allCities } = await import('./en/journey.ts')
+    for (const city of allCities.filter((c) => c.available)) {
+      const story = STORIES[city.phaseId]
+      expect(story, city.name).toBeTruthy()
+      expect(story.boss.name.length).toBeGreaterThan(3)
+      expect(story.curiosity.pt.length).toBeGreaterThan(40)
+      expect(story.curiosity.en.length).toBeGreaterThan(40)
+    }
+  })
+})
