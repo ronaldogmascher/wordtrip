@@ -76,6 +76,10 @@ export default function Manual() {
           <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
         </details>
         <details>
+          <summary>🔥 Calendário da sequência</summary>
+          <p>No Início, o calendário do mês mostra os seus dias seguidos de estudo. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até você estudar. Os dias antes do seu primeiro estudo ficam em branco.</p>
+        </details>
+        <details>
           <summary>🏪 Parada no posto (a lojinha)</summary>
           <p>Na <strong>lojinha do posto</strong> (no Início e no fim do Mapa) o combustível vira compras. A rota é sempre de graça: a lojinha só vende o que fica fora dela. Dicas e tradução nunca custam ⛽.</p>
           <ul>

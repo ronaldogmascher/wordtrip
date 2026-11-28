@@ -79,3 +79,25 @@ describe('pack progress', () => {
     expect(packProgress(pack, most.slice(0, 23)).bossReady).toBe(false)
   })
 })
+
+describe('streak calendar', () => {
+  it('marks this month with done, spare, missed and today, starting on Sunday', async () => {
+    const { monthCalendar } = await import('./stats.ts')
+    // 2026-11-28 is a Saturday; November 2026 starts on a Sunday.
+    const weeks = monthCalendar([studyDay(0), studyDay(3), studyDay(5)], new Set([ago(4)]), now)
+    const cells = weeks.flat()
+    expect(weeks.every((w) => w.length === 7)).toBe(true)
+    expect(cells[0]?.day).toBe(1)
+    const status = (n: number) => cells.find((c) => c?.date === ago(n))?.status
+    expect(status(0)).toBe('done')
+    expect(status(1)).toBe('missed')
+    expect(status(4)).toBe('spare')
+    expect(status(6)).toBe('before')
+    expect(cells.find((c) => c?.day === 30)?.status).toBe('future')
+  })
+
+  it('shows today as pending until there is study', async () => {
+    const { monthCalendar } = await import('./stats.ts')
+    expect(monthCalendar([studyDay(1)], new Set(), now).flat().find((c) => c?.date === ago(0))?.status).toBe('today')
+  })
+})

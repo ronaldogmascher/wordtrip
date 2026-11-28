@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import Info, { InfoIcon } from '../components/Info.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
+import StreakCalendar from '../components/StreakCalendar.tsx'
 import { phases } from '../content/index.ts'
 import { db, getSettings } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
@@ -68,6 +69,8 @@ export default function Home() {
           </div>
         )}
       </header>
+
+      {trip && !trip.needsLicense && <StreakCalendar />}
 
       {trip?.needsLicense && (
         <div className="card school-gate">
