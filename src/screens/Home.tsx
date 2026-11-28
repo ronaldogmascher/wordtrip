@@ -14,7 +14,7 @@ import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
 import { backupDue } from '../db/backup.ts'
 import { levelOf, routeProgress, totalKm } from '../game/progress.ts'
-import { fmt, fuelLeft } from '../game/shop.ts'
+import { fmt, fuelLeft, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 import { pickWeakWords, workshopReason, type WorkshopReason } from '../workshop/workshop.ts'
 import { dayPlan, localDate } from '../study/session.ts'
 
@@ -39,7 +39,7 @@ export default function Home() {
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, fuel: fuelLeft(days, purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, fuel: fuelLeft(days, purchases), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: !!profile?.level && OFFERS_PLACEMENT.includes(profile.level) && placementState(bosses) === 'open'
         && !bosses.some((b) => b.passed && b.phaseId.startsWith('en:')),
@@ -68,6 +68,11 @@ export default function Home() {
             <Info label={<>⭐ Nível {trip.level}</>}>
               <strong>Nível do viajante.</strong> Sobe com os km rodados: o nível 2 pede 100 km, o 3 mais 200, o 4 mais 300, e assim por diante.
             </Info>
+            {trip.spares > 0 && (
+              <Info label={<>🛞 {trip.spares}</>}>
+                <strong>Estepes.</strong> Você tem {trip.spares} de {SPARE_TIRE.max}. Se ficar um dia sem estudar, no dia seguinte o app troca o pneu sozinho e a sua sequência continua. Compre mais na <Link to="/loja">lojinha do posto</Link>.
+              </Info>
+            )}
           </div>
         )}
       </header>
@@ -131,6 +136,19 @@ export default function Home() {
         )}
       </div>}
 
+      <div className="card">
+        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, e a Oficina, que reforça as palavras que você mais erra.</InfoIcon></h2>
+        <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
+        <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
+        <h3>Prática livre</h3>
+        <div className="gym-grid">
+          <Link className="button" to="/numeros">🔢 Números, horas e cores</Link>
+          <Link className="button" to="/ipa">🏕️ Trilha de IPA</Link>
+          <Link className="button" to="/gramatica">📝 Gramática</Link>
+          <Link className="button" to="/oficina">🔧 Oficina</Link>
+        </div>
+      </div>
+
       {trip?.bossNow && trip.current && (
         <div className="card boss-invite">
           <h2>⚔️ O chefão de {trip.current.city.name} apareceu!</h2>
@@ -166,19 +184,6 @@ export default function Home() {
           <Link className="button" to="/caravana">Ir para a caravana</Link>
         </div>
       )}
-
-      <div className="card">
-        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, e a Oficina, que reforça as palavras que você mais erra.</InfoIcon></h2>
-        <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
-        <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
-        <h3>Prática livre</h3>
-        <div className="gym-grid">
-          <Link className="button" to="/numeros">🔢 Números, horas e cores</Link>
-          <Link className="button" to="/ipa">🏕️ Trilha de IPA</Link>
-          <Link className="button" to="/gramatica">📝 Gramática</Link>
-          <Link className="button" to="/oficina">🔧 Oficina</Link>
-        </div>
-      </div>
 
       <div className="card">
         <h2>🚦 Como ler o semáforo</h2>
