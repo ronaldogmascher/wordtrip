@@ -15,10 +15,12 @@ import { EXAM_ID, hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE } from '../school/levels.ts'
 import { useDevMode } from '../dev.ts'
 import { LEGS } from '../content/legs.ts'
+import { countryOf } from '../content/countries.ts'
+import Flag from '../components/Flag.tsx'
 
 // The journey map: a trail (not geographic) from the traveler's home city to New York, in four legs.
-// The current leg is open; the others fold into a summary.
-// Finished cities show a flag, the current one pulses with the motorhome, the next ones wait.
+// Every leg folds; the current one starts open.
+// Each city has its own icon: shown once reached (the current one pulses), locked cities show a padlock.
 
 export default function JourneyMap() {
   const data = useLiveQuery(async () => {
@@ -72,9 +74,12 @@ export default function JourneyMap() {
           </ol>
         )
         const heading = <>Trecho {i + 1} · {leg.name} <span className="muted">· {leg.cefr} · {done} de {stops.length} cidades</span></>
-        return leg === currentLeg
-          ? <section key={leg.cefr} className="leg"><h2 className="leg-title">{heading}</h2>{trail}</section>
-          : <details key={leg.cefr} className="leg card"><summary className="leg-title">{heading}</summary>{trail}</details>
+        return (
+          <details key={leg.cefr} className="leg" open={leg === currentLeg}>
+            <summary className="leg-title"><span className="leg-arrow" aria-hidden="true">▾</span><span>{heading}</span></summary>
+            {trail}
+          </details>
+        )
       })}
 
       <div className="card">
@@ -113,9 +118,9 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
   const dev = useDevMode()
   return (
     <li className={`trail-stop ${status}`}>
-      <span className="trail-icon" aria-hidden="true">{status === 'done' ? '🏁' : status === 'ahead' ? '🔒' : city.icon}</span>
+      <span className="trail-icon" aria-hidden="true">{status === 'ahead' && !dev ? '🔒' : city.icon}</span>
       <div className="trail-body">
-        <strong>{city.number}. {city.name}</strong>{city.region && <span className="muted"> · {city.region}</span>}
+        <strong>{city.number}. {city.name}</strong> <span className="muted trail-region"><Flag country={countryOf(city)} />{city.region && ` ${city.region}`}</span>
         <p className="muted">{city.landmark}</p>
         {preview && (
           <p className="preview">

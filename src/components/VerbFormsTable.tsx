@@ -1,6 +1,9 @@
 import type { VerbForms } from '../content/types.ts'
+import type { Accent } from '../db/db.ts'
+import { canSpeak, speak } from '../study/speech.ts'
 
-export default function VerbFormsTable({ lemma, forms }: { lemma: string; forms: VerbForms }) {
+/** The verb's forms; each one can be heard (🔊) when the browser has a voice. */
+export default function VerbFormsTable({ lemma, forms, accent }: { lemma: string; forms: VerbForms; accent: Accent }) {
   const rows = [
     ['Presente (he/she)', forms.thirdPerson],
     ['Passado', forms.past],
@@ -8,6 +11,7 @@ export default function VerbFormsTable({ lemma, forms }: { lemma: string; forms:
     ['Futuro', `will ${lemma}`],
     ['Gerúndio', forms.ing],
   ]
+  const voice = canSpeak()
   return (
     <div className="verb-forms">
       <p className="verb-forms-title">
@@ -17,7 +21,11 @@ export default function VerbFormsTable({ lemma, forms }: { lemma: string; forms:
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>
+              {voice
+                ? <button className="verb-form-say" onClick={() => speak(value, accent)} aria-label={`Ouvir ${value}`}>🔊 {value}</button>
+                : value}
+            </dd>
           </div>
         ))}
       </dl>
