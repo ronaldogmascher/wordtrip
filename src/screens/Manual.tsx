@@ -76,6 +76,16 @@ export default function Manual() {
           <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
         </details>
         <details>
+          <summary>🚐 Caravana e duelo por link</summary>
+          <p>A <strong>Caravana</strong> (no Início) é para estudar com os amigos, mesmo sem internet no app:</p>
+          <ul>
+            <li><strong>Monte sua caravana:</strong> uma mensagem pronta para criar um grupo no WhatsApp, com o link do app e as regras (resumo da semana no domingo, desafio da semana e duelo na sexta).</li>
+            <li><strong>Desafio da semana:</strong> uma meta igual para todo mundo (km, dias, minutos ou cards), de segunda a domingo. A barra mostra quanto falta.</li>
+            <li><strong>Duelo por link:</strong> você responde a 10 perguntas de múltipla escolha com palavras que já estudou e manda o link com o seu placar. Quem abrir o link responde às mesmas perguntas e recebe o placar ("Ana 8 × 7 João") para mandar de volta, com botão de revanche. Se a pessoa ainda não usa o WordTrip, ela monta o motorhome primeiro e o desafio fica esperando no Início.</li>
+            <li>Duelo é só diversão: não mexe nas revisões e não dá km.</li>
+          </ul>
+        </details>
+        <details>
           <summary>🔥 Calendário da sequência</summary>
           <p>No Início, o calendário do mês mostra os seus dias seguidos de estudo. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até você estudar. Os dias antes do seu primeiro estudo ficam em branco.</p>
         </details>

@@ -24,6 +24,9 @@ import Dashboard from './screens/Dashboard.tsx'
 import Settings from './screens/Settings.tsx'
 import Study from './screens/Study.tsx'
 import Shop from './screens/Shop.tsx'
+import Caravan from './screens/Caravan.tsx'
+import DuelScreen from './screens/Duel.tsx'
+import { rememberPendingDuel } from './duel/pending.ts'
 import PackScreen from './screens/PackScreen.tsx'
 import { applySpareTires } from './shop/store.ts'
 
@@ -43,6 +46,8 @@ export default function App() {
   useEffect(() => { void applySpareTires() }, [])
   if (!loaded) return null
   if (!loaded.profile) {
+    // A friend's duel link opened before the first trip: keep it for after the onboarding.
+    rememberPendingDuel(window.location.hash)
     return (
       <div className="app">
         <main className="content"><Onboarding /></main>
@@ -65,6 +70,9 @@ export default function App() {
           <Route path="/diario/desvio/:id" element={<DetourView />} />
           <Route path="/painel" element={<Dashboard />} />
           <Route path="/loja" element={<Shop />} />
+          <Route path="/caravana" element={<Caravan />} />
+          <Route path="/duelo" element={<DuelScreen />} />
+          <Route path="/duelo/novo" element={<DuelScreen />} />
           <Route path="/loja/:slug" element={<PackScreen />} />
           <Route path="/dicionario" element={<Dictionary />} />
           <Route path="/dicionario/:word" element={<Dictionary />} />

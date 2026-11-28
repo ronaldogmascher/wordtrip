@@ -458,3 +458,10 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .day-today .calendar-number { color: var(--primary); font-weight: 700; }
 .day-future, .day-before { opacity: 0.5; }
 .calendar-legend { font-size: 0.8rem; margin-top: 8px; }
+
+/* Caravana and duels */
+.duel-history { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.duel-history li { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.duel-scoreline { font-size: 1.5rem; text-align: center; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.invite-preview { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; margin: 8px 0 12px; }

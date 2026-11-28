@@ -85,3 +85,28 @@ export function achievementCard(kind: Achievement, legName?: string): ShareCard 
     file: `wordtrip-trecho-${slug(legName ?? 'trecho')}`,
   }
 }
+
+/** The challenge itself: the challenger's score and the link the friend opens. */
+export function duelInviteCard(name: string, score: number, total: number, link: string): ShareCard {
+  return {
+    emoji: '⚔️',
+    eyebrow: 'Duelo de inglês',
+    title: `${name} te desafiou!`,
+    lines: [`Fiz ${score} de ${total}. Consegue me vencer?`, 'Abra o link e responda às mesmas perguntas.'],
+    text: `⚔️ Te desafio no WordTrip! Fiz ${score} de ${total} nas palavras da minha viagem. Responda às mesmas perguntas e veja quem ganha: ${link}`,
+    file: 'wordtrip-duelo',
+  }
+}
+
+/** The result, to send back to the challenger. */
+export function duelResultCard(me: string, mine: number, them: string, theirs: number): ShareCard {
+  const verdict = mine > theirs ? 'Venci o duelo! 🏆' : mine < theirs ? `${them} venceu desta vez. Quero revanche!` : 'Deu empate! 🤝'
+  return {
+    emoji: mine > theirs ? '🏆' : mine < theirs ? '⚔️' : '🤝',
+    eyebrow: 'Duelo de inglês',
+    title: `${me} ${mine} × ${theirs} ${them}`,
+    lines: [verdict],
+    text: `⚔️ Duelo no WordTrip: ${me} ${mine} × ${theirs} ${them}. ${verdict} ${APP_URL}`,
+    file: 'wordtrip-placar',
+  }
+}

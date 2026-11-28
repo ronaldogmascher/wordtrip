@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Info, { InfoIcon } from '../components/Info.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
 import StreakCalendar from '../components/StreakCalendar.tsx'
+import { clearPendingDuel, pendingDuel } from '../duel/pending.ts'
 import { phases } from '../content/index.ts'
 import { db, getSettings } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
@@ -69,6 +70,14 @@ export default function Home() {
           </div>
         )}
       </header>
+
+      {pendingDuel() && (
+        <div className="card boss-invite">
+          <h2>⚔️ Tem um duelo esperando por você!</h2>
+          <p>Você abriu o link de um desafio antes de montar o seu motorhome. Agora é a sua vez de responder.</p>
+          <Link className="button primary" to={pendingDuel() ?? '/caravana'} onClick={clearPendingDuel}>Ver o desafio</Link>
+        </div>
+      )}
 
       {trip && !trip.needsLicense && <StreakCalendar />}
 
@@ -144,6 +153,14 @@ export default function Home() {
           <h2>🏪 Parada no posto</h2>
           <p className="muted">Gaste o seu combustível em pacotes de palavras de outros temas (esportes, música, roupas…) e em estepes para a sequência. Você tem ⛽ {fmt(trip.fuel)}.</p>
           <Link className="button" to="/loja">Entrar na lojinha</Link>
+        </div>
+      )}
+
+      {trip && !trip.needsLicense && (
+        <div className="card">
+          <h2>🚐 Caravana</h2>
+          <p className="muted">Estude com os amigos: desafio da semana, duelo por link e um convite pronto para o grupo do WhatsApp.</p>
+          <Link className="button" to="/caravana">Ir para a caravana</Link>
         </div>
       )}
 
