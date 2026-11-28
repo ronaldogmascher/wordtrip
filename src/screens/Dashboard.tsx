@@ -2,12 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
 import ShareButton from '../components/ShareButton.tsx'
+import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
 import { allSenses } from '../content/index.ts'
 import { db } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
+import { coveredDates, sparesLeft } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
 import { LIGHTS } from '../study/lights.ts'
@@ -27,16 +29,17 @@ function duration(seconds: number): string {
 
 export default function Dashboard() {
   const data = useLiveQuery(async () => {
-    const [cards, reviews, days, ipaCards, bosses, profile] = await Promise.all([
-      db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'),
+    const [cards, reviews, days, ipaCards, bosses, profile, purchases] = await Promise.all([
+      db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.purchases.toArray(),
     ])
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, now: new Date() }
+    return { cards, reviews, days, ipaCards, city, covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, city, now } = data
+  const { cards, reviews, days, ipaCards, city, covered, spares, now } = data
+  const inARow = streak(days, now, covered)
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
   const km = totalKm(days)
@@ -76,13 +79,13 @@ export default function Dashboard() {
           <div className="card">
             <h2>🔥 Constância</h2>
             <div className="stat-tiles">
-              <div className="stat-tile"><span className="stat-number">{streak(days, now)}</span><span>dias seguidos</span></div>
+              <div className="stat-tile"><span className="stat-number">{inARow}</span><span>dias seguidos</span></div>
               <div className="stat-tile"><span className="stat-number">{studiedDays}</span><span>dias de estudo</span></div>
               <div className="stat-tile"><span className="stat-number">{duration(totalSeconds)}</span><span>no total</span></div>
             </div>
-            <p className="muted">🛣️ {km} km rodados · nível {level}</p>
+            <p className="muted">🛣️ {km} km rodados · nível {level} · 🛞 {spares} {spares === 1 ? 'estepe' : 'estepes'} no motorhome{covered.size > 0 && ` (${covered.size} já ${covered.size === 1 ? 'usado' : 'usados'})`}</p>
             <ShareButton
-              card={weeklyCard({ city: city.name, streak: streak(days, now), learned: counts.learned, ...lastWeek(days, now) })}
+              card={weeklyCard({ city: city.name, streak: inARow, learned: counts.learned, ...lastWeek(days, now) })}
               label="📤 Compartilhar o resumo da semana"
             />
           </div>
@@ -164,17 +167,6 @@ export default function Dashboard() {
         </>
       )}
     </section>
-  )
-}
-
-function StackedBar({ counts, total }: { counts: Record<Light, number>; total: number }) {
-  const label = ORDER.map((l) => `${counts[l]} ${LIGHTS[l].label}`).join(', ')
-  return (
-    <div className="trail-bar stacked" role="img" aria-label={label}>
-      <span className="learned" style={{ width: `${pct(counts.learned, total)}%` }} />
-      <span className="learning" style={{ width: `${pct(counts.learning, total)}%` }} />
-      <span className="discovering" style={{ width: `${pct(counts.discovering, total)}%` }} />
-    </div>
   )
 }
 

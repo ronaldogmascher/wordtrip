@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Postcard from '../components/Postcard.tsx'
-import { phases } from '../content/index.ts'
+import { packs, phases } from '../content/index.ts'
+import { packBossId, packSlug } from '../game/shop.ts'
 import { db, type BossAttempt, type Reward } from '../db/db.ts'
 import { nextTryAt, upgradesEarned } from '../game/boss.ts'
 import { cityPreview } from '../game/preview.ts'
@@ -38,6 +39,7 @@ export default function JourneyMap() {
   const license = bosses.find((b) => b.phaseId === EXAM_ID && b.passed)
   const beatenAt = new Map(bosses.filter((b) => b.passed).map((b) => [b.phaseId, b.at]))
   const postcards = route.filter((c) => beatenAt.has(c.phaseId))
+  const magnets = packs.filter((p) => beatenAt.has(packBossId(p.id)))
   const legs = LEGS.map((leg) => ({ leg, stops: progress.filter((p) => p.city.cefr === leg.cefr) }))
   const upgrades = upgradesEarned(legs.map((l) => l.stops.map((p) => p.city)), bosses)
   const currentCity = progress.find((p) => p.status === 'current')?.city
@@ -96,6 +98,20 @@ export default function JourneyMap() {
             {postcards.map((c) => <Postcard key={c.phaseId} icon={c.icon} name={c.name} landmark={c.landmark} date={beatenAt.get(c.phaseId)} />)}
           </div>
         )}
+        {magnets.length > 0 && (
+          <>
+            <h3>🧲 Ímãs de geladeira</h3>
+            <div className="magnets">
+              {magnets.map((p) => (
+                <Link key={p.id} to={`/loja/${packSlug(p)}`} className="magnet" title={`${p.souvenir.name} · ${p.name}`}>
+                  <span className="magnet-icon" aria-hidden="true">{p.souvenir.icon}</span>
+                  <span>{p.name}</span>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+        <Link className="button" to="/loja">⛽ Parada no posto</Link>
       </div>
 
       {claimed.length > 0 && (

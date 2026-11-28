@@ -73,7 +73,17 @@ export default function Manual() {
         </details>
         <details>
           <summary>🛣️ Km, combustível e nível</summary>
-          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que em breve servirá para passeios bônus, personalizar o motorhome e proteger a sequência. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
+          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
+        </details>
+        <details>
+          <summary>🏪 Parada no posto (a lojinha)</summary>
+          <p>Na <strong>lojinha do posto</strong> (no Início e no fim do Mapa) o combustível vira compras. A rota é sempre de graça: a lojinha só vende o que fica fora dela. Dicas e tradução nunca custam ⛽.</p>
+          <ul>
+            <li><strong>Pacotes de palavras:</strong> temas extras com 30 palavras cada, em prateleiras que abrem a cada trecho da viagem. 🧃 Básicos (1.500 ⛽, já no A1): Esportes, Hobbies e tempo livre, Música, Animais de estimação e Roupas e moda. 🥨 Do dia a dia (A2), ☕ Especiais (B1) e 🎁 Premium (B2) chegam nas próximas versões.</li>
+            <li>As palavras do pacote entram na mesma repetição espaçada, com a etiqueta 🏪. As novas contam no limite diário de palavras novas, e as revisões aparecem também na Sessão do dia.</li>
+            <li>Cada pacote tem um <strong>mini-chefão</strong>: com 80% das palavras do pacote amarelas ou verdes, ele aparece com 15 perguntas escritas. Vencendo, você ganha um <strong>ímã de geladeira</strong>, que fica colado no motorhome ao lado dos cartões-postais.</li>
+            <li><strong>🛞 Estepe</strong> (500 ⛽, até 2 guardados): se você ficar um dia sem estudar, no dia seguinte o app troca o pneu sozinho e a sequência de dias continua. Dois dias seguidos sem estudo pedem dois estepes. O dia coberto mantém a sequência, mas não soma um dia a mais.</li>
+          </ul>
         </details>
         <details>
           <summary>📓 Diário de bordo</summary>

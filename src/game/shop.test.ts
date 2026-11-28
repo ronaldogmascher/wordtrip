@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import { packs } from '../content/index.ts'
+import type { Purchase, StudyCard, StudyDay } from '../db/db.ts'
+import { localDate } from '../study/session.ts'
+import { coveredDates, daysToCover, fuelLeft, ownsPack, packProgress, packSlug, shelfOpen, SPARE_TIRE, sparesLeft } from './shop.ts'
+import { streak } from './stats.ts'
+
+const DAY = 86_400_000
+const now = new Date(2026, 10, 28, 12)
+const ago = (n: number) => localDate(new Date(+now - n * DAY))
+const studyDay = (n: number, xp = 100): StudyDay => ({ date: ago(n), activeSeconds: 60, cardsReviewed: 5, newCards: 0, xp })
+const spare = (usedFor?: string): Purchase => ({ itemId: SPARE_TIRE.id, cost: SPARE_TIRE.price, at: now, usedFor })
+
+describe('fuel and purchases', () => {
+  it('spends ⛽ from the km driven', () => {
+    const days = [studyDay(1, 1200), studyDay(2, 900)]
+    expect(fuelLeft(days, [])).toBe(2100)
+    expect(fuelLeft(days, [{ itemId: packs[0].id, cost: 1500, at: now }, spare()])).toBe(100)
+  })
+
+  it('knows owned packs and unused spare tires', () => {
+    const purchases = [{ itemId: packs[0].id, cost: 1500, at: now }, spare(), spare(ago(3))]
+    expect(ownsPack(packs[0].id, purchases)).toBe(true)
+    expect(ownsPack(packs[1].id, purchases)).toBe(false)
+    expect(sparesLeft(purchases)).toBe(1)
+    expect([...coveredDates(purchases)]).toEqual([ago(3)])
+  })
+
+  it('opens each shelf with its leg', () => {
+    expect(shelfOpen('basic', 'A1')).toBe(true)
+    expect(shelfOpen('daily', 'A1')).toBe(false)
+    expect(shelfOpen('daily', 'A2')).toBe(true)
+    expect(shelfOpen('premium', 'B1')).toBe(false)
+  })
+
+  it('links packs by a short name', () => {
+    expect(packSlug(packs[0])).toBe('sports')
+  })
+})
+
+describe('spare tires', () => {
+  it('covers yesterday when it was missed', () => {
+    expect(daysToCover([studyDay(2)], new Set(), 1, now)).toEqual([ago(1)])
+  })
+
+  it('needs nothing when yesterday had study', () => {
+    expect(daysToCover([studyDay(1)], new Set(), 2, now)).toEqual([])
+  })
+
+  it('covers a two-day gap only with two spares', () => {
+    expect(daysToCover([studyDay(3)], new Set(), 1, now)).toEqual([])
+    expect(daysToCover([studyDay(3)], new Set(), 2, now)).toEqual([ago(1), ago(2)])
+  })
+
+  it('skips days already covered', () => {
+    expect(daysToCover([studyDay(3)], new Set([ago(2)]), 1, now)).toEqual([ago(1)])
+  })
+
+  it('does nothing for a traveler who never studied', () => {
+    expect(daysToCover([], new Set(), 2, now)).toEqual([])
+  })
+
+  it('keeps the streak across a covered day without counting it', () => {
+    const days = [studyDay(0), studyDay(2), studyDay(3)]
+    expect(streak(days, now)).toBe(1)
+    expect(streak(days, now, new Set([ago(1)]))).toBe(3)
+  })
+})
+
+describe('pack progress', () => {
+  it('counts the words by light and opens the mini-boss at 80%', () => {
+    const pack = packs[0]
+    const learning = (senseId: string) => ({ senseId, fsrs: { state: 2, scheduled_days: 5, stability: 5 } }) as unknown as StudyCard
+    expect(packProgress(pack, []).studied).toBe(0)
+    const most = pack.senses.slice(0, 24).map((s) => learning(s.id))
+    const p = packProgress(pack, most)
+    expect(p.studied).toBe(24)
+    expect(p.bossReady).toBe(true)
+    expect(packProgress(pack, most.slice(0, 23)).bossReady).toBe(false)
+  })
+})

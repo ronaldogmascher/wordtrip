@@ -13,14 +13,19 @@ export function lightCounts(cards: StudyCard[]): Record<Light, number> {
   return counts
 }
 
-/** Days in a row with study, counting back from today (or from yesterday, if today has none yet). */
-export function streak(days: StudyDay[], now: Date): number {
+/**
+ * Days in a row with study, counting back from today (or from yesterday, if today has none yet).
+ * Days covered by a spare tire ("estepe") keep the streak going but do not add to it.
+ */
+export function streak(days: StudyDay[], now: Date, covered: Set<string> = new Set()): number {
   const studied = new Set(days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).map((d) => d.date))
   let day = new Date(now)
   if (!studied.has(localDate(day))) day = new Date(+day - DAY)
   let count = 0
-  while (studied.has(localDate(day))) {
-    count++
+  for (;;) {
+    const date = localDate(day)
+    if (studied.has(date)) count++
+    else if (!covered.has(date)) break
     day = new Date(+day - DAY)
   }
   return count

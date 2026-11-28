@@ -10,7 +10,8 @@ import { placementState } from '../game/placement.ts'
 import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
 import { backupDue } from '../db/backup.ts'
-import { fuel, levelOf, routeProgress, totalKm } from '../game/progress.ts'
+import { levelOf, routeProgress, totalKm } from '../game/progress.ts'
+import { fmt, fuelLeft } from '../game/shop.ts'
 import { pickWeakWords, workshopReason, type WorkshopReason } from '../workshop/workshop.ts'
 import { dayPlan, localDate } from '../study/session.ts'
 
@@ -30,12 +31,12 @@ export default function Home() {
   })
 
   const trip = useLiveQuery(async () => {
-    const [days, cards, bosses, profile, settings] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings()])
+    const [days, cards, bosses, profile, settings, purchases] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.purchases.toArray()])
     const km = totalKm(days)
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, fuel: fuel(km), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, fuel: fuelLeft(days, purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: !!profile?.level && OFFERS_PLACEMENT.includes(profile.level) && placementState(bosses) === 'open'
         && !bosses.some((b) => b.passed && b.phaseId.startsWith('en:')),
@@ -58,8 +59,8 @@ export default function Home() {
             <Info label={<>🛣️ {trip.km} km</>}>
               <strong>Quilômetros rodados.</strong> Cada card respondido faz o motorhome andar: quanto melhor a resposta, mais km. Os km nunca diminuem e definem o seu nível.
             </Info>
-            <Info label={<>⛽ {trip.fuel}</>}>
-              <strong>Combustível.</strong> Cada km rodado vira 1 ⛽. Em breve dá para gastar em passeios bônus, personalizar o motorhome e proteger a sequência de dias. Dicas e tradução nunca custam combustível.
+            <Info label={<>⛽ {fmt(trip.fuel)}</>}>
+              <strong>Combustível.</strong> Cada km rodado vira 1 ⛽, que você gasta na <Link to="/loja">lojinha do posto</Link>: pacotes de palavras de outros temas e estepes que protegem a sequência de dias. Dicas e tradução nunca custam combustível.
             </Info>
             <Info label={<>⭐ Nível {trip.level}</>}>
               <strong>Nível do viajante.</strong> Sobe com os km rodados: o nível 2 pede 100 km, o 3 mais 200, o 4 mais 300, e assim por diante.
@@ -134,6 +135,14 @@ export default function Home() {
       )}
 
       {workshop && <WorkshopInvite reason={workshop} />}
+
+      {trip && !trip.needsLicense && (
+        <div className="card">
+          <h2>🏪 Parada no posto</h2>
+          <p className="muted">Gaste o seu combustível em pacotes de palavras de outros temas (esportes, música, roupas…) e em estepes para a sequência. Você tem ⛽ {fmt(trip.fuel)}.</p>
+          <Link className="button" to="/loja">Entrar na lojinha</Link>
+        </div>
+      )}
 
       <div className="card">
         <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, e a Oficina, que reforça as palavras que você mais erra.</InfoIcon></h2>

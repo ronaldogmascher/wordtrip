@@ -419,3 +419,26 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .trail-boss-name { font-weight: 600; }
 .share-row { flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .license-badge .share-button, .card .share-button { margin-top: 8px; }
+
+/* Lojinha do posto (shop) */
+.shop-balance { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.shop-balance-number { font-size: 1.8rem; font-weight: 700; }
+.shop-message { font-weight: 600; color: var(--primary); }
+.shelf-locked { opacity: 0.75; }
+.packs { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 16px; }
+.pack { border-top: 1px solid var(--border); padding-top: 12px; }
+.pack:first-child { border-top: 0; padding-top: 0; }
+.pack-title { margin: 0; }
+.pack-icon { font-size: 1.4rem; }
+.buy-confirm { border: 2px solid var(--primary); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.pack-words summary { cursor: pointer; }
+.pack-words ul { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.pack-words li { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.card .boss-character { border: 0; padding: 0; margin: 8px 0; }
+.magnets { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.magnet { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); border: 2px solid var(--primary); color: var(--text); text-decoration: none; font-size: 0.9rem; }
+.magnet-icon { font-size: 1.4rem; line-height: 1; }
+.magnet-big { border-radius: 16px; padding: 12px; margin: 12px 0; font-size: 1rem; }
+.magnet-big .magnet-icon { font-size: 2.4rem; }
+.pack-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
