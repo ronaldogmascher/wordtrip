@@ -32,7 +32,8 @@ export interface Settings {
   newPerDay: number
   dailyGoalMinutes: number
   accent: Accent
-  pomodoro: { studyMinutes: number; breakMinutes: number; longBreakMinutes: number; cyclesBeforeLongBreak: number }
+  /** Pomodoro: study blocks of active time with short rests ("parada para descanso"). */
+  pomodoro: { enabled?: boolean; studyMinutes: number; breakMinutes: number; longBreakMinutes: number; cyclesBeforeLongBreak: number }
   /** Interface language; the app suggests English when the learner reaches B1. */
   uiLanguage: 'pt' | 'en'
   /** Recovery mode: new cards pause while the review backlog is too large. */
@@ -52,7 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newPerDay: 15,
   dailyGoalMinutes: 15,
   accent: 'US',
-  pomodoro: { studyMinutes: 15, breakMinutes: 4, longBreakMinutes: 10, cyclesBeforeLongBreak: 4 },
+  pomodoro: { enabled: true, studyMinutes: 15, breakMinutes: 4, longBreakMinutes: 10, cyclesBeforeLongBreak: 4 },
   uiLanguage: 'pt',
   recoveryActive: false,
   soundEffects: true,

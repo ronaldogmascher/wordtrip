@@ -43,6 +43,11 @@ export default function Manual() {
           <p>Se acumularem mais de {RECOVERY_ON} revisões atrasadas, entra o <strong>modo recuperação</strong>: as novas pausam até ficarem menos de {RECOVERY_OFF}, para você não se afogar.</p>
         </details>
         <details>
+          <summary>🅿️ Parada para descanso (pomodoro)</summary>
+          <p>Durante as sessões de estudo, um cronômetro no alto mostra quanto falta para a próxima parada. Ele conta só o tempo em que você está estudando de verdade: se largar o celular, ele para. Quando chega a hora, o app espera você terminar o card e mostra a <strong>parada para descanso</strong>, com a contagem da pausa. Estique as pernas, beba água e volte para a estrada. Dá para voltar antes com "Voltar para a estrada agora".</p>
+          <p>O padrão é 15 minutos de estudo e 4 de pausa, com uma pausa longa de 10 minutos a cada 4 trechos. Em Ajustes você muda os tempos ou desliga as pausas.</p>
+        </details>
+        <details>
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>
