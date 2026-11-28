@@ -217,7 +217,9 @@ function DuelRun({ title, items, onDone }: { title: string; items: Playable[]; o
           <div className="reveal">
             <p className={`verdict ${right ? 'ok' : 'wrong'}`}>{right ? '✔ Correto!' : `✘ A resposta era "${example.answer}"`}</p>
             <p><Flag country="BR" /> <strong>{item.sense.translationPt}</strong> · <span className="muted">{example.pt}</span></p>
-            <button className="primary" onClick={next}>{index + 1 >= items.length ? 'Ver resultado' : 'Continuar'}</button>
+            <div className="sticky-action">
+              <button className="primary" onClick={next}>{index + 1 >= items.length ? 'Ver resultado' : 'Continuar'}</button>
+            </div>
           </div>
         )}
       </div>

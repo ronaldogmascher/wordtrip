@@ -175,7 +175,9 @@ export function BossQuestionCard({ title, question, number, total, rightSoFar, d
             {question.sense.translationPt && <p><Flag country="BR" /> <strong>{question.sense.translationPt}</strong></p>}
             {question.sense.definitionPt && <p className="translation"><Flag country="BR" /> {question.sense.definitionPt}</p>}
             {question.pt && <p className="muted">{question.sentence.replace('____', question.answer)} · {question.pt}</p>}
-            <button className="primary" onClick={() => onAnswer({ question, typed, check })}>{number === total ? 'Ver resultado' : 'Continuar'}</button>
+            <div className="sticky-action">
+              <button className="primary" onClick={() => onAnswer({ question, typed, check })}>{number === total ? 'Ver resultado' : 'Continuar'}</button>
+            </div>
           </div>
         )}
       </div>

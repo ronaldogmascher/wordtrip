@@ -243,7 +243,7 @@ button.primary.inline { margin-top: 0; }
 .gym-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .gym-grid .button { display: flex; align-items: center; justify-content: center; min-height: 56px; }
 /* Nothing may make the page wider than the phone: a wide page lets the bottom bar slide away. */
-html, body { overflow-x: hidden; }
+html, body { overflow-x: clip; } /* clip, not hidden: hidden would break the sticky Continuar button */
 .tabbar { z-index: 10; }
 .field { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; font-weight: 600; }
 .field input { font: inherit; font-weight: 400; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
@@ -465,3 +465,16 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .duel-scoreline { font-size: 1.5rem; text-align: center; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .invite-preview { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; background: var(--bg); border: 1px solid var(--border);
   border-radius: 12px; padding: 12px; margin: 8px 0 12px; }
+.calendar-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 0 0 10px; color: var(--text); font-size: 1.05rem; cursor: pointer; text-align: left; }
+.calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.calendar-nav button { padding: 4px 14px; }
+.calendar-nav .calendar-month { margin: 0; font-weight: 600; }
+
+/* Study card: details fold away, and Continuar stays within reach above the tab bar */
+.more-word { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.more-word summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.more-word[open] summary { margin-bottom: 8px; }
+.sticky-action { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 0 4px;
+  background: linear-gradient(to bottom, transparent, var(--surface) 30%); }
+.sticky-action button { width: 100%; }

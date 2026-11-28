@@ -44,6 +44,8 @@ export default function App() {
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
   useEffect(() => { void applySpareTires() }, [])
+  // Ask the browser to keep the progress even when the phone runs low on space.
+  useEffect(() => { void navigator.storage?.persist?.().catch(() => false) }, [])
   if (!loaded) return null
   if (!loaded.profile) {
     // A friend's duel link opened before the first trip: keep it for after the onboarding.

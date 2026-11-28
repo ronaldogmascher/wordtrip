@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -48,6 +49,7 @@ export default function Workshop() {
   const word = words?.[index]
 
   const feedback = (ok: boolean) => {
+    void recordPractice()
     if (!soundEffects) return
     if (ok) playCorrect()
     else playWrong()

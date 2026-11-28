@@ -6,7 +6,9 @@ import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, s
 
 export type BuyResult = 'ok' | 'no-fuel' | 'owned' | 'full'
 
-async function buy(itemId: string, cost: number, allowed: (purchases: Purchase[]) => BuyResult): Promise<BuyResult> {
+async function buy(itemId: string, price: number, allowed: (purchases: Purchase[]) => BuyResult, free = false): Promise<BuyResult> {
+  // Developer mode takes items for free, to test the packs.
+  const cost = free ? 0 : price
   return db.transaction('rw', db.purchases, db.days, async () => {
     const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
     const check = allowed(purchases)
@@ -17,10 +19,10 @@ async function buy(itemId: string, cost: number, allowed: (purchases: Purchase[]
   })
 }
 
-export const buyPack = (pack: Pack) => buy(pack.id, packPrice(pack), (purchases) => (ownsPack(pack.id, purchases) ? 'owned' : 'ok'))
+export const buyPack = (pack: Pack, free = false) => buy(pack.id, packPrice(pack), (purchases) => (ownsPack(pack.id, purchases) ? 'owned' : 'ok'), free)
 
-export const buySpareTire = () =>
-  buy(SPARE_TIRE.id, SPARE_TIRE.price, (purchases) => (sparesLeft(purchases) >= SPARE_TIRE.max ? 'full' : 'ok'))
+export const buySpareTire = (free = false) =>
+  buy(SPARE_TIRE.id, SPARE_TIRE.price, (purchases) => (sparesLeft(purchases) >= SPARE_TIRE.max ? 'full' : 'ok'), free)
 
 /**
  * Uses spare tires on the days missed since the last study day, so the streak survives.

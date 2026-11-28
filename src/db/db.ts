@@ -147,7 +147,12 @@ export interface StudyDay {
   cardsReviewed: number
   newCards: number
   xp: number
+  /** Answers in practice outside the review schedule (Autoescola, IPA, grammar, numbers, Oficina). */
+  practiceAnswers?: number
 }
+
+/** A day counts for the streak with any study: review cards or practice. */
+export const isStudyDay = (d: StudyDay) => d.cardsReviewed > 0 || d.activeSeconds > 0 || (d.practiceAnswers ?? 0) > 0
 
 export interface Reward {
   phaseId: string

@@ -6,7 +6,7 @@ import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
 import { allSenses } from '../content/index.ts'
-import { db } from '../db/db.ts'
+import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
 import { coveredDates, sparesLeft } from '../game/shop.ts'
@@ -44,7 +44,7 @@ export default function Dashboard() {
   const counts = lightCounts(cards)
   const km = totalKm(days)
   const { level } = levelOf(km)
-  const studiedDays = days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).length
+  const studiedDays = days.filter(isStudyDay).length
   const totalSeconds = days.reduce((sum, d) => sum + d.activeSeconds, 0)
   const acc = accuracy(reviews, now)
   const hard = hardestWords(cards, reviews, senses)

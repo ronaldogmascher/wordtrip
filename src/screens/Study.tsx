@@ -135,6 +135,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   const [startedAt] = useState(() => Date.now())
   const [answeredAt, setAnsweredAt] = useState<Date | null>(null)
   const [lookup, setLookup] = useState<string | null>(null)
+  const [moreOpen] = useState(moreStartsOpen)
 
   // Shuffled once per card (the component is re-mounted for every card).
   const [options] = useState(() => {
@@ -298,12 +299,17 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             </div>
           )}
           <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
-          {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
-          {(sense.synonyms.length > 0 || sense.antonym) && (
-            <div className="word-related">
-              {sense.synonyms.length > 0 && <p><span className="muted">Sinônimos:</span> <WordChips words={sense.synonyms} accent={accent} /></p>}
-              {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} /></p>}
-            </div>
+          {(sense.forms || sense.synonyms.length > 0 || sense.antonym) && (
+            <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
+              <summary>{sense.forms ? 'Conjugação e sinônimos' : 'Sinônimos e antônimo'}</summary>
+            {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
+            {(sense.synonyms.length > 0 || sense.antonym) && (
+              <div className="word-related">
+                {sense.synonyms.length > 0 && <p><span className="muted">Sinônimos:</span> <WordChips words={sense.synonyms} accent={accent} /></p>}
+                {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} /></p>}
+              </div>
+            )}
+            </details>
           )}
 
           {shortcutConfirmed ? (
@@ -336,9 +342,30 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
               <span className="muted">volta {timeUntil(updated.fsrs.due, answeredAt)}</span>
             </p>
           )}
-          <button className="primary" onClick={next}>Continuar</button>
+          <div className="sticky-action">
+            <button className="primary" onClick={next}>Continuar</button>
+          </div>
         </div>
       )}
     </div>
   )
+}
+
+const MORE_KEY = 'wordtrip:more-word-open'
+
+/** Whether "Conjugação e sinônimos" starts open: the learner's last choice, closed by default. */
+function moreStartsOpen(): boolean {
+  try {
+    return localStorage.getItem(MORE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberMore(open: boolean) {
+  try {
+    localStorage.setItem(MORE_KEY, open ? '1' : '0')
+  } catch {
+    // Storage blocked: the section just starts closed next time.
+  }
 }

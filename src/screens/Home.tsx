@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Info, { InfoIcon } from '../components/Info.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
 import StreakCalendar from '../components/StreakCalendar.tsx'
+import InstallTip from '../components/InstallTip.tsx'
 import { clearPendingDuel, pendingDuel } from '../duel/pending.ts'
 import { phases } from '../content/index.ts'
 import { db, getSettings } from '../db/db.ts'
@@ -79,7 +80,7 @@ export default function Home() {
         </div>
       )}
 
-      {trip && !trip.needsLicense && <StreakCalendar />}
+      <StreakCalendar />
 
       {trip?.needsLicense && (
         <div className="card school-gate">
@@ -137,6 +138,8 @@ export default function Home() {
           <Link className="button primary" to={`/chefao/${trip.current.city.phaseId}`}>Enfrentar o chefão</Link>
         </div>
       )}
+
+      <InstallTip />
 
       {trip?.insuranceDue && (
         <div className="card insurance-invite">
