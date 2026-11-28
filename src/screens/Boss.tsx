@@ -1,3 +1,5 @@
+import ShareButton from '../components/ShareButton.tsx'
+import { achievementCard, postcardCard } from '../share/cards.ts'
 import { STORIES, type CityStory } from '../content/en/stories.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
@@ -205,6 +207,10 @@ function BossResult({ cities, cityIndex, border, answers, passed, correct, rewar
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />
             {reward && <p>🎁 Recompensa liberada: <strong>{reward}</strong>. Aproveite, você merece!</p>}
             {border && upgrade && <p>{upgrade.icon} Upgrade no motorhome: <strong>{upgrade.name}</strong>. {upgrade.text}</p>}
+            <div className="row share-row">
+              <ShareButton card={postcardCard(city, STORIES[city.phaseId]?.boss.name)} label="📤 Compartilhar o postal" />
+              {border && <ShareButton card={achievementCard('leg', LEGS.find((l) => l.cefr === city.cefr)?.name)} label="🛣️ Compartilhar o trecho" />}
+            </div>
             {next && nextPhase ? (
               <p>🚐 Próxima parada: <strong>{next.icon} {next.name}</strong>. {nextPhase.arrival}</p>
             ) : next ? (

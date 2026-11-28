@@ -63,3 +63,12 @@ describe('stats', () => {
     expect(topics.find((t) => t.topic === 'food')).toMatchObject({ total: 1, answers: 2, correct: 1 })
   })
 })
+
+describe('lastWeek', () => {
+  it('sums the last 7 days only', async () => {
+    const { lastWeek } = await import('./stats.ts')
+    const week = lastWeek([day(0, { xp: 100, activeSeconds: 600 }), day(-6, { xp: 50 }), day(-7, { xp: 999 })], now)
+    expect(week.km).toBe(150)
+    expect(week.minutes).toBe(20)
+  })
+})

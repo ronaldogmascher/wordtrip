@@ -84,6 +84,10 @@ export default function Manual() {
           <p>O <strong>Painel</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Tudo é calculado no próprio aparelho.</p>
         </details>
         <details>
+          <summary>📤 Compartilhar com os amigos</summary>
+          <p>Estudar junto anima muito mais. O app cria imagens prontas para mandar no WhatsApp ou postar no Instagram, com o link do WordTrip: o <strong>cartão-postal</strong> de cada chefão vencido, o <strong>resumo da semana</strong> (no Painel) e as <strong>conquistas</strong> (CNH, fim de trecho e Ouvido afiado). Que tal montar um grupo com amigos que também estudam inglês e postar o resumo todo domingo para ver quem rodou mais km?</p>
+        </details>
+        <details>
           <summary>🛡️ Seguro do motorhome (backup)</summary>
           <p>Tudo fica guardado só neste aparelho. Em Ajustes → Seguro do motorhome você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
         </details>

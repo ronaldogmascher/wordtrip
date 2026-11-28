@@ -1,3 +1,5 @@
+import ShareButton from '../components/ShareButton.tsx'
+import { achievementCard } from '../share/cards.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -61,6 +63,7 @@ export default function JourneyMap() {
           <div>
             <strong>CNH conquistada!</strong>
             <p className="muted">Aprovado na prova da Autoescola em {license.at.toLocaleDateString('pt-BR')}. A estrada está liberada.</p>
+            <ShareButton card={achievementCard('license')} />
           </div>
         </div>
       )}

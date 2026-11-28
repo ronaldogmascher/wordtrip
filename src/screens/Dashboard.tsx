@@ -1,11 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
+import ShareButton from '../components/ShareButton.tsx'
+import { routeCities } from '../game/route.ts'
+import { weeklyCard } from '../share/cards.ts'
 import { allSenses } from '../content/index.ts'
 import { db } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
-import { accuracy, forecast, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
+import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { lightOf, type Light } from '../study/scheduler.ts'
@@ -24,11 +27,16 @@ function duration(seconds: number): string {
 
 export default function Dashboard() {
   const data = useLiveQuery(async () => {
-    const [cards, reviews, days, ipaCards] = await Promise.all([db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray()])
-    return { cards, reviews, days, ipaCards, now: new Date() }
+    const [cards, reviews, days, ipaCards, bosses, profile] = await Promise.all([
+      db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'),
+    ])
+    const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
+    const route = routeCities(profile?.homeCity)
+    const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
+    return { cards, reviews, days, ipaCards, city, now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, now } = data
+  const { cards, reviews, days, ipaCards, city, now } = data
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
   const km = totalKm(days)
@@ -73,6 +81,10 @@ export default function Dashboard() {
               <div className="stat-tile"><span className="stat-number">{duration(totalSeconds)}</span><span>no total</span></div>
             </div>
             <p className="muted">🛣️ {km} km rodados · nível {level}</p>
+            <ShareButton
+              card={weeklyCard({ city: city.name, streak: streak(days, now), learned: counts.learned, ...lastWeek(days, now) })}
+              label="📤 Compartilhar o resumo da semana"
+            />
           </div>
 
           <div className="card">
