@@ -29,7 +29,7 @@ export default function Manual() {
             </li>
           ))}
         </ol>
-        <p className="muted">O mapa já mostra a viagem inteira. Por enquanto o trecho A1 está completo; as palavras das outras cidades chegam aos poucos, nas próximas versões. O trecho atual fica aberto no mapa, e os outros ficam recolhidos (toque para ver).</p>
+        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
       </div>
 
       <div className="card manual">

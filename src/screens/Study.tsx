@@ -290,7 +290,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             </div>
           )}
           <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
-          {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} />}
+          {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
           {(sense.synonyms.length > 0 || sense.antonym) && (
             <p className="muted">
               {sense.synonyms.length > 0 && <>Sinônimos: <em>{sense.synonyms.join(', ')}</em></>}

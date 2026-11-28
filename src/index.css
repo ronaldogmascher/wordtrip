@@ -43,7 +43,9 @@
 body { margin: 0; background: var(--bg); color: var(--text); }
 h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
 h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
-p { margin: 0.25rem 0; }
+p { margin: 0.5rem 0; line-height: 1.55; }
+/* Running text is justified everywhere; :where keeps it weaker than any class (centered prompts, verdicts…). */
+:where(.screen) :where(p, li) { text-align: justify; hyphens: auto; }
 
 .app { min-height: 100dvh; display: flex; flex-direction: column; }
 .content { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px 16px 96px; }
@@ -98,7 +100,8 @@ button.icon { border: 0; background: none; font-size: 1.2rem; padding: 0 4px; }
 .slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--text); }
 .bands { display: grid; grid-template-columns: 4fr 3fr 2fr 2fr; font-size: 0.75rem; color: var(--muted); }
 
-.traffic { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.traffic { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.traffic p { margin: 4px 0 0; }
 .state { display: flex; gap: 12px; align-items: flex-start; }
 .state .dot { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.9rem; }
 .state-discovering .dot { background: var(--red); }
@@ -356,7 +359,11 @@ html, body { overflow-x: hidden; }
 .school-ipa { text-align: center; font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', serif; font-size: 1.4rem; margin: 0 0 8px; }
 .row.center { justify-content: center; margin-bottom: 10px; }
 .leg { margin: 12px 0; }
-.leg-title { font-size: 1.05rem; margin: 8px 0 12px; }
+.leg-title { font-size: 1.05rem; font-weight: 700; margin: 8px 0 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; list-style: none; min-height: 44px; }
+.leg-title::-webkit-details-marker { display: none; }
+.leg-arrow { display: inline-block; transition: transform 0.2s; color: var(--primary); }
+.leg:not([open]) .leg-arrow { transform: rotate(-90deg); }
+.trail-region { white-space: nowrap; }
 details.leg > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 details.leg[open] > summary { margin-bottom: 12px; }
 
@@ -371,3 +378,4 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .ipa-options-symbols .choice { font-size: 2.4rem; padding: 18px 4px; text-align: center; }
 .ipa-options-pair { grid-template-columns: 1fr 1fr; }
 .ipa-options-pair .choice { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 1.4rem; padding: 16px 4px; }
+.verb-form-say { border: none; background: none; color: var(--text); font: inherit; font-weight: 600; padding: 4px 0; min-height: 32px; cursor: pointer; text-align: left; }
