@@ -78,6 +78,10 @@ export default function Manual() {
           <p>Achou uma palavra em inglês por aí? Anote no Diário. Se ela já existe na rota, é estudada antes ("encontrada na estrada"). Se não existe, você cria o card. Também dá para importar um texto (um "Desvio") e estudar as palavras dele.</p>
         </details>
         <details>
+          <summary>📊 Painel</summary>
+          <p>O <strong>Painel</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Tudo é calculado no próprio aparelho.</p>
+        </details>
+        <details>
           <summary>🛡️ Seguro do motorhome (backup)</summary>
           <p>Tudo fica guardado só neste aparelho. Em Ajustes → Seguro do motorhome você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
         </details>
