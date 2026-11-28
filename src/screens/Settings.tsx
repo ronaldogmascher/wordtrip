@@ -113,6 +113,38 @@ export default function Settings() {
             </label>
             <p className="muted">Se o celular estiver no silencioso, os sons podem não tocar.</p>
           </div>
+
+          <div className="card settings-group">
+            <h2>🅿️ Parada para descanso (pomodoro)</h2>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={settings.pomodoro.enabled !== false}
+                onChange={(e) => update({ pomodoro: { ...settings.pomodoro, enabled: e.target.checked } })}
+              />
+              Fazer pausas durante as sessões de estudo
+            </label>
+            {settings.pomodoro.enabled !== false && (
+              <div className="pomodoro-settings">
+                {([
+                  ['studyMinutes', 'Minutos de estudo', 5, 60],
+                  ['breakMinutes', 'Minutos de pausa', 1, 15],
+                  ['longBreakMinutes', 'Pausa longa (minutos)', 5, 30],
+                  ['cyclesBeforeLongBreak', 'Pausa longa a cada (trechos)', 2, 8],
+                ] as const).map(([key, label, min, max]) => (
+                  <label key={key} className="number-field">
+                    <span>{label}</span>
+                    <input type="number" inputMode="numeric" min={min} max={max} value={settings.pomodoro[key]}
+                      onChange={(e) => {
+                        const value = Math.min(max, Math.max(min, Number(e.target.value) || min))
+                        update({ pomodoro: { ...settings.pomodoro, [key]: value } })
+                      }} />
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="muted">O cronômetro conta só o tempo em que você está estudando de verdade. Quando chega a hora, a pausa espera você terminar o card. O padrão é 15 minutos de estudo e 4 de pausa, com uma pausa longa de 10 a cada 4 trechos.</p>
+          </div>
         </>
       )}
 
