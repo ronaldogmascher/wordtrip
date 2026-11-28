@@ -1,0 +1,81 @@
+// Shareable cards: what each picture says. Kept apart from the drawing so it is easy to test.
+
+export const APP_URL = 'https://ronaldogmascher.github.io/wordtrip/'
+
+export interface ShareCard {
+  emoji: string
+  eyebrow: string
+  title: string
+  lines: string[]
+  stats?: { value: string; label: string }[]
+  /** Message that goes with the picture (WhatsApp text). */
+  text: string
+  /** File name without extension. */
+  file: string
+}
+
+const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+export function postcardCard(city: { name: string; icon: string; landmark: string; number: number }, bossName?: string): ShareCard {
+  return {
+    emoji: city.icon,
+    eyebrow: `Cartão-postal · cidade ${city.number} de 80`,
+    title: `Cheguei em ${city.name}!`,
+    lines: [city.landmark, ...(bossName ? [`Venci o chefão: ${bossName} ⚔️`] : [])],
+    text: `📮 Cheguei em ${city.name} na minha viagem de motorhome aprendendo inglês com o WordTrip!${bossName ? ` Venci ${bossName}.` : ''} Bora junto? ${APP_URL}`,
+    file: `wordtrip-${slug(city.name)}`,
+  }
+}
+
+export interface WeekSummary {
+  city: string
+  minutes: number
+  answers: number
+  streak: number
+  learned: number
+  km: number
+}
+
+export function weeklyCard(w: WeekSummary): ShareCard {
+  return {
+    emoji: '🚐',
+    eyebrow: 'Resumo da semana',
+    title: `Rumo a Nova York, passando por ${w.city}`,
+    lines: [],
+    stats: [
+      { value: `${w.km}`, label: 'km na semana' },
+      { value: `${w.streak}`, label: w.streak === 1 ? 'dia seguido' : 'dias seguidos' },
+      { value: `${w.minutes} min`, label: 'de estudo' },
+      { value: `${w.learned}`, label: 'palavras 🟢' },
+    ],
+    text: `🚐 Minha semana no WordTrip: ${w.km} km rodados, ${w.minutes} min de estudo e ${w.streak} ${w.streak === 1 ? 'dia seguido' : 'dias seguidos'}. Estou em ${w.city}, rumo a Nova York! ${APP_URL}`,
+    file: 'wordtrip-semana',
+  }
+}
+
+export type Achievement = 'license' | 'sharp-ear' | 'leg'
+
+export function achievementCard(kind: Achievement, legName?: string): ShareCard {
+  if (kind === 'license') {
+    return {
+      emoji: '🪪', eyebrow: 'Conquista', title: 'Tirei a CNH!',
+      lines: ['Passei na prova da Autoescola do WordTrip.', 'A estrada até Nova York está liberada.'],
+      text: `🪪 Tirei a CNH no WordTrip: passei na prova da Autoescola e agora vou de motorhome até Nova York aprendendo inglês! ${APP_URL}`,
+      file: 'wordtrip-cnh',
+    }
+  }
+  if (kind === 'sharp-ear') {
+    return {
+      emoji: '👂', eyebrow: 'Conquista', title: 'Ouvido afiado!',
+      lines: ['Venci o Guarda-florestal na Trilha de IPA.', 'Conheço todos os sons do inglês.'],
+      text: `👂 Ganhei o selo Ouvido afiado no WordTrip: conheço todos os sons do inglês! ${APP_URL}`,
+      file: 'wordtrip-ouvido-afiado',
+    }
+  }
+  return {
+    emoji: '🛣️', eyebrow: 'Conquista', title: `Trecho concluído: ${legName ?? ''}`,
+    lines: ['Venci o chefão da fronteira.', 'Mais um pedaço da viagem até Nova York!'],
+    text: `🛣️ Terminei o trecho ${legName ?? ''} no WordTrip e cruzei a fronteira! ${APP_URL}`,
+    file: `wordtrip-trecho-${slug(legName ?? 'trecho')}`,
+  }
+}

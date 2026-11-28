@@ -125,3 +125,14 @@ export function topicStats(cards: StudyCard[], reviews: ReviewEntry[], senses: M
   }
   return [...stats.values()].filter((s) => s.total > 0).sort((a, b) => b.total - a.total)
 }
+
+/** Km and minutes over the last 7 days (today included). */
+export function lastWeek(days: StudyDay[], now: Date): { km: number; minutes: number; answers: number } {
+  const dates = new Set(Array.from({ length: 7 }, (_, i) => localDate(new Date(+now - i * DAY))))
+  const week = days.filter((d) => dates.has(d.date))
+  return {
+    km: week.reduce((sum, d) => sum + d.xp, 0),
+    minutes: Math.round(week.reduce((sum, d) => sum + d.activeSeconds, 0) / 60),
+    answers: week.reduce((sum, d) => sum + d.cardsReviewed, 0),
+  }
+}

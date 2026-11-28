@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import ShareButton from '../components/ShareButton.tsx'
+import { achievementCard } from '../share/cards.ts'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import LightBadge from '../components/LightBadge.tsx'
 import { db, getSettings, type Accent, type IpaCard, type SchoolLesson } from '../db/db.ts'
@@ -72,6 +74,7 @@ export default function Ipa() {
           <div>
             <strong>Ouvido afiado!</strong>
             <p className="muted">Você venceu o Guarda-florestal e conhece todos os sons do inglês.</p>
+            <ShareButton card={achievementCard('sharp-ear')} />
           </div>
         </div>
       )}

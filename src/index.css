@@ -417,3 +417,5 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .curiosity-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .segmented.small button { padding: 4px 10px; min-height: 32px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; }
 .trail-boss-name { font-weight: 600; }
+.share-row { flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.license-badge .share-button, .card .share-button { margin-top: 8px; }
