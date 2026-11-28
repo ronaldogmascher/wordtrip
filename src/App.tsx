@@ -19,7 +19,7 @@ import Grammar from './screens/Grammar.tsx'
 import Workshop from './screens/Workshop.tsx'
 import Journal from './screens/Journal.tsx'
 import Numbers from './screens/Numbers.tsx'
-import Placeholder from './screens/Placeholder.tsx'
+import Dashboard from './screens/Dashboard.tsx'
 import Settings from './screens/Settings.tsx'
 import Study from './screens/Study.tsx'
 
@@ -57,7 +57,7 @@ export default function App() {
           <Route path="/diario/completar/:id" element={<ExplorerForm />} />
           <Route path="/diario/desvio/novo" element={<DetourNew />} />
           <Route path="/diario/desvio/:id" element={<DetourView />} />
-          <Route path="/painel" element={<Placeholder title="Painel" text="Sua evolução: palavras aprendidas, mais difíceis e tempo de estudo." />} />
+          <Route path="/painel" element={<Dashboard />} />
           <Route path="/dicionario" element={<Dictionary />} />
           <Route path="/dicionario/:word" element={<Dictionary />} />
           <Route path="/numeros" element={<Numbers />} />
