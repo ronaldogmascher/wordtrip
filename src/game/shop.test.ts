@@ -101,3 +101,24 @@ describe('streak calendar', () => {
     expect(monthCalendar([studyDay(1)], new Set(), now).flat().find((c) => c?.date === ago(0))?.status).toBe('today')
   })
 })
+
+describe('streak calendar week and practice', () => {
+  it('shows this week from Sunday to Saturday', async () => {
+    const { weekCalendar } = await import('./stats.ts')
+    const week = weekCalendar([studyDay(0), studyDay(1)], new Set(), now)
+    expect(week).toHaveLength(7)
+    expect(week[6].date).toBe(ago(0)) // 2026-11-28 is a Saturday
+    expect(week[5].status).toBe('done')
+  })
+
+  it('counts practice answers as a study day', async () => {
+    const { streak } = await import('./stats.ts')
+    const practice: StudyDay = { date: ago(1), activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0, practiceAnswers: 3 }
+    expect(streak([studyDay(0), practice], now)).toBe(2)
+  })
+
+  it('looks back at earlier months', async () => {
+    const { monthCalendar } = await import('./stats.ts')
+    expect(monthCalendar([], new Set(), now, -1).flat().filter(Boolean)).toHaveLength(31) // October
+  })
+})

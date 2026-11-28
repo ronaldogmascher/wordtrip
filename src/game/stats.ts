@@ -1,5 +1,5 @@
 import type { Sense, Topic } from '../content/types.ts'
-import type { ReviewEntry, StudyCard, StudyDay } from '../db/db.ts'
+import { type ReviewEntry, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
 import { lightOf, type Light } from '../study/scheduler.ts'
 import { localDate } from '../study/session.ts'
 
@@ -18,7 +18,7 @@ export function lightCounts(cards: StudyCard[]): Record<Light, number> {
  * Days covered by a spare tire ("estepe") keep the streak going but do not add to it.
  */
 export function streak(days: StudyDay[], now: Date, covered: Set<string> = new Set()): number {
-  const studied = new Set(days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).map((d) => d.date))
+  const studied = new Set(days.filter(isStudyDay).map((d) => d.date))
   let day = new Date(now)
   if (!studied.has(localDate(day))) day = new Date(+day - DAY)
   let count = 0
@@ -150,29 +150,46 @@ export interface CalendarDay {
   status: CalendarStatus
 }
 
-/**
- * The current month for the streak calendar, in weeks starting on Sunday (null = padding).
- * Days before the first study day are 'before', so a new traveler sees no red flags.
- */
-export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date): (CalendarDay | null)[][] {
-  const studied = new Set(days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).map((d) => d.date))
+function dayStatuses(days: StudyDay[], covered: Set<string>, now: Date) {
+  const studied = new Set(days.filter(isStudyDay).map((d) => d.date))
   const first = [...studied].sort()[0]
   const today = localDate(now)
+  return (date: string): CalendarStatus => {
+    if (studied.has(date)) return 'done'
+    if (covered.has(date)) return 'spare'
+    if (date === today) return 'today'
+    if (date > today) return 'future'
+    if (!first || date < first) return 'before'
+    return 'missed'
+  }
+}
+
+/**
+ * A month for the streak calendar (0 = this month, -1 = last month…), in weeks starting on
+ * Sunday (null = padding). Days before the first study day are 'before', so a new traveler sees
+ * no red flags.
+ */
+export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date, offset = 0): (CalendarDay | null)[][] {
+  const statusOf = dayStatuses(days, covered, now)
   const year = now.getFullYear()
-  const month = now.getMonth()
+  const month = now.getMonth() + offset
   const length = new Date(year, month + 1, 0).getDate()
   const cells: (CalendarDay | null)[] = Array.from({ length: new Date(year, month, 1).getDay() }, () => null)
   for (let day = 1; day <= length; day++) {
     const date = localDate(new Date(year, month, day))
-    let status: CalendarStatus
-    if (studied.has(date)) status = 'done'
-    else if (covered.has(date)) status = 'spare'
-    else if (date === today) status = 'today'
-    else if (date > today) status = 'future'
-    else if (!first || date < first) status = 'before'
-    else status = 'missed'
-    cells.push({ date, day, status })
+    cells.push({ date, day, status: statusOf(date) })
   }
   while (cells.length % 7) cells.push(null)
   return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
+}
+
+/** This week, Sunday to Saturday (it may cross into another month). */
+export function weekCalendar(days: StudyDay[], covered: Set<string>, now: Date): CalendarDay[] {
+  const statusOf = dayStatuses(days, covered, now)
+  const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i)
+    const date = localDate(d)
+    return { date, day: d.getDate(), status: statusOf(date) }
+  })
 }

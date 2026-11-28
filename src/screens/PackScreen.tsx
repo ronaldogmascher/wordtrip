@@ -100,9 +100,9 @@ export default function PackScreen() {
           <h2>🛒 Este pacote ainda não é seu</h2>
           <p>São {pack.senses.length} palavras de nível A2, com frase de exemplo, pronúncia e tradução. Elas entram na sua repetição espaçada com a etiqueta 🏪 e têm um mini-chefão que dá um ímã de geladeira para o motorhome.</p>
           {message && <p className="shop-message" role="status">{message}</p>}
-          <BuyButton label={`Comprar · ${fmt(packPrice(pack))} ⛽`} price={packPrice(pack)} fuel={fuel}
+          <BuyButton label={`Comprar · ${fmt(packPrice(pack))} ⛽`} price={packPrice(pack)} fuel={fuel} free={dev}
             onBuy={async () => {
-              const result = await buyPack(pack)
+              const result = await buyPack(pack, dev)
               if (result === 'no-fuel') setMessage('Combustível insuficiente.')
             }} />
           <p className="muted">Você tem ⛽ {fmt(fuel)}.</p>

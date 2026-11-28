@@ -1,4 +1,4 @@
-import type { StudyDay } from '../db/db.ts'
+import { type StudyDay, isStudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
 
 // Caravana: the learner's WhatsApp study group. The app writes the invite and suggests a weekly
@@ -43,7 +43,7 @@ export function challengeProgress(challenge: WeeklyChallenge, days: StudyDay[], 
   if (challenge.kind === 'km') return week.reduce((s, d) => s + d.xp, 0)
   if (challenge.kind === 'minutes') return Math.round(week.reduce((s, d) => s + d.activeSeconds, 0) / 60)
   if (challenge.kind === 'answers') return week.reduce((s, d) => s + d.cardsReviewed, 0)
-  return week.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).length
+  return week.filter(isStudyDay).length
 }
 
 /** The ready-made message to start the WhatsApp group. */

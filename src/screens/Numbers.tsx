@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { recordPractice } from '../study/practice.ts'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { getSettings, type Accent } from '../db/db.ts'
@@ -119,6 +120,7 @@ function Question({ exercise, accent, soundEffects, onNext }: {
       ? answer === exercise.answer
       : (exercise.check?.(answer) ?? checkAnswer(answer, exercise.answer) !== 'wrong')
     setResult(ok)
+    void recordPractice()
     if (soundEffects) {
       if (ok) playCorrect()
       else playWrong()

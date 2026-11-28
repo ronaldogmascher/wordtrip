@@ -50,9 +50,9 @@ export default function Shop() {
         <p>Imprevisto na estrada? O estepe cobre um dia sem estudo e a sua sequência de dias continua. Ele entra sozinho: no dia seguinte à falha, o app troca o pneu para você.</p>
         <p className="muted">Você tem {spares} de {SPARE_TIRE.max} estepes. {fmt(SPARE_TIRE.price)} ⛽ cada.</p>
         {spares < SPARE_TIRE.max && (
-          <BuyButton label={`Comprar estepe · ${fmt(SPARE_TIRE.price)} ⛽`} price={SPARE_TIRE.price} fuel={fuel}
+          <BuyButton label={`Comprar estepe · ${fmt(SPARE_TIRE.price)} ⛽`} price={SPARE_TIRE.price} fuel={fuel} free={dev}
             onBuy={async () => {
-              const result = await buySpareTire()
+              const result = await buySpareTire(dev)
               setMessage(result === 'ok' ? '🛞 Estepe guardado no motorhome!' : explain(result))
             }} />
         )}
@@ -82,9 +82,9 @@ export default function Shop() {
                         </>
                       ) : (
                         <div className="pack-actions">
-                          <BuyButton label={`Comprar · ${fmt(shelf.price)} ⛽`} price={shelf.price} fuel={fuel}
+                          <BuyButton label={`Comprar · ${fmt(shelf.price)} ⛽`} price={shelf.price} fuel={fuel} free={dev}
                             onBuy={async () => {
-                              const result = await buyPack(pack)
+                              const result = await buyPack(pack, dev)
                               if (result === 'ok') navigate(`/loja/${packSlug(pack)}`)
                               else setMessage(explain(result))
                             }} />
@@ -105,8 +105,9 @@ export default function Shop() {
 }
 
 /** Buy button with a confirmation step; when there is not enough ⛽ it says how much is missing. */
-export function BuyButton({ label, price, fuel, onBuy }: { label: string; price: number; fuel: number; onBuy: () => Promise<void> }) {
+export function BuyButton({ label, price, fuel, onBuy, free = false }: { label: string; price: number; fuel: number; onBuy: () => Promise<void>; free?: boolean }) {
   const [confirming, setConfirming] = useState(false)
+  if (free) return <button className="primary" onClick={() => void onBuy()}>🛠️ Pegar grátis (modo desenvolvedor)</button>
   if (fuel < price) return <span className="button disabled" aria-disabled="true">{label} · faltam {fmt(price - fuel)} ⛽</span>
   if (!confirming) return <button className="primary" onClick={() => setConfirming(true)}>{label}</button>
   return (

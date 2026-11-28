@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { recordPractice } from '../study/practice.ts'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
@@ -198,6 +199,7 @@ function QuizRun({ title, questions, share, accent, soundEffects, onFinish, pass
     if (answered) return
     setPicked(option)
     const ok = option === q.answer
+    void recordPractice()
     if (ok) setCorrect((c) => c + 1)
     if (soundEffects) (ok ? playCorrect : playWrong)()
     if (canSpeak()) window.setTimeout(() => speak(q.item.en, accent), soundEffects ? 400 : 0)

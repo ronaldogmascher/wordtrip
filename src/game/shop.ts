@@ -1,5 +1,5 @@
 import type { Cefr, Pack, Shelf } from '../content/types.ts'
-import type { Purchase, StudyCard, StudyDay } from '../db/db.ts'
+import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
 import { lightOf } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
@@ -69,7 +69,7 @@ export const coveredDates = (purchases: Purchase[]) =>
  * streak is lost anyway and the spares are kept for later.
  */
 export function daysToCover(days: StudyDay[], covered: Set<string>, spares: number, now: Date): string[] {
-  const studied = new Set(days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).map((d) => d.date))
+  const studied = new Set(days.filter(isStudyDay).map((d) => d.date))
   const missed: string[] = []
   let day = new Date(+now - DAY)
   // Covered days do not count; a gap longer than the spares cannot be bridged.

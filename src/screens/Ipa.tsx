@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { recordPractice } from '../study/practice.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import ShareButton from '../components/ShareButton.tsx'
 import { achievementCard } from '../share/cards.ts'
@@ -301,6 +302,7 @@ function QuizRun({ questions, accent, soundEffects, onAnswer, onFinish, end }: {
   async function choose(option: string) {
     setPicked(option)
     const ok = option === q.answer
+    void recordPractice()
     const newScore = score + (ok ? 1 : 0)
     setScore(newScore)
     if (soundEffects) {
