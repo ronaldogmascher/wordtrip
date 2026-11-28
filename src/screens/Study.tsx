@@ -14,6 +14,7 @@ import { canSpeak, speak } from '../study/speech.ts'
 import Flag from '../components/Flag.tsx'
 import LightBadge from '../components/LightBadge.tsx'
 import VerbFormsTable from '../components/VerbFormsTable.tsx'
+import WordChips from '../components/WordChips.tsx'
 import TappableText from '../components/TappableText.tsx'
 import WordPopup from '../components/WordPopup.tsx'
 
@@ -292,10 +293,10 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
           {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
           {(sense.synonyms.length > 0 || sense.antonym) && (
-            <p className="muted">
-              {sense.synonyms.length > 0 && <>Sinônimos: <em>{sense.synonyms.join(', ')}</em></>}
-              {sense.antonym && <> · Antônimo: <em>{sense.antonym}</em></>}
-            </p>
+            <div className="word-related">
+              {sense.synonyms.length > 0 && <p><span className="muted">Sinônimos:</span> <WordChips words={sense.synonyms} accent={accent} /></p>}
+              {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} /></p>}
+            </div>
           )}
 
           {shortcutConfirmed ? (

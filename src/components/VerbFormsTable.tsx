@@ -1,15 +1,17 @@
 import type { VerbForms } from '../content/types.ts'
+import { formIpa, ipaOf } from '../content/pronounce.ts'
 import type { Accent } from '../db/db.ts'
 import { canSpeak, speak } from '../study/speech.ts'
 
-/** The verb's forms; each one can be heard (🔊) when the browser has a voice. */
+/** The verb's forms with their IPA; each one can be heard (🔊) when the browser has a voice. */
 export default function VerbFormsTable({ lemma, forms, accent }: { lemma: string; forms: VerbForms; accent: Accent }) {
-  const rows = [
-    ['Presente (he/she)', forms.thirdPerson],
-    ['Passado', forms.past],
-    ['Particípio', forms.pastParticiple],
-    ['Futuro', `will ${lemma}`],
-    ['Gerúndio', forms.ing],
+  const lemmaIpa = ipaOf(lemma, accent)
+  const rows: [string, string, string | undefined][] = [
+    ['Presente (he/she)', forms.thirdPerson, formIpa(lemma, 'thirdPerson', accent)],
+    ['Passado', forms.past, formIpa(lemma, 'past', accent)],
+    ['Particípio', forms.pastParticiple, formIpa(lemma, 'pastParticiple', accent)],
+    ['Futuro', `will ${lemma}`, lemmaIpa && `wɪl ${lemmaIpa}`],
+    ['Gerúndio', forms.ing, formIpa(lemma, 'ing', accent)],
   ]
   const voice = canSpeak()
   return (
@@ -18,13 +20,14 @@ export default function VerbFormsTable({ lemma, forms, accent }: { lemma: string
         Conjugação {forms.irregular ? <span className="badge badge-irregular">verbo irregular</span> : <span className="badge">verbo regular</span>}
       </p>
       <dl>
-        {rows.map(([label, value]) => (
+        {rows.map(([label, value, ipa]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>
               {voice
-                ? <button className="verb-form-say" onClick={() => speak(value, accent)} aria-label={`Ouvir ${value}`}>🔊 {value}</button>
+                ? <button className="verb-form-say" onClick={() => speak(spoken(value), accent)} aria-label={`Ouvir ${value}`}>🔊 {value}</button>
                 : value}
+              {ipa && <span className="verb-form-ipa">/{ipa}/</span>}
             </dd>
           </div>
         ))}
@@ -32,3 +35,6 @@ export default function VerbFormsTable({ lemma, forms, accent }: { lemma: string
     </div>
   )
 }
+
+/** What the voice reads: "read /red/" → "read", "gotten (US) / got (UK)" → "gotten, got". */
+const spoken = (value: string) => value.replace(/\/[^/ ]+\//g, '').replace(/\((US|UK)\)/g, '').split(' / ').map((v) => v.trim()).join(', ')
