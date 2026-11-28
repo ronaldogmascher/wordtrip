@@ -442,3 +442,19 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .magnet-big { border-radius: 16px; padding: 12px; margin: 12px 0; font-size: 1rem; }
 .magnet-big .magnet-icon { font-size: 2.4rem; }
 .pack-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+/* Streak calendar (home) */
+.calendar-month { margin: 0 0 8px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-head { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.calendar-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-height: 46px; padding: 2px 0; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+.calendar-number { font-size: 0.7rem; color: var(--muted); line-height: 1.2; }
+.calendar-icon { font-size: 1.15rem; line-height: 1.3; }
+.day-done { border-color: var(--green); }
+.day-spare { border-color: var(--yellow); }
+.day-missed { border-color: var(--red); }
+.day-today { border: 2px solid var(--primary); }
+.day-today .calendar-number { color: var(--primary); font-weight: 700; }
+.day-future, .day-before { opacity: 0.5; }
+.calendar-legend { font-size: 0.8rem; margin-top: 8px; }

@@ -1,6 +1,12 @@
 // Shareable cards: what each picture says. Kept apart from the drawing so it is easy to test.
 
-export const APP_URL = 'https://ronaldogmascher.github.io/wordtrip/'
+/**
+ * The app's own address, taken from where it is running, so shared links follow the site if it
+ * moves (another GitHub user or repository name). Falls back to the published address in tests.
+ */
+export const APP_URL = typeof window !== 'undefined' && window.location.protocol.startsWith('http')
+  ? new URL(import.meta.env.BASE_URL, window.location.origin).href
+  : 'https://ronaldogmascher.github.io/wordtrip/'
 
 export interface ShareCard {
   emoji: string

@@ -141,3 +141,38 @@ export function lastWeek(days: StudyDay[], now: Date): { km: number; minutes: nu
     answers: week.reduce((sum, d) => sum + d.cardsReviewed, 0),
   }
 }
+
+export type CalendarStatus = 'done' | 'spare' | 'missed' | 'today' | 'future' | 'before'
+
+export interface CalendarDay {
+  date: string
+  day: number
+  status: CalendarStatus
+}
+
+/**
+ * The current month for the streak calendar, in weeks starting on Sunday (null = padding).
+ * Days before the first study day are 'before', so a new traveler sees no red flags.
+ */
+export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date): (CalendarDay | null)[][] {
+  const studied = new Set(days.filter((d) => d.cardsReviewed > 0 || d.activeSeconds > 0).map((d) => d.date))
+  const first = [...studied].sort()[0]
+  const today = localDate(now)
+  const year = now.getFullYear()
+  const month = now.getMonth()
+  const length = new Date(year, month + 1, 0).getDate()
+  const cells: (CalendarDay | null)[] = Array.from({ length: new Date(year, month, 1).getDay() }, () => null)
+  for (let day = 1; day <= length; day++) {
+    const date = localDate(new Date(year, month, day))
+    let status: CalendarStatus
+    if (studied.has(date)) status = 'done'
+    else if (covered.has(date)) status = 'spare'
+    else if (date === today) status = 'today'
+    else if (date > today) status = 'future'
+    else if (!first || date < first) status = 'before'
+    else status = 'missed'
+    cells.push({ date, day, status })
+  }
+  while (cells.length % 7) cells.push(null)
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
+}

@@ -1,4 +1,4 @@
-import type { ShareCard } from './cards.ts'
+import { APP_URL, type ShareCard } from './cards.ts'
 
 // Draws a share card as a 1080×1350 picture (the 4:5 size that WhatsApp and Instagram show well)
 // and hands it to the phone's share sheet. Falls back to downloading the picture.
@@ -91,7 +91,7 @@ export function drawCard(card: ShareCard): HTMLCanvasElement {
   ctx.font = `500 34px ${FONT}`
   ctx.fillText('De motorhome até Nova York, aprendendo inglês', W / 2, H - 95)
   ctx.font = `400 28px ${FONT}`
-  ctx.fillText('ronaldogmascher.github.io/wordtrip', W / 2, H - 50)
+  ctx.fillText(APP_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, H - 50)
   return canvas
 }
 
