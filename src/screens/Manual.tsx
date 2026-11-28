@@ -57,6 +57,8 @@ export default function Manual() {
         <details>
           <summary>⚔️ Chefões e cidades</summary>
           <ul>
+            <li>Cada cidade tem o seu chefão, um personagem local inspirado na cultura do lugar: a vizinha curiosa da sua cidade, o feirante do pastel em São Paulo, o Boto-cor-de-rosa em Manaus, o dançarino de tango em Buenos Aires… O nome dele aparece no mapa, na cidade atual.</li>
+            <li>Toque no <strong>ⓘ</strong> ao lado do nome de uma cidade que você já desbloqueou para ler uma curiosidade sobre o lugar, em português ou em inglês.</li>
             <li>O chefão de uma cidade aparece quando {pass}% das palavras dela estiverem amarelas ou verdes.</li>
             <li>São {CITY_BOSS_QUESTIONS} perguntas escritas, sem tradução e sem dica. Acertando {pass}%, você vence.</li>
             <li>Vencendo: ganha o cartão-postal da cidade, a recompensa pessoal que você definiu (se definiu) e a próxima cidade abre.</li>

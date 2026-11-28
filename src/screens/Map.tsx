@@ -17,6 +17,7 @@ import { useDevMode } from '../dev.ts'
 import { LEGS } from '../content/legs.ts'
 import { countryOf } from '../content/countries.ts'
 import Flag from '../components/Flag.tsx'
+import { STORIES } from '../content/en/stories.ts'
 
 // The journey map: a trail (not geographic) from the traveler's home city to New York, in four legs.
 // Every leg folds; the current one starts open.
@@ -116,12 +117,18 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
   const arrival = phase?.arrival
   const preview = phase && cityPreview(phase)
   const dev = useDevMode()
+  const story = STORIES[city.phaseId]
+  const [showStory, setShowStory] = useState(false)
   return (
     <li className={`trail-stop ${status}`}>
       <span className="trail-icon" aria-hidden="true">{status === 'ahead' && !dev ? '🔒' : city.icon}</span>
       <div className="trail-body">
         <strong>{city.number}. {city.name}</strong> <span className="muted trail-region"><Flag country={countryOf(city)} />{city.region && ` ${city.region}`}</span>
+        {story && (status !== 'ahead' || dev) && (
+          <button className="info-button" aria-expanded={showStory} aria-label={`Curiosidade sobre ${city.name}`} onClick={() => setShowStory((v) => !v)}>ⓘ</button>
+        )}
         <p className="muted">{city.landmark}</p>
+        {showStory && story && <Curiosity text={story.curiosity} />}
         {preview && (
           <p className="preview">
             📚 {status === 'done' ? 'Você aprendeu' : 'Você vai aprender'}: <em>{preview.topics.join(', ')}</em>
@@ -132,6 +139,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
         {status === 'current' && (
           <>
             <p className="trail-here">🚐 {motorhome ?? 'Seu motorhome'} está aqui {traveler}</p>
+            {story && <p className="trail-boss-name">⚔️ Chefão: {story.boss.icon} {story.boss.name}</p>}
             {arrival && <p className="arrival">{arrival}</p>}
           </>
         )}
@@ -164,6 +172,23 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
         )}
       </div>
     </li>
+  )
+}
+
+/** A curiosity about the place, in Portuguese or English. */
+function Curiosity({ text }: { text: { pt: string; en: string } }) {
+  const [lang, setLang] = useState<'pt' | 'en'>('pt')
+  return (
+    <div className="curiosity">
+      <div className="curiosity-head">
+        <strong>💡 Curiosidade</strong>
+        <div className="segmented small" role="group" aria-label="Idioma">
+          <button aria-pressed={lang === 'pt'} onClick={() => setLang('pt')}><Flag country="BR" /> PT</button>
+          <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}><Flag country="US" /> EN</button>
+        </div>
+      </div>
+      <p lang={lang === 'pt' ? 'pt-BR' : 'en'}>{text[lang]}</p>
+    </div>
   )
 }
 
