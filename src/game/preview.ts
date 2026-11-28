@@ -20,6 +20,11 @@ export const TOPIC_PT: Record<Topic, string> = {
   time: 'tempo e datas',
   transport: 'transporte',
   work: 'trabalho',
+  sports: 'esportes',
+  hobbies: 'hobbies',
+  music: 'música',
+  animals: 'animais',
+  clothes: 'roupas',
 }
 
 export interface CityPreview {

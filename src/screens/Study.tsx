@@ -38,6 +38,10 @@ export default function Study() {
   const kind = (params.get('tipo') as SessionKind) ?? 'mixed'
   const detourId = params.get('desvio') ? Number(params.get('desvio')) : undefined
   const phaseId = params.get('cidade') ?? undefined
+  const packSlug = params.get('pacote')
+  const packId = packSlug ? `en:pack:${packSlug}` : undefined
+  // A shop pack's session goes back to the pack's page.
+  const back = packSlug ? { to: `/loja/${packSlug}`, label: 'Voltar ao pacote' } : { to: '/', label: 'Voltar ao início' }
   const [queue, setQueue] = useState<QueueItem[] | null>(null)
   const [index, setIndex] = useState(0)
   const [xp, setXp] = useState(0)
@@ -46,13 +50,13 @@ export default function Study() {
   const [beginnerMode, setBeginnerMode] = useState(false)
 
   useEffect(() => {
-    void buildQueue(kind, new Date(), detourId, phaseId).then(setQueue)
+    void buildQueue(kind, new Date(), detourId, phaseId, packId).then(setQueue)
     void getSettings().then((s) => {
       setAccent(s.accent)
       setSoundEffects(s.soundEffects)
       setBeginnerMode(s.beginnerMode)
     })
-  }, [kind, detourId, phaseId])
+  }, [kind, detourId, phaseId, packId])
 
   const done = queue !== null && index >= queue.length
   useActiveTime(queue !== null && !done)
@@ -64,8 +68,10 @@ export default function Study() {
       <section className="screen">
         <h1>Tudo em dia! 🎉</h1>
         <div className="card">
-          <p>Não há revisões nem palavras novas para agora. Volte mais tarde.</p>
-          <Link className="button primary" to="/">Voltar ao início</Link>
+          <p>{packId
+            ? 'Este pacote não tem revisões para agora, e as palavras novas de hoje já acabaram (o limite diário vale também para os pacotes). Volte mais tarde.'
+            : 'Não há revisões nem palavras novas para agora. Volte mais tarde.'}</p>
+          <Link className="button primary" to={back.to}>{back.label}</Link>
         </div>
       </section>
     )
@@ -77,7 +83,7 @@ export default function Study() {
         <div className="card">
           <p><strong>{queue.length}</strong> cards estudados</p>
           <p><strong>+{xp} km</strong> rodados nesta sessão 🚐</p>
-          <Link className="button primary" to="/">Voltar ao início</Link>
+          <Link className="button primary" to={back.to}>{back.label}</Link>
         </div>
       </section>
     )
@@ -205,6 +211,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
         {example.tense && <span className="badge badge-tense">{example.tense}</span>}
         {isNew && <span className="badge badge-new">nova</span>}
         {card.source === 'explorer' && <span className="badge">📓 Diário</span>}
+        {card.source === 'pack' && <span className="badge">🏪 Lojinha</span>}
         <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} /></span>
       </div>
 

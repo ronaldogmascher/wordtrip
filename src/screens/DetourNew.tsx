@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import DictionaryDownload from '../components/DictionaryDownload.tsx'
-import { getSensesByLemma } from '../content/index.ts'
+import { getRouteSensesByLemma } from '../content/index.ts'
 import { db } from '../db/db.ts'
 import { analyzeText, type Analysis } from '../detour/analyze.ts'
 import { createDetour } from '../detour/detour.ts'
@@ -60,8 +60,8 @@ export default function DetourNew() {
 
     const result = analyzeText(text, {
       resolve: (w) => dict.resolve(w),
-      lightOf: (lemma) => best([...getSensesByLemma(lemma).map((s) => lightBySense.get(s.id)), ownLights.get(lemma)]),
-      routeSenseOf: (lemma) => getSensesByLemma(lemma).find((s) => !lightBySense.has(s.id) && !queued.has(s.id))?.id,
+      lightOf: (lemma) => best([...getRouteSensesByLemma(lemma).map((s) => lightBySense.get(s.id)), ownLights.get(lemma)]),
+      routeSenseOf: (lemma) => getRouteSensesByLemma(lemma).find((s) => !lightBySense.has(s.id) && !queued.has(s.id))?.id,
     })
     setAnalysis(result)
     setSelected(new Set(result.candidates.slice(0, PRESELECTED).map((c) => c.lemma)))

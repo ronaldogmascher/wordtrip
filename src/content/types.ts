@@ -37,6 +37,12 @@ export const TOPICS = [
   'time',
   'transport',
   'work',
+  // Themed packs from the shop (Parada no posto)
+  'sports',
+  'hobbies',
+  'music',
+  'animals',
+  'clothes',
 ] as const
 
 export type Topic = (typeof TOPICS)[number]
@@ -109,6 +115,23 @@ export interface Phase {
   region: string
   /** Short arrival text shown when the learner reaches the city. */
   arrival: string
+  senses: Sense[]
+}
+
+/** Shelves of the shop, each one opening with a leg of the trip. */
+export type Shelf = 'basic' | 'daily' | 'special' | 'premium'
+
+/** A themed vocabulary pack sold for ⛽ at the shop, outside the main route. */
+export interface Pack {
+  /** e.g. `en:pack:sports`. */
+  id: string
+  shelf: Shelf
+  icon: string
+  name: string
+  /** One line, in Portuguese, about what the pack covers. */
+  about: string
+  souvenir: { icon: string; name: string }
+  boss: { icon: string; name: string; about: string }
   senses: Sense[]
 }
 

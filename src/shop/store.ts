@@ -1,0 +1,37 @@
+import type { Pack } from '../content/types.ts'
+import { db, type Purchase } from '../db/db.ts'
+import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
+
+// The shop's writes to the database: buying with ⛽ and using spare tires.
+
+export type BuyResult = 'ok' | 'no-fuel' | 'owned' | 'full'
+
+async function buy(itemId: string, cost: number, allowed: (purchases: Purchase[]) => BuyResult): Promise<BuyResult> {
+  return db.transaction('rw', db.purchases, db.days, async () => {
+    const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
+    const check = allowed(purchases)
+    if (check !== 'ok') return check
+    if (fuelLeft(days, purchases) < cost) return 'no-fuel'
+    await db.purchases.add({ itemId, cost, at: new Date() })
+    return 'ok'
+  })
+}
+
+export const buyPack = (pack: Pack) => buy(pack.id, packPrice(pack), (purchases) => (ownsPack(pack.id, purchases) ? 'owned' : 'ok'))
+
+export const buySpareTire = () =>
+  buy(SPARE_TIRE.id, SPARE_TIRE.price, (purchases) => (sparesLeft(purchases) >= SPARE_TIRE.max ? 'full' : 'ok'))
+
+/**
+ * Uses spare tires on the days missed since the last study day, so the streak survives.
+ * Runs when the app opens. Returns the days it covered.
+ */
+export async function applySpareTires(now = new Date()): Promise<string[]> {
+  return db.transaction('rw', db.purchases, db.days, async () => {
+    const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
+    const spares = purchases.filter((p) => p.itemId === SPARE_TIRE.id && !p.usedFor)
+    const dates = daysToCover(days, coveredDates(purchases), spares.length, now)
+    for (const [i, date] of dates.entries()) await db.purchases.update(spares[i].id as number, { usedFor: date })
+    return dates
+  })
+}

@@ -1,5 +1,5 @@
 import { State } from 'ts-fsrs'
-import { allSenses, cities, phases } from '../content/index.ts'
+import { allSenses, cities, packs, phases } from '../content/index.ts'
 import type { Sense } from '../content/types.ts'
 import { db, getSettings, type ReviewEntry, type StudyCard } from '../db/db.ts'
 import { DETOUR_NEW_PER_SESSION } from '../detour/detour.ts'
@@ -99,7 +99,10 @@ export async function dayPlan(now: Date): Promise<DayPlan> {
   return { reviewsDue: reviews.length, newToday, newRemaining, recovery, estimatedMinutes }
 }
 
-export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city'
+export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack'
+
+/** New words a shop-pack session brings at most (they also count toward the daily limit). */
+export const PACK_NEW_PER_SESSION = 10
 
 /** Developer mode: how many new words a "study this city" session brings. */
 export const CITY_TEST_SESSION = 10
@@ -132,10 +135,33 @@ async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<Q
     .map((sense) => ({ card: newStudyCard(sense.id, 'route', now), sense, isNew: true }))
 }
 
+/**
+ * A shop pack's session: its due reviews, then up to PACK_NEW_PER_SESSION new words. New pack
+ * words share the daily limit with the route (and pause in recovery mode, like the route's).
+ */
+async function buildPackQueue(packId: string | undefined, now: Date): Promise<QueueItem[]> {
+  const pack = packs.find((p) => p.id === packId)
+  if (!pack) return []
+  const ids = new Set(pack.senses.map((s) => s.id))
+  const byId = new Map(pack.senses.map((s) => [s.id, s]))
+  const reviews: QueueItem[] = (await dueReviews(now))
+    .filter((c) => ids.has(c.senseId))
+    .map((card) => ({ card, sense: byId.get(card.senseId) as Sense, isNew: false }))
+  const [settings, today, seen] = await Promise.all([getSettings(), db.days.get(localDate(now)), db.cards.toCollection().primaryKeys()])
+  const room = settings.recoveryActive ? 0 : Math.max(0, settings.newPerDay - (today?.newCards ?? 0))
+  const seenIds = new Set(seen)
+  const fresh: QueueItem[] = pack.senses
+    .filter((s) => !seenIds.has(`${s.id}#meaning`))
+    .slice(0, Math.min(PACK_NEW_PER_SESSION, room))
+    .map((sense) => ({ card: newStudyCard(sense.id, 'pack', now), sense, isNew: true }))
+  return [...reviews, ...fresh]
+}
+
 /** Builds the queue for a session. Cards for new senses are created only when answered. */
-export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string): Promise<QueueItem[]> {
+export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string, packId?: string): Promise<QueueItem[]> {
   if (kind === 'detour') return detourId === undefined ? [] : buildDetourQueue(detourId, now)
   if (kind === 'city') return buildCityQueue(phaseId, now)
+  if (kind === 'pack') return buildPackQueue(packId, now)
   const plan = await dayPlan(now)
   const reviews = kind === 'new' ? [] : await dueReviews(now)
   const newSenses = kind === 'reviews' ? [] : (await unseenSenses()).slice(0, plan.newRemaining)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allSenses, cities, phases } from './index.ts'
+import { allSenses, cities, packs, phases } from './index.ts'
 import { TOPICS } from './types.ts'
 
 describe('content', () => {
@@ -47,6 +47,23 @@ describe('content', () => {
     }
     // The answer must not be given away by the definition.
     expect(s.definition.toLowerCase().split(/\W+/)).not.toContain(s.lemma.toLowerCase())
+  })
+})
+
+describe('shop packs', () => {
+  it('has 30 senses in every pack, with ids that are unique across the route and the packs', () => {
+    for (const p of packs) expect(p.senses, p.id).toHaveLength(30)
+    const ids = [...phases, ...packs].flatMap((p) => p.senses.map((s) => s.id))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(new Set(packs.map((p) => p.id)).size).toBe(packs.length)
+  })
+
+  it('gives every pack a boss and a souvenir', () => {
+    for (const p of packs) {
+      expect(p.boss.name.length, p.id).toBeGreaterThan(3)
+      expect(p.souvenir.name.length, p.id).toBeGreaterThan(3)
+      expect(p.about.length, p.id).toBeGreaterThan(20)
+    }
   })
 })
 

@@ -63,8 +63,8 @@ export const DEFAULT_SETTINGS: Settings = {
 /** How a sense is answered: multiple choice first, typing once it is mastered. */
 export type AnswerMode = 'choice' | 'typing'
 
-/** Where a card came from. Explorer and side-trip words count as "already known" on the route. */
-export type CardSource = 'route' | 'side-trip' | 'explorer'
+/** Where a card came from. Explorer and side-trip words count as "already known" on the route; 'pack' = a shop pack. */
+export type CardSource = 'route' | 'side-trip' | 'explorer' | 'pack'
 
 export interface StudyCard {
   /** `${senseId}#meaning` (later: `#dictation`, `#speaking`). */
@@ -206,6 +206,17 @@ export interface WorkshopSession {
   produced: string[]
 }
 
+/** Something bought at the shop ("Parada no posto") with ⛽. Spent fuel is the sum of the costs. */
+export interface Purchase {
+  id?: number
+  /** A pack id (`en:pack:sports`) or a shop item like `spare-tire`. */
+  itemId: string
+  cost: number
+  at: Date
+  /** Spare tire ("estepe") only: the missed day (`YYYY-MM-DD`) it covered, once used. */
+  usedFor?: string
+}
+
 export class WordTripDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>
   settings!: EntityTable<Settings, 'id'>
@@ -221,6 +232,7 @@ export class WordTripDB extends Dexie {
   mnemonics!: EntityTable<Mnemonic, 'senseId'>
   workshops!: EntityTable<WorkshopSession, 'id'>
   schoolLessons!: EntityTable<SchoolLesson, 'id'>
+  purchases!: EntityTable<Purchase, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -248,6 +260,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(5).stores({
       schoolLessons: 'id',
+    })
+    this.version(6).stores({
+      purchases: '++id, itemId, at',
     })
   }
 }

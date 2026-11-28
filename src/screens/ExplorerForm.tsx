@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import DictionaryDownload from '../components/DictionaryDownload.tsx'
 import LightBadge from '../components/LightBadge.tsx'
-import { getPhaseOfSense, getSensesByLemma } from '../content/index.ts'
+import { getPhaseOfSense, getRouteSensesByLemma } from '../content/index.ts'
 import type { PartOfSpeech } from '../content/types.ts'
 import { db, type ExplorerEntry } from '../db/db.ts'
 import { POS_LABEL } from '../dictionary/dictionary.ts'
@@ -47,7 +47,7 @@ function Form({ entry, onDone }: { entry: ExplorerEntry; onDone: () => void }) {
   const bases = dict ? dict.resolve(word) : []
   const current = lemma && (bases.includes(lemma) || !dict) ? lemma : (bases[0] ?? (normalizeWord(word) || null))
 
-  const routeSenses = current ? getSensesByLemma(current) : []
+  const routeSenses = current ? getRouteSensesByLemma(current) : []
   const dictSenses = dict && current ? dict.lookup(current) : []
   const cards = useLiveQuery(() => db.cards.where('senseId').anyOf(routeSenses.map((s) => s.id)).toArray(), [current])
 

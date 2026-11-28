@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { db } from './db/db.ts'
 import ScrollToTop from './components/ScrollToTop.tsx'
@@ -22,6 +23,9 @@ import Numbers from './screens/Numbers.tsx'
 import Dashboard from './screens/Dashboard.tsx'
 import Settings from './screens/Settings.tsx'
 import Study from './screens/Study.tsx'
+import Shop from './screens/Shop.tsx'
+import PackScreen from './screens/PackScreen.tsx'
+import { applySpareTires } from './shop/store.ts'
 
 const tabs = [
   { to: '/', label: 'Início', icon: '🏠' },
@@ -35,6 +39,8 @@ const tabs = [
 export default function App() {
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
+  // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
+  useEffect(() => { void applySpareTires() }, [])
   if (!loaded) return null
   if (!loaded.profile) {
     return (
@@ -58,6 +64,8 @@ export default function App() {
           <Route path="/diario/desvio/novo" element={<DetourNew />} />
           <Route path="/diario/desvio/:id" element={<DetourView />} />
           <Route path="/painel" element={<Dashboard />} />
+          <Route path="/loja" element={<Shop />} />
+          <Route path="/loja/:slug" element={<PackScreen />} />
           <Route path="/dicionario" element={<Dictionary />} />
           <Route path="/dicionario/:word" element={<Dictionary />} />
           <Route path="/numeros" element={<Numbers />} />
