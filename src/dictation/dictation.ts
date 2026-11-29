@@ -1,5 +1,6 @@
 import type { Sense } from '../content/types.ts'
 import { levenshtein } from '../study/answer.ts'
+import { filled } from '../study/dialogue.ts'
 
 // Dictation: the app reads a sentence aloud (the browser's voice) and the learner types all of it.
 // The answer is checked word by word, so the learner sees exactly what they missed.
@@ -24,6 +25,10 @@ export interface DictationItem {
   text: string
   /** Portuguese translation, shown after answering. */
   pt?: string
+  /** An everyday phrase ("Could I get the check, please?"). */
+  everyday?: boolean
+  /** A line of a mini-dialogue. */
+  fromDialogue?: boolean
 }
 
 /**
@@ -31,10 +36,10 @@ export interface DictationItem {
  * conversation and without digits (heard "forty-two" could be typed either way).
  */
 export function dictationSentences(sense: Sense): DictationItem[] {
-  if (sense.kind === 'dialogue') return []
-  return sense.examples
-    .map((e) => ({ senseId: sense.id, text: e.text.replace('____', e.answer), pt: e.pt }))
-    .filter((d) => !/[“”"0-9]/.test(d.text) && words(d.text).length >= 4)
+  const all: DictationItem[] = sense.kind === 'dialogue'
+    ? (sense.dialogue?.turns ?? []).map((t) => ({ senseId: sense.id, text: filled(t), pt: t.pt, fromDialogue: true }))
+    : sense.examples.map((e) => ({ senseId: sense.id, text: e.text.replace('____', e.answer), pt: e.pt, everyday: sense.kind === 'phrase' || undefined }))
+  return all.filter((d) => !/[“”"0-9]/.test(d.text) && words(d.text).length >= 4)
 }
 
 /** Words for comparing: lower case, curly apostrophes made straight, punctuation dropped. */
