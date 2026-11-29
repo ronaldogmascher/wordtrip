@@ -45,7 +45,7 @@ export default function Manual() {
         <details>
           <summary>🅿️ Parada para descanso (pomodoro)</summary>
           <p>Durante as sessões de estudo, um cronômetro no alto mostra quanto falta para a próxima parada. Ele conta só o tempo em que você está estudando de verdade: se largar o celular, ele para. Quando chega a hora, o app espera você terminar o card e mostra a <strong>parada para descanso</strong>, com a contagem da pausa. Estique as pernas, beba água e volte para a estrada. Dá para voltar antes com "Voltar para a estrada agora".</p>
-          <p>O padrão é 15 minutos de estudo e 4 de pausa, com uma pausa longa de 10 minutos a cada 4 trechos. Em Ajustes você muda os tempos ou desliga as pausas.</p>
+          <p>É o pomodoro tradicional: 25 minutos de estudo e 5 de pausa, com uma pausa longa de 15 minutos a cada 4 trechos. Ele vem ligado só para quem escolhe uma meta de mais de 30 minutos por dia, porque em sessões curtas as pausas mais atrapalham do que ajudam. Em Ajustes você muda a meta diária, liga ou desliga as pausas e muda os tempos. A meta também aparece no Plano de hoje ("12 de 30 min").</p>
         </details>
         <details>
           <summary>🔢 A nota de cada card</summary>
