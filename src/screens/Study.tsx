@@ -16,6 +16,7 @@ import { canSpeak, speak, speakAll } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
 import DictationCard from '../components/DictationCard.tsx'
+import VoiceRecorder from '../components/VoiceRecorder.tsx'
 import { insertDictations } from '../dictation/store.ts'
 import Flag from '../components/Flag.tsx'
 import LightBadge from '../components/LightBadge.tsx'
@@ -354,6 +355,10 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
           {sense.note && <p className="muted">💬 {sense.note}</p>}
           {check === 'correct' && example.accepted?.length ? <p className="muted">Também valem: {[example.answer, ...example.accepted].filter((a) => a !== typed.trim()).join(', ')}.</p> : null}
+          <details className="more-word">
+            <summary>🎙️ Treinar a pronúncia</summary>
+            <VoiceRecorder senseId={sense.id} text={sense.lemma} accent={accent} />
+          </details>
           {(sense.forms || sense.synonyms.length > 0 || sense.antonym) && (
             <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
               <summary>{sense.forms ? 'Conjugação e sinônimos' : 'Sinônimos e antônimo'}</summary>

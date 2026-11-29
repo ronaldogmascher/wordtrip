@@ -64,6 +64,11 @@ export default function Manual() {
           <p>Na lojinha do posto há <strong>ditados temáticos</strong> (2.000 ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
         </details>
         <details>
+          <summary>🎙️ Treinar a pronúncia</summary>
+          <p>Depois de responder um card, abra <strong>🎙️ Treinar a pronúncia</strong>: ouça o modelo 🔊, toque em Gravar e fale a palavra ou a frase. A gravação para sozinha em 8 segundos.</p>
+          <p>O app guarda a sua <strong>primeira</strong> gravação de cada palavra e a <strong>mais recente</strong>: cada nova gravação substitui a mais recente, e a primeira fica para você comparar daqui a alguns meses e ouvir o quanto evoluiu. Dá para apagar qualquer uma com 🗑️. As gravações ficam só neste aparelho: não vão para o seguro nem para o Google Drive. Em Ajustes você vê quanto espaço elas ocupam e pode apagar todas.</p>
+        </details>
+        <details>
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>

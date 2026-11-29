@@ -248,6 +248,20 @@ export interface DictationRecord {
   at: Date
 }
 
+/**
+ * The learner's own pronunciation of a word or phrase, recorded with the microphone. Each sense
+ * keeps its first recording (to see the progress) and the latest one (recording again replaces it).
+ * Kept only on this device: audio is left out of the backup and the Drive sync.
+ */
+export interface Recording {
+  /** `${senseId}#first` or `${senseId}#latest`. */
+  id: string
+  senseId: string
+  slot: 'first' | 'latest'
+  audio: Blob
+  at: Date
+}
+
 export class WordTripDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>
   settings!: EntityTable<Settings, 'id'>
@@ -266,6 +280,7 @@ export class WordTripDB extends Dexie {
   purchases!: EntityTable<Purchase, 'id'>
   duels!: EntityTable<DuelRecord, 'id'>
   dictations!: EntityTable<DictationRecord, 'id'>
+  recordings!: EntityTable<Recording, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -302,6 +317,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(8).stores({
       dictations: '++id, senseId, at',
+    })
+    this.version(9).stores({
+      recordings: 'id, senseId, at',
     })
   }
 }
