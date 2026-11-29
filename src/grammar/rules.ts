@@ -4,6 +4,7 @@
 
 export type RuleTopic = 'prep-time' | 'prep-place' | 'a-an' | 'the-places' | 'much-many' | 'for-since' | 'make-do' | 'say-tell'
   | 'pronunciation' | 'false-friends'
+  | 'link-basic' | 'link-sequence' | 'link-contrast' | 'link-talk' | 'link-formal'
 
 /** Shown instead of a word when the right answer is "no word at all". */
 export const NOTHING = '(nada)'
@@ -58,6 +59,26 @@ export const RULE_TOPICS: RuleInfo[] = [
     id: 'false-friends', label: 'Falsos cognatos', icon: '🎭', options: [],
     rule: 'Palavras parecidas com o português que querem dizer outra coisa. Guarde o par: o que a palavra em inglês quer dizer e qual é a armadilha.',
   },
+  {
+    id: 'link-basic', label: 'Conectivos 1: and, but, or, because, so', icon: '🔗', options: [],
+    rule: 'Os conectivos (linking words) ligam ideias. and soma (e), but contrasta (mas), or dá opções (ou), because explica o motivo (porque) e so mostra a consequência (então, por isso).',
+  },
+  {
+    id: 'link-sequence', label: 'Conectivos 2: first, then, after that, finally, also', icon: '🪜', options: [],
+    rule: 'Para contar uma história em ordem: first (primeiro), then (depois, aí), after that (depois disso), finally (por fim). also (também) acrescenta uma ideia e vem antes do verbo principal: We also visited the museum.',
+  },
+  {
+    id: 'link-contrast', label: 'Conectivos 3: however, although, even though, instead', icon: '⚖️', options: [],
+    rule: 'however (porém, no entanto) começa uma frase nova e vem com vírgula. although e even though (embora, mesmo que) ligam duas partes da mesma frase, sem but. instead (em vez disso) troca uma coisa por outra.',
+  },
+  {
+    id: 'link-talk', label: 'Conectivos 4: besides, by the way, anyway, actually, therefore', icon: '💬', options: [],
+    rule: 'Para a conversa fluir: besides (além disso), by the way (por falar nisso, aliás), anyway (enfim, de qualquer forma), actually (na verdade) e therefore (portanto), este mais formal.',
+  },
+  {
+    id: 'link-formal', label: 'Conectivos 5: nevertheless, furthermore, moreover, whereas', icon: '🎓', options: [],
+    rule: 'Mais formais, para textos e e-mails: nevertheless (contudo, todavia), furthermore e moreover (além disso, ademais), whereas (enquanto, ao passo que) e as a result (como resultado).',
+  },
 ]
 
 export interface RuleSentence {
@@ -82,6 +103,10 @@ const pair = (text: string, pt: string, right: string, wrong: string, note: stri
 /** "Actually, I'm from Santos." → what does actually mean here? */
 const friend = (text: string, word: string, pt: string, right: string, trap: string, note: string): RuleSentence =>
   ({ text, answer: right, pt, options: [right, trap], hint: `O que quer dizer "${word}" nesta frase?`, note })
+
+/** A linking-word sentence with its own three choices (the right one and two that don't fit). */
+const link = (text: string, answer: string, wrong: [string, string], pt: string, note?: string): RuleSentence =>
+  ({ text, answer, pt, options: [answer, ...wrong], note })
 
 export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
   'prep-time': [
@@ -255,5 +280,65 @@ export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
       'novel = romance (livro). "Novela" de TV é soap opera.'),
     friend('We must fight prejudice.', 'prejudice', 'Precisamos combater o preconceito.', 'preconceito', 'prejuízo',
       'prejudice = preconceito. "Prejuízo" é loss ou damage.'),
+  ],
+  'link-basic': [
+    link('I like coffee ____ tea.', 'and', ['but', 'because'], 'Eu gosto de café e chá.'),
+    link('The hotel is small, ____ it is very clean.', 'but', ['so', 'or'], 'O hotel é pequeno, mas é muito limpo.'),
+    link('Do you want water ____ juice?', 'or', ['so', 'because'], 'Você quer água ou suco?'),
+    link('We stayed home ____ it was raining.', 'because', ['but', 'or'], 'Ficamos em casa porque estava chovendo.'),
+    link('It was raining, ____ we stayed home.', 'so', ['because', 'or'], 'Estava chovendo, então ficamos em casa.', 'because vem antes do motivo; so vem antes da consequência.'),
+    link('I am tired ____ hungry.', 'and', ['or', 'so'], 'Estou cansado e com fome.'),
+    link('She speaks English, ____ she doesn’t speak Spanish.', 'but', ['and', 'because'], 'Ela fala inglês, mas não fala espanhol.'),
+    link('The museum was closed, ____ we went to the park.', 'so', ['because', 'or'], 'O museu estava fechado, então fomos ao parque.'),
+    link('I love Rio ____ the beaches are beautiful.', 'because', ['so', 'or'], 'Eu amo o Rio porque as praias são lindas.'),
+    link('We can take the bus ____ a taxi.', 'or', ['because', 'so'], 'Podemos pegar o ônibus ou um táxi.'),
+  ],
+  'link-sequence': [
+    link('____, we packed the motorhome. Then we left.', 'First', ['Finally', 'Also'], 'Primeiro, arrumamos o motorhome. Depois saímos.'),
+    link('We had breakfast, and ____ we went to the beach.', 'then', ['first', 'also'], 'Tomamos café, e depois fomos à praia.'),
+    link('We visited the old church. ____, we had lunch in the square.', 'After that', ['First', 'Although'], 'Visitamos a igreja antiga. Depois disso, almoçamos na praça.'),
+    link('After ten hours on the road, we ____ arrived in Foz.', 'finally', ['first', 'also'], 'Depois de dez horas na estrada, finalmente chegamos a Foz.'),
+    link('We saw the falls. We ____ visited the bird park.', 'also', ['first', 'finally'], 'Vimos as cataratas. Também visitamos o parque das aves.'),
+    link('____, buy your ticket. Then wait on the platform.', 'First', ['Finally', 'Also'], 'Primeiro, compre a passagem. Depois espere na plataforma.'),
+    link('I took a shower, and ____ I went to bed.', 'then', ['also', 'first'], 'Tomei banho, e aí fui dormir.'),
+    link('The trip was long. ____, it was worth it.', 'Finally', ['First', 'Because'], 'A viagem foi longa. Por fim, valeu a pena.', 'finally também serve para fechar uma lista de ideias: por fim, para terminar.'),
+    link('She speaks Spanish. She ____ speaks a little French.', 'also', ['then', 'first'], 'Ela fala espanhol. Também fala um pouco de francês.'),
+    link('We climbed the hill. ____, we watched the sunset.', 'After that', ['First', 'Because'], 'Subimos o morro. Depois disso, vimos o pôr do sol.'),
+  ],
+  'link-contrast': [
+    link('The hotel was cheap. ____, the room was very nice.', 'However', ['Although', 'Because'], 'O hotel era barato. No entanto, o quarto era muito bom.'),
+    link('____ it was cold, we swam in the lake.', 'Although', ['However', 'So'], 'Embora estivesse frio, nadamos no lago.', 'Com although não se usa but na mesma frase: Although it was cold, we swam (nunca "Although it was cold, but…").'),
+    link('We went out ____ it was raining.', 'even though', ['however', 'so'], 'Saímos mesmo que estivesse chovendo.'),
+    link('There were no buses, so we walked ____.', 'instead', ['however', 'although'], 'Não tinha ônibus, então fomos a pé em vez disso.'),
+    link('I wanted to go to the beach. ____, it started to rain.', 'However', ['Although', 'Instead'], 'Eu queria ir à praia. Porém, começou a chover.'),
+    link('____ he is from Brazil, he doesn’t like soccer.', 'Although', ['However', 'Instead'], 'Embora ele seja do Brasil, não gosta de futebol.'),
+    link('Let’s have pizza ____ of pasta.', 'instead', ['however', 'although'], 'Vamos comer pizza em vez de macarrão.', 'instead of + substantivo: instead of pasta, instead of the bus.'),
+    link('She passed the test ____ she didn’t study much.', 'even though', ['however', 'instead'], 'Ela passou na prova mesmo sem ter estudado muito.'),
+    link('The food was great. ____, the service was slow.', 'However', ['Although', 'Instead'], 'A comida estava ótima. No entanto, o serviço foi lento.'),
+    link('____ the road was bad, we arrived on time.', 'Although', ['However', 'Instead'], 'Embora a estrada estivesse ruim, chegamos na hora.'),
+  ],
+  'link-talk': [
+    link('I don’t want to go. ____, it’s too late.', 'Besides', ['By the way', 'Therefore'], 'Não quero ir. Além disso, está tarde demais.'),
+    link('Nice to see you! ____, did you get my message?', 'By the way', ['Therefore', 'Besides'], 'Que bom te ver! Por falar nisso, você recebeu minha mensagem?'),
+    link('The movie was a bit long. ____, let’s talk about dinner.', 'Anyway', ['Therefore', 'Besides'], 'O filme foi meio longo. Enfim, vamos falar do jantar.'),
+    link('“Are you Argentinian?” “No, ____ I’m from Brazil.”', 'actually', ['therefore', 'besides'], '“Você é argentino?” “Não, na verdade sou do Brasil.”', 'actually = na verdade (e não "atualmente").'),
+    link('The road is closed. ____, we need to take another route.', 'Therefore', ['By the way', 'Actually'], 'A estrada está fechada. Portanto, precisamos pegar outro caminho.'),
+    link('This hotel is cheap. ____, it’s close to the beach.', 'Besides', ['Anyway', 'Therefore'], 'Este hotel é barato. Além disso, fica perto da praia.'),
+    link('I think it’s going to rain. ____, let’s go!', 'Anyway', ['Therefore', 'Besides'], 'Acho que vai chover. De qualquer forma, vamos!'),
+    link('We loved Cancún. ____, have you ever been there?', 'By the way', ['Therefore', 'Besides'], 'Adoramos Cancún. Aliás, você já foi lá?'),
+    link('I thought it was expensive, but ____ it was cheap.', 'actually', ['therefore', 'by the way'], 'Achei que era caro, mas na verdade era barato.'),
+    link('He missed the bus and, ____, he was late for work.', 'therefore', ['besides', 'by the way'], 'Ele perdeu o ônibus e, portanto, chegou atrasado ao trabalho.'),
+  ],
+  'link-formal': [
+    link('The trip was difficult. ____, we enjoyed every moment.', 'Nevertheless', ['Furthermore', 'Whereas'], 'A viagem foi difícil. Contudo, aproveitamos cada momento.'),
+    link('The city is safe. ____, it has excellent public transport.', 'Furthermore', ['Nevertheless', 'Whereas'], 'A cidade é segura. Além disso, tem um ótimo transporte público.'),
+    link('My brother loves the beach, ____ I prefer the mountains.', 'whereas', ['moreover', 'nevertheless'], 'Meu irmão adora praia, enquanto eu prefiro a montanha.'),
+    link('The hotel offers free parking. ____, breakfast is included.', 'Moreover', ['Whereas', 'Nevertheless'], 'O hotel oferece estacionamento grátis. Além disso, o café está incluído.'),
+    link('The flight was cancelled. ____, we missed the meeting.', 'As a result', ['Whereas', 'Nevertheless'], 'O voo foi cancelado. Como resultado, perdemos a reunião.'),
+    link('The weather was terrible. ____, the show went on.', 'Nevertheless', ['Moreover', 'As a result'], 'O tempo estava péssimo. Todavia, o show continuou.'),
+    link('Some people work at night, ____ others work during the day.', 'whereas', ['furthermore', 'as a result'], 'Algumas pessoas trabalham à noite, ao passo que outras trabalham de dia.'),
+    link('The course is free. ____, you get a certificate at the end.', 'Furthermore', ['Nevertheless', 'Whereas'], 'O curso é gratuito. Além disso, você recebe um certificado no final.'),
+    link('It rained for a week. ____, the river flooded the road.', 'As a result', ['Moreover', 'Whereas'], 'Choveu uma semana. Como resultado, o rio inundou a estrada.'),
+    link('The app works offline. ____, it never shows ads.', 'Moreover', ['Nevertheless', 'Whereas'], 'O app funciona offline. Ademais, nunca mostra anúncios.'),
   ],
 }
