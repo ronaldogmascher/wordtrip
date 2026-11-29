@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { db, DEFAULT_SETTINGS, getSettings, POMODORO_GOAL_MINUTES, type EnglishLevel, type Settings, type CharacterChoice, type PetChoice, type Profile } from '../db/db.ts'
 import HowItWorks from '../components/HowItWorks.tsx'
+import { syncAvailable } from '../sync/drive.ts'
+import { syncNow, syncResultText } from '../sync/sync.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { LEVELS, STARTS_AS_BEGINNER } from '../school/levels.ts'
@@ -17,6 +19,18 @@ export default function Onboarding() {
   const [petName, setPetName] = useState('')
   const [motorhomeName, setMotorhomeName] = useState('')
   const [newPerDay, setNewPerDay] = useState(15)
+  const [syncMessage, setSyncMessage] = useState<string | null>(null)
+
+  // Already traveling on another device: bring the trip from Google Drive (the app then opens it).
+  async function bringFromDrive() {
+    setSyncMessage('Buscando a sua viagem no Drive…')
+    try {
+      const result = await syncNow({ interactive: true })
+      setSyncMessage(result === 'up-to-date' ? 'Não achei uma viagem salva no seu Drive. Configure uma nova abaixo.' : syncResultText(result))
+    } catch (e) {
+      setSyncMessage(e instanceof Error ? e.message : 'Não deu para buscar a viagem.')
+    }
+  }
   const [goalMinutes, setGoalMinutes] = useState(DEFAULT_SETTINGS.dailyGoalMinutes)
   // Offered (and on by default) only for goals above half an hour.
   const [pomodoro, setPomodoro] = useState<Settings['pomodoro']>({ ...DEFAULT_SETTINGS.pomodoro, enabled: true })
@@ -46,6 +60,12 @@ export default function Onboarding() {
           <HowItWorks />
           <p className="muted">Dá para rever tudo isso depois em Ajustes → Abrir o manual.</p>
           <button className="button primary" onClick={() => setStep(1)}>Vamos lá!</button>
+          {syncAvailable() && (
+            <>
+              <button className="button" onClick={() => void bringFromDrive()}>☁️ Já viajo em outro aparelho: trazer do Google Drive</button>
+              {syncMessage && <p role="status">{syncMessage}</p>}
+            </>
+          )}
         </div>
       )}
       {step === 1 && (
