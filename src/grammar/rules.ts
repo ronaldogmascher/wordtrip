@@ -1,7 +1,9 @@
 // "Regrinhas": small grammar choices that Brazilians often mix up (in/on/at, a/an, the with
-// countries…). Hand-written sentences with translations, answered by choosing.
+// countries…), plus the classic traps: embarrassing pronunciations and false friends.
+// Hand-written sentences with translations, answered by choosing.
 
 export type RuleTopic = 'prep-time' | 'prep-place' | 'a-an' | 'the-places' | 'much-many' | 'for-since' | 'make-do' | 'say-tell'
+  | 'pronunciation' | 'false-friends'
 
 /** Shown instead of a word when the right answer is "no word at all". */
 export const NOTHING = '(nada)'
@@ -11,6 +13,7 @@ export interface RuleInfo {
   label: string
   icon: string
   rule: string
+  /** Choices shared by every sentence; topics whose sentences bring their own leave it empty. */
   options: string[]
 }
 
@@ -47,15 +50,38 @@ export const RULE_TOPICS: RuleInfo[] = [
     id: 'say-tell', label: 'say / tell', icon: '💬', options: ['say', 'tell'],
     rule: 'tell pede a pessoa logo depois (tell me, tell her the truth); say não (say hello, say something to her).',
   },
+  {
+    id: 'pronunciation', label: 'Pronúncias que constrangem', icon: '😳', options: [],
+    rule: 'Um detalhe do som muda a palavra, às vezes para um palavrão. O campeão entre brasileiros é o i: o i longo /iː/ (beach, sheet, piece) é esticado, como num "iiii" sorrindo; o i curto /ɪ/ (bitch, shit, piss) é rápido e mais aberto, quase um "ê". Ouça os dois lados e escolha o que você quer dizer.',
+  },
+  {
+    id: 'false-friends', label: 'Falsos cognatos', icon: '🎭', options: [],
+    rule: 'Palavras parecidas com o português que querem dizer outra coisa. Guarde o par: o que a palavra em inglês quer dizer e qual é a armadilha.',
+  },
 ]
 
 export interface RuleSentence {
+  /** Sentence with one blank (____), or a whole sentence when the question is about one word in it. */
   text: string
   answer: string
   pt: string
+  /** This sentence's own choices (pronunciation and false friends). */
+  options?: string[]
+  /** Shown above the choices, e.g. "O que quer dizer actually aqui?". */
+  hint?: string
+  /** Shown after answering: why, and what the trap means. */
+  note?: string
 }
 
 const s = (text: string, answer: string, pt: string): RuleSentence => ({ text, answer, pt })
+
+/** "Quero ir à praia." → which one do you mean: beach /biːtʃ/ or bitch /bɪtʃ/? */
+const pair = (text: string, pt: string, right: string, wrong: string, note: string): RuleSentence =>
+  ({ text, answer: right, pt, options: [right, wrong], hint: `Você quer dizer: ${pt}`, note })
+
+/** "Actually, I'm from Santos." → what does actually mean here? */
+const friend = (text: string, word: string, pt: string, right: string, trap: string, note: string): RuleSentence =>
+  ({ text, answer: right, pt, options: [right, trap], hint: `O que quer dizer "${word}" nesta frase?`, note })
 
 export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
   'prep-time': [
@@ -167,5 +193,67 @@ export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
     s('Don’t ____ anyone about the surprise!', 'tell', 'Não conte para ninguém sobre a surpresa!'),
     s('He always ____s a joke at dinner.', 'tell', 'Ele sempre conta uma piada no jantar.'),
     s('They ____ the museum is beautiful.', 'say', 'Dizem que o museu é lindo.'),
+  ],
+  pronunciation: [
+    pair('Let’s go to the ____ tomorrow.', 'Vamos à praia amanhã.', 'beach /biːtʃ/', 'bitch /bɪtʃ/',
+      'beach tem o i longo /iː/: estique o som. Com o i curto /ɪ/ vira bitch, um palavrão (vadia).'),
+    pair('I need a clean ____, please.', 'Preciso de um lençol limpo, por favor.', 'sheet /ʃiːt/', 'shit /ʃɪt/',
+      'sheet (lençol, folha de papel) tem o i longo /iː/. Com o i curto /ɪ/ vira shit (merda).'),
+    pair('Can I have a ____ of cake?', 'Posso comer um pedaço de bolo?', 'piece /piːs/', 'piss /pɪs/',
+      'piece (pedaço) tem o i longo /iː/. Com o i curto /ɪ/ vira piss (mijo).'),
+    pair('A ____, please. No ice.', 'Uma Coca, por favor. Sem gelo.', 'Coke /koʊk/', 'cock /kɑːk/',
+      'Coke tem o som "ou", como em "kouk". Com o "ó" aberto do português, soa como cock (pênis, ou galo).'),
+    pair('Can I have a ____? I dropped mine.', 'Pode me dar um garfo? Deixei o meu cair.', 'fork /fɔːrk/', 'fuck /fʌk/',
+      'fork tem o "ó" seguido do r. Engolindo o r e fechando a vogal, ele se aproxima do palavrão fuck.'),
+    pair('We saw a ____ in the lake.', 'Vimos um pato no lago.', 'duck /dʌk/', 'dick /dɪk/',
+      'duck (pato) tem o som /ʌ/, um "a" curto e fechado. Com o i curto /ɪ/ vira dick (pênis).'),
+    pair('I have to ____ on my work.', 'Preciso me concentrar no meu trabalho.', 'focus /ˈfoʊkəs/', 'fuck us /fʌk ʌs/',
+      'focus começa com "fou" e termina com um "kâs" fraquinho. Falado "fâkâs", soa como fuck us.'),
+    pair('We are ____ people at the table.', 'Somos seis pessoas na mesa.', 'six /sɪks/', 'sex /sɛks/',
+      'six tem o i curto /ɪ/. Abrindo demais a vogal, como um "é", vira sex (sexo).'),
+    pair('I’m ____ years old.', 'Tenho trinta anos.', 'thirty /ˈθɝːti/', 'dirty /ˈdɝːti/',
+      'thirty começa com o th /θ/: a ponta da língua entre os dentes, soprando. Com "d" vira dirty (sujo).'),
+    pair('I’m so ____. Let’s eat!', 'Estou com tanta fome. Vamos comer!', 'hungry /ˈhʌŋɡri/', 'angry /ˈæŋɡri/',
+      'hungry (com fome) tem o h soprado e o /ʌ/. Sem o h, vira angry (bravo).'),
+    pair('A cold ____, please.', 'Uma cerveja gelada, por favor.', 'beer /bɪr/', 'bear /ber/',
+      'beer (cerveja) soa "bír". Com "é", vira bear (urso).'),
+    pair('For ____, I want ice cream.', 'De sobremesa, quero sorvete.', 'dessert /dɪˈzɝːt/', 'desert /ˈdezərt/',
+      'dessert (sobremesa) tem a força no fim: di-ZÂRT. Com a força no começo, DÉ-zert, é desert (deserto).'),
+  ],
+  'false-friends': [
+    friend('Actually, I’m from Santos.', 'actually', 'Na verdade, eu sou de Santos.', 'na verdade', 'atualmente',
+      'actually = na verdade. "Atualmente" em inglês é currently ou nowadays.'),
+    friend('The kids pretend to be pirates.', 'pretend', 'As crianças fingem ser piratas.', 'fingir', 'pretender',
+      'pretend = fingir. "Pretender" em inglês é to intend ou to plan.'),
+    friend('Push the door to open it.', 'push', 'Empurre a porta para abrir.', 'empurrar', 'puxar',
+      'push = empurrar. "Puxar" é pull, a palavra que parece push!'),
+    friend('I study at the library every day.', 'library', 'Eu estudo na biblioteca todo dia.', 'biblioteca', 'livraria',
+      'library = biblioteca. "Livraria" é bookstore (ou bookshop).'),
+    friend('My parents live in Recife.', 'parents', 'Meus pais moram em Recife.', 'pais (pai e mãe)', 'parentes',
+      'parents = pai e mãe. "Parentes" é relatives.'),
+    friend('She goes to college in Boston.', 'college', 'Ela faz faculdade em Boston.', 'faculdade', 'colégio',
+      'college = faculdade. "Colégio" é high school (ou school).'),
+    friend('This fabric is very soft.', 'fabric', 'Este tecido é muito macio.', 'tecido', 'fábrica',
+      'fabric = tecido. "Fábrica" é factory.'),
+    friend('Eventually, we found the hotel.', 'eventually', 'No fim, encontramos o hotel.', 'no fim, finalmente', 'de vez em quando',
+      'eventually = no fim, com o tempo. "Eventualmente" (de vez em quando) é occasionally.'),
+    friend('The food was exquisite.', 'exquisite', 'A comida estava requintada.', 'requintado, delicioso', 'esquisito',
+      'exquisite = requintado, refinado. "Esquisito" é weird ou strange.'),
+    friend('Let’s have lunch at noon.', 'lunch', 'Vamos almoçar ao meio-dia.', 'almoço', 'lanche',
+      'lunch = almoço. "Lanche" é snack.'),
+    friend('Can I assist you?', 'assist', 'Posso ajudar você?', 'ajudar', 'assistir',
+      'assist = ajudar. "Assistir" (TV, um filme) é watch.'),
+    friend('I didn’t realize it was so late.', 'realize', 'Não percebi que era tão tarde.', 'perceber', 'realizar',
+      'realize = perceber, se dar conta. "Realizar" (um sonho, uma tarefa) é achieve ou carry out.'),
+    friend('He wore a pirate costume to the party.', 'costume', 'Ele usou uma fantasia de pirata na festa.', 'fantasia', 'costume',
+      'costume = fantasia (roupa). "Costume" (hábito) é habit ou custom.'),
+    friend('I attend English classes on Mondays.', 'attend', 'Frequento aulas de inglês às segundas.', 'frequentar, ir a', 'atender',
+      'attend = frequentar, comparecer. "Atender" (o telefone, um cliente) é answer ou serve.'),
+    friend('That’s a sensible decision.', 'sensible', 'Essa é uma decisão sensata.', 'sensato', 'sensível',
+      'sensible = sensato. "Sensível" é sensitive.'),
+    friend('I’m reading a great novel.', 'novel', 'Estou lendo um ótimo romance.', 'romance (livro)', 'novela',
+      'novel = romance (livro). "Novela" de TV é soap opera.'),
+    friend('We must fight prejudice.', 'prejudice', 'Precisamos combater o preconceito.', 'preconceito', 'prejuízo',
+      'prejudice = preconceito. "Prejuízo" é loss ou damage.'),
   ],
 }

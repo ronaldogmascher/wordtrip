@@ -178,7 +178,12 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
               <button onClick={() => speak(question.full, accent, true)}>🐢 Devagar</button>
             </div>
           )}
-          <p className="muted">💡 {topic.rule}</p>
+          {question.compare && canSpeak() && (
+            <div className="audio-row">
+              {question.compare.map((w) => <button key={w} onClick={() => speak(w, accent, true)}>🔊 {w}</button>)}
+            </div>
+          )}
+          {question.note ? <p className="muted">💡 {question.note}</p> : <p className="muted">💡 {topic.rule}</p>}
           <button className="button primary" onClick={() => onNext(result)}>Continuar</button>
         </div>
       )}
