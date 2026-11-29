@@ -23,20 +23,26 @@ import { phase21 } from './en/phases/21-galapagos.ts'
 import { phase22 } from './en/phases/22-medellin.ts'
 import { phase23 } from './en/phases/23-cartagena.ts'
 import { phase24 } from './en/phases/24-panama.ts'
+import { phase25 } from './en/phases/25-costa-rica.ts'
 import { packs } from './en/packs/index.ts'
 import type { City, Pack, Phase, Sense } from './types.ts'
 
-export const phases: Phase[] = [phase01, phase02, phase03, phase04, phase05, phase06, phase07, phase08, phase09, phase10, phase11, phase12, phase13, phase14, phase15, phase16, phase17, phase18, phase19, phase20, phase21, phase22, phase23, phase24]
+export const phases: Phase[] = [phase01, phase02, phase03, phase04, phase05, phase06, phase07, phase08, phase09, phase10, phase11, phase12, phase13, phase14, phase15, phase16, phase17, phase18, phase19, phase20, phase21, phase22, phase23, phase24, phase25]
 export const cities = allCities
 export { packs }
 
 /** The cities of one leg (same level), in order: the last one is the border. */
 export const legOf = (city: City, route: City[] = cities) => route.filter((c) => c.cefr === city.cefr)
 
+/** Every card of a city: its words, then its everyday phrases, then its mini-dialogue. */
+export function phaseCards(phase: Phase): Sense[] {
+  return [...phase.senses, ...(phase.phrases ?? []), ...(phase.dialogue ? [phase.dialogue] : [])]
+}
+
 const senseById = new Map<string, Sense>()
 const phaseBySense = new Map<string, Phase>()
 for (const phase of phases) {
-  for (const s of [...phase.senses, ...(phase.phrases ?? [])]) {
+  for (const s of phaseCards(phase)) {
     senseById.set(s.id, s)
     phaseBySense.set(s.id, phase)
   }

@@ -42,7 +42,7 @@ export default function Workshop() {
     void (async () => {
       const [cards, reviews] = await Promise.all([db.cards.toArray(), db.reviews.toArray()])
       const ids = pickWeakWords(cards, reviews, new Date(), WORKSHOP_SIZE)
-      setWords(ids.map((id) => getSense(id)).filter((s): s is Sense => !!s))
+      setWords(ids.map((id) => getSense(id)).filter((s): s is Sense => !!s && s.kind !== 'dialogue'))
     })()
   }, [])
 

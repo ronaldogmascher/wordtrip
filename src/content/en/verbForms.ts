@@ -414,4 +414,16 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   iron: v('irons', 'ironed', 'ironed', 'ironing', false),
   'put on': v('puts on', 'put on', 'put on', 'putting on', true),
   'dress up': v('dresses up', 'dressed up', 'dressed up', 'dressing up', false),
+  // B1 · Costa Rica
+  erupt: v('erupts', 'erupted', 'erupted', 'erupting', false),
+  threaten: v('threatens', 'threatened', 'threatened', 'threatening', false),
+  preserve: v('preserves', 'preserved', 'preserved', 'preserving', false),
+  harvest: v('harvests', 'harvested', 'harvested', 'harvesting', false),
+  attract: v('attracts', 'attracted', 'attracted', 'attracting', false),
+  flow: v('flows', 'flowed', 'flowed', 'flowing', false),
+  approach: v('approaches', 'approached', 'approached', 'approaching', false),
+  damage: v('damages', 'damaged', 'damaged', 'damaging', false),
+  inspire: v('inspires', 'inspired', 'inspired', 'inspiring', false),
+  adapt: v('adapts', 'adapted', 'adapted', 'adapting', false),
+  spread: v('spreads', 'spread', 'spread', 'spreading', true),
 }

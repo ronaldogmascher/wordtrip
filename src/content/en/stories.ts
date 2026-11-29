@@ -180,4 +180,11 @@ export const STORIES: Record<string, CityStory> = {
       en: 'In the Panama Canal, ships go up about 26 meters through the locks to Gatún Lake and then down on the other side. The canal opened in 1914 and connects the Atlantic to the Pacific.',
     },
   },
+  'en:b1:01': {
+    boss: { name: 'Óscar, o guarda-parque', icon: '🧑🏽‍🌾', about: 'Guarda-parque do Arenal há 20 anos, ele leva os visitantes pela trilha do vulcão. Só deixa seguir viagem quem conversar com ele em inglês do começo ao fim.' },
+    curiosity: {
+      pt: 'A Costa Rica aboliu o exército em 1948 e investiu o dinheiro em escolas e saúde. O país tem cerca de 5% de todas as espécies do planeta, e mais de um quarto do território é protegido em parques e reservas.',
+      en: 'Costa Rica abolished its army in 1948 and spent the money on schools and health care. The country has about 5% of all the species on the planet, and more than a quarter of its land is protected in parks and reserves.',
+    },
+  },
 }

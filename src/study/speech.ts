@@ -20,3 +20,18 @@ export function speak(text: string, accent: Accent = 'US', slow = false): void {
   window.speechSynthesis.cancel()
   window.speechSynthesis.speak(utterance)
 }
+
+/** Reads several lines one after the other (a whole conversation). */
+export function speakAll(lines: string[], accent: Accent = 'US'): void {
+  if (!canSpeak()) return
+  const lang = accent === 'UK' ? 'en-GB' : 'en-US'
+  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-') === lang)
+  window.speechSynthesis.cancel()
+  for (const line of lines) {
+    const utterance = new SpeechSynthesisUtterance(line)
+    utterance.lang = lang
+    utterance.rate = RATE.normal
+    if (voice) utterance.voice = voice
+    window.speechSynthesis.speak(utterance)
+  }
+}

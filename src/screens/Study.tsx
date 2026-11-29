@@ -12,7 +12,9 @@ import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, speakAll } from '../study/speech.ts'
+import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
+import DialoguePlayer from '../components/DialoguePlayer.tsx'
 import Flag from '../components/Flag.tsx'
 import LightBadge from '../components/LightBadge.tsx'
 import VerbFormsTable from '../components/VerbFormsTable.tsx'
@@ -108,7 +110,21 @@ export default function Study() {
         <div style={{ width: `${(index / queue.length) * 100}%` }} />
       </div>
       {pomodoro.state?.phase === 'study' && <PomodoroChip state={pomodoro.state} />}
-      <CardView
+      {item.sense.kind === 'dialogue' ? (
+        <DialogueCard
+          key={item.card.id + index}
+          item={item}
+          accent={accent}
+          soundEffects={soundEffects}
+          onDone={(gained, updated) => {
+            setXp((x) => x + gained)
+            if (updated.fsrs.due.getTime() - Date.now() < AGAIN_IN_SESSION_MS) {
+              setQueue((q) => [...(q ?? []), { card: updated, sense: item.sense, isNew: false }])
+            }
+            setIndex((i) => i + 1)
+          }}
+        />
+      ) : <CardView
         key={item.card.id + index}
         item={item}
         accent={accent}
@@ -122,7 +138,7 @@ export default function Study() {
           }
           setIndex((i) => i + 1)
         }}
-      />
+      />}
     </section>
   )
 }
@@ -164,8 +180,6 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   const correct = check === 'correct' || check === 'typo'
   const shortcutConfirmed = knownAttempt && check === 'correct' && !usedTranslation && !usedHint
   const score = finalScore({ selfScore, correct, typo: check === 'typo', usedTranslation, usedHint })
-  const band = BANDS.find((b) => score >= b.min && score <= b.max)!
-
   // The card as it will be saved, recomputed while the slider moves, so the learner sees
   // the new traffic-light color and when the word comes back before pressing "Continuar".
   const updated = useMemo(() => {
@@ -340,33 +354,9 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           {shortcutConfirmed ? (
             <p className="muted">Confirmado! Essa palavra já está na sua bagagem e só volta daqui a alguns dias.</p>
           ) : (
-            <div className="rating">
-              <label htmlFor="self-score">Quão fácil foi? <strong>{selfScore}</strong></label>
-              <input
-                id="self-score"
-                type="range"
-                min={0}
-                max={10}
-                step={1}
-                value={selfScore}
-                onChange={(e) => setSelfScore(Number(e.target.value))}
-                className="slider"
-              />
-              <div className="bands" aria-hidden="true">
-                {BANDS.map((b) => <span key={b.label}>{b.label}</span>)}
-              </div>
-              <p className="muted">
-                Nota final: <strong>{score}</strong> ({band.label})
-              </p>
-            </div>
+            <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
           )}
-          {updated && answeredAt && (
-            <p className="light-change">
-              <LightBadge light={lightOf(card.fsrs)} />
-              {lightOf(card.fsrs) !== lightOf(updated.fsrs) && <><span aria-hidden="true">→</span><LightBadge light={lightOf(updated.fsrs)} /></>}
-              <span className="muted">volta {timeUntil(updated.fsrs.due, answeredAt)}</span>
-            </p>
-          )}
+          {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
           <div className="sticky-action">
             <button className="primary" onClick={next}>Continuar</button>
           </div>
@@ -393,4 +383,107 @@ function rememberMore(open: boolean) {
   } catch {
     // Storage blocked: the section just starts closed next time.
   }
+}
+
+function ScoreSlider({ selfScore, onChange, score }: { selfScore: number; onChange: (n: number) => void; score: number }) {
+  const band = BANDS.find((b) => score >= b.min && score <= b.max)!
+  return (
+    <div className="rating">
+      <label htmlFor="self-score">Quão fácil foi? <strong>{selfScore}</strong></label>
+      <input id="self-score" type="range" min={0} max={10} step={1} value={selfScore}
+        onChange={(e) => onChange(Number(e.target.value))} className="slider" />
+      <div className="bands" aria-hidden="true">
+        {BANDS.map((b) => <span key={b.label}>{b.label}</span>)}
+      </div>
+      <p className="muted">Nota final: <strong>{score}</strong> ({band.label})</p>
+    </div>
+  )
+}
+
+/** The traffic-light color before and after the answer, and when the card comes back. */
+function LightChange({ before, after, at }: { before: StudyCard; after: StudyCard; at: Date }) {
+  return (
+    <p className="light-change">
+      <LightBadge light={lightOf(before.fsrs)} />
+      {lightOf(before.fsrs) !== lightOf(after.fsrs) && <><span aria-hidden="true">→</span><LightBadge light={lightOf(after.fsrs)} /></>}
+      <span className="muted">volta {timeUntil(after.fsrs.due, at)}</span>
+    </p>
+  )
+}
+
+/**
+ * A mini-dialogue: the whole scene is one card. It starts with choices and moves to typing like
+ * the words; it counts as right only when every line is right (typos allowed).
+ */
+function DialogueCard({ item, accent, soundEffects, onDone }: {
+  item: QueueItem
+  accent: Accent
+  soundEffects: boolean
+  onDone: (xp: number, updated: StudyCard) => void
+}) {
+  const { sense, card, isNew } = item
+  const dialogue = sense.dialogue!
+  const [results, setResults] = useState<TurnResult[] | null>(null)
+  const [usedTranslation, setUsedTranslation] = useState(false)
+  const [usedHint, setUsedHint] = useState(false)
+  const [selfScore, setSelfScore] = useState(8)
+  const [startedAt] = useState(() => Date.now())
+  const [answeredAt, setAnsweredAt] = useState<Date | null>(null)
+
+  const total = yourTurns(dialogue).length
+  const right = results ? rightCount(results) : 0
+  const correct = results !== null && right === total
+  const typo = results?.some((r) => r.check === 'typo') ?? false
+  const score = finalScore({ selfScore, correct, typo, usedTranslation, usedHint })
+  const updated = useMemo(
+    () => (answeredAt ? applyReview(card, toRating(score), score, correct, answeredAt) : null),
+    [answeredAt, card, score, correct],
+  )
+
+  async function next() {
+    if (!updated || !answeredAt) return
+    const gained = xpFor(score)
+    await saveAnswer(updated, {
+      cardId: card.id, senseId: sense.id, at: answeredAt, mode: card.mode, selfScore, finalScore: score, correct, typo,
+      usedTranslation, usedHint, knownShortcut: false, durationMs: Date.now() - startedAt,
+    }, isNew, gained)
+    onDone(gained, updated)
+  }
+
+  return (
+    <div className="card study">
+      <div className="study-meta">
+        <span className="badge">🎭 mini-diálogo</span>
+        {isNew && <span className="badge badge-new">nova</span>}
+        {card.mode === 'typing' && <span className="badge">⌨️ digitando</span>}
+        <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} /></span>
+      </div>
+      <p className="definition"><strong>{sense.lemma}</strong> · {dialogue.partner.icon} {dialogue.partner.name}</p>
+      <DialoguePlayer dialogue={dialogue} typing={card.mode === 'typing'} helpers accent={accent} soundEffects={soundEffects}
+        onHelp={(h) => (h === 'hint' ? setUsedHint(true) : setUsedTranslation(true))}
+        onFinish={(all) => {
+          setResults(all)
+          setAnsweredAt(new Date())
+          if (rightCount(all) < total) setSelfScore(2)
+        }} />
+      {results && (
+        <div className="reveal">
+          <p className={`verdict ${correct ? 'ok' : 'wrong'}`}>
+            {correct ? `✔ Cena completa! ${right} de ${total} falas certas` : `✘ ${right} de ${total} falas certas`}
+          </p>
+          {canSpeak() && (
+            <div className="audio-row">
+              <button onClick={() => speakAll(dialogue.turns.map(filled), accent)}>🔊 Ouvir a conversa inteira</button>
+            </div>
+          )}
+          <p className="muted">{correct ? 'A cena volta de tempos em tempos para você refazer.' : 'Revise as falas marcadas: a cena volta logo para você tentar de novo.'}{card.mode === 'choice' ? ' Depois de alguns acertos, as lacunas passam a ser digitadas.' : ''}</p>
+          <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
+          {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
+          <div className="sticky-action">
+            <button className="primary" onClick={next}>Continuar</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
