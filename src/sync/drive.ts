@@ -3,7 +3,7 @@
 // and the app never sees the learner's other files.
 
 /** OAuth client id from the Google Cloud project (public by design, not a secret). */
-export const GOOGLE_CLIENT_ID: string = ''
+export const GOOGLE_CLIENT_ID: string = '562298356498-jtsob1b0nambfpebuunphmbbn3nh2lp1.apps.googleusercontent.com'
 
 export const syncAvailable = () => GOOGLE_CLIENT_ID !== ''
 
