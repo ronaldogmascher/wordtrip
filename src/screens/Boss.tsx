@@ -7,6 +7,7 @@ import { Link, useParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import Flag from '../components/Flag.tsx'
 import Postcard from '../components/Postcard.tsx'
+import NewParts from '../components/NewParts.tsx'
 import { legOf, phases } from '../content/index.ts'
 import { routeCities } from '../game/route.ts'
 import { LEGS } from '../content/legs.ts'
@@ -263,6 +264,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />
             {reward && <p>🎁 Recompensa liberada: <strong>{reward}</strong>. Aproveite, você merece!</p>}
             {border && upgrade && <p>{upgrade.icon} Upgrade no motorhome: <strong>{upgrade.name}</strong>. {upgrade.text}</p>}
+            <NewParts milestone={city.phaseId} />
             <div className="row share-row">
               <ShareButton card={postcardCard(city, STORIES[city.phaseId]?.boss.name)} label="📤 Compartilhar o postal" />
               {border && <ShareButton card={achievementCard('leg', LEGS.find((l) => l.cefr === city.cefr)?.name)} label="🛣️ Compartilhar o trecho" />}

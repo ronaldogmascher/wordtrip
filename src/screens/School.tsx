@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { recordPractice } from '../study/practice.ts'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import NewParts from '../components/NewParts.tsx'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
@@ -150,11 +151,12 @@ function ExamRun({ accent, soundEffects, onExit }: { accent: Accent; soundEffect
       failText="Não foi dessa vez. Revise as aulas em que errou mais e tente de novo: a primeira revanche é na hora; depois de 2 tentativas, espere 24 horas."
       onExit={onExit}
       passLink={{ to: '/mapa', label: 'Ver o mapa 🗺️' }}
+      passExtra={<NewParts milestone="license" />}
     />
   )
 }
 
-function QuizRun({ title, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink }: {
+function QuizRun({ title, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink, passExtra }: {
   title: string
   questions: SchoolQuestion[]
   share: number
@@ -162,6 +164,7 @@ function QuizRun({ title, questions, share, accent, soundEffects, onFinish, pass
   soundEffects: boolean
   onFinish: (correct: number, total: number) => Promise<void>
   passText: string
+  passExtra?: ReactNode
   failText: string
   onExit: () => void
   passLink?: { to: string; label: string }
@@ -185,6 +188,7 @@ function QuizRun({ title, questions, share, accent, soundEffects, onFinish, pass
         <div className="card">
           <p><strong>{correct}</strong> de {questions.length} certas.</p>
           <p>{ok ? passText : failText}</p>
+          {ok && passExtra}
           {ok && passLink && <Link className="button primary" to={passLink.to}>{passLink.label}</Link>}
           <button className="button" onClick={onExit}>Voltar às aulas</button>
         </div>

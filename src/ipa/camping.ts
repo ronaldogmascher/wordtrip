@@ -72,10 +72,14 @@ export function bossReady(stage: Stage, cards: IpaCard[]): boolean {
 
 export const passed = (bossId: string, lessons: SchoolLesson[]) => !!lessons.find((l) => l.id === lessonId(bossId))?.passedAt
 
-/** A stage is open when every stage before it has had its boss beaten. */
-export function openStages(lessons: SchoolLesson[]): Stage[] {
+/**
+ * A stage is open when every stage before it has had its boss beaten and, with `trailAllows`,
+ * when the main trip has reached that stage too (the IPA trail follows the trip).
+ */
+export function openStages(lessons: SchoolLesson[], trailAllows: (stageIndex: number) => boolean = () => true): Stage[] {
   const open: Stage[] = []
-  for (const stage of STAGES) {
+  for (const [i, stage] of STAGES.entries()) {
+    if (!trailAllows(i)) break
     open.push(stage)
     if (!passed(stage.id, lessons)) break
   }
@@ -85,7 +89,7 @@ export function openStages(lessons: SchoolLesson[]): Stage[] {
 export const rangerOpen = (lessons: SchoolLesson[]) => STAGES.every((s) => passed(s.id, lessons))
 
 /** Sound ids the learner can train now, in teaching order. */
-export const openSoundIds = (lessons: SchoolLesson[]) => openStages(lessons).flatMap((s) => s.soundIds)
+export const openSoundIds = (lessons: SchoolLesson[], trailAllows?: (stageIndex: number) => boolean) => openStages(lessons, trailAllows).flatMap((s) => s.soundIds)
 
 /** Every sound is in exactly one stage. */
 export const allStageSoundIds = () => STAGES.flatMap((s) => s.soundIds)

@@ -7,6 +7,9 @@ import { getSettings, type Accent } from '../db/db.ts'
 import { isRight, makeSession, TOPICS, type GrammarMode, type GrammarQuestion, type GrammarTopic } from '../grammar/exercises.ts'
 import { NOTHING, RULE_TOPICS, type RuleTopic } from '../grammar/rules.ts'
 import { canSpeak, speak } from '../study/speech.ts'
+import { useDevMode } from '../dev.ts'
+import { grammarTopicOpens, milestoneText, reached } from '../game/features.ts'
+import { useTripState } from '../game/useTrip.ts'
 
 // "Treino de gramática": free practice of verb tenses (with the verbs of the route) and of
 // "regrinhas" like in/on/at and a/an.
@@ -19,7 +22,16 @@ const SESSION_SIZE = 10
 export default function Grammar() {
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
-  const [selected, setSelected] = useState<Topic[]>(['present-simple', 'past-simple'])
+  const [chosen, setChosen] = useState<Topic[]>(['present-simple', 'past-simple'])
+  const tripInfo = useTripState()
+  const dev = useDevMode()
+  // Each topic opens at its point of the trip; locked ones show what opens them.
+  const isOpen = (t: Topic) => dev || (!!tripInfo && reached(grammarTopicOpens(t), tripInfo.trip))
+  const opensAt = (t: Topic) => milestoneText(grammarTopicOpens(t), tripInfo?.homeCity)
+  const openChosen = chosen.filter(isOpen)
+  const selected: Topic[] = openChosen.length ? openChosen : ['present-simple']
+  const setSelected = setChosen
+  const [peek, setPeek] = useState('')
   const [mode, setMode] = useState<GrammarMode>('choice')
   const [session, setSession] = useState<GrammarQuestion[] | null>(null)
   const [index, setIndex] = useState(0)
@@ -33,7 +45,7 @@ export default function Grammar() {
   }, [])
 
   const toggle = (t: Topic) =>
-    setSelected((cur) => (cur.includes(t) ? (cur.length > 1 ? cur.filter((x) => x !== t) : cur) : [...cur, t]))
+    setSelected(() => (selected.includes(t) ? (selected.length > 1 ? selected.filter((x) => x !== t) : selected) : [...selected, t]))
 
   function start() {
     setSession(makeSession(selected, SESSION_SIZE))
@@ -51,28 +63,24 @@ export default function Grammar() {
           <h2>Tempos verbais</h2>
           <div className="chips">
             {TOPICS.map((t) => (
-              <button key={t.id} className="chip" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)}>
-                {t.icon} {t.label}
-              </button>
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
           <h2>Regrinhas</h2>
           <div className="chips">
             {RULE_TOPICS.filter((t) => !t.id.startsWith('link-')).map((t) => (
-              <button key={t.id} className="chip" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)}>
-                {t.icon} {t.label}
-              </button>
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
           <h2>Conectivos <span className="muted">(linking words)</span></h2>
           <p className="muted">As palavras que ligam frases e ideias, do nível 1 (and, but) ao 5 (nevertheless, whereas). São elas que fazem a fala de iniciante virar conversa de avançado.</p>
           <div className="chips">
             {RULE_TOPICS.filter((t) => t.id.startsWith('link-')).map((t) => (
-              <button key={t.id} className="chip" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)}>
-                {t.icon} {t.label}
-              </button>
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
+          <p className="muted">Os assuntos com 🔒 abrem mais adiante na viagem: toque num deles para ver quando.</p>
+          {peek && <p className="warning">{peek}</p>}
           <ul className="grammar-rules">
             {ALL_TOPICS.filter((t) => selected.includes(t.id)).map((t) => (
               <li key={t.id}><strong>{t.label}:</strong> {t.rule}</li>
@@ -201,3 +209,9 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
 }
 
 const label = (answer: string) => (answer === NOTHING ? 'sem artigo' : answer)
+
+/** A topic chip: pressable when open, or locked with what opens it. */
+function TopicChip({ label, open, opensAt, pressed, onClick, onPeek }: { label: string; open: boolean; opensAt: string; pressed: boolean; onClick: () => void; onPeek: (text: string) => void }) {
+  if (!open) return <button className="chip chip-locked" title={`Abre ao ${opensAt}`} onClick={() => onPeek(`🔒 ${label} abre ao ${opensAt}.`)}>🔒 {label}</button>
+  return <button className="chip" aria-pressed={pressed} onClick={onClick}>{label}</button>
+}

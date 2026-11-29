@@ -529,3 +529,22 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .voice-clip { display: flex; align-items: center; gap: 6px; }
 .voice-clip > span { flex: 1; }
 button.recording { border-color: var(--red); color: var(--red); }
+
+/* Panel that grows with the trip: locked features stay visible, like a shop window. */
+.button.feature-locked { opacity: 0.75; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.button.feature-locked small { font-weight: normal; font-size: 0.75rem; color: var(--muted, #64748b); }
+.card-locked h2::before { content: '🔒 '; }
+.garage-line { margin-top: 12px; }
+.garage-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border, #e2e8f0); list-style: none; }
+.garage-list { padding: 0; }
+.garage-list .garage-icon { font-size: 1.4rem; }
+.chip-locked { opacity: 0.6; } .chip-locked small { font-weight: normal; }
+.settings-block > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.settings-block > summary::-webkit-details-marker { display: none; }
+.settings-block > summary::after { content: '▾'; color: var(--muted); transition: transform 0.2s; }
+.settings-block[open] > summary::after { transform: rotate(180deg); }
+.settings-block > summary h2 { margin: 0; font-size: 1.05rem; }
+.settings-block[open] > summary { margin-bottom: 12px; }
+.settings-block .settings-group + .settings-group { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.settings-block .sync-card { border: 0; padding: 0; margin-top: 20px; }
+.new-parts { margin-top: 12px; border-color: var(--primary); } .new-parts ul { padding-left: 18px; } .new-parts li { margin: 6px 0; }
