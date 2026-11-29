@@ -67,6 +67,10 @@ export interface GapSentence {
   answer: string
   /** Portuguese translation of the full sentence (optional). */
   pt?: string
+  /** Other words that also fit the blank (typed answers). */
+  accepted?: string[]
+  /** Hand-written wrong options for multiple choice (everyday phrases). */
+  wrong?: string[]
 }
 
 /** Main forms of a verb, shown after answering. */
@@ -104,6 +108,10 @@ export interface Sense {
   antonym?: string
   topics: Topic[]
   area: Area
+  /** 'phrase' = an everyday phrase ("I'm running late"): the whole phrase is what is learned. */
+  kind?: 'phrase'
+  /** How the phrase is used, shown after answering. */
+  note?: string
 }
 
 export interface Phase {
@@ -116,6 +124,11 @@ export interface Phase {
   /** Short arrival text shown when the learner reaches the city. */
   arrival: string
   senses: Sense[]
+  /**
+   * Everyday phrases, studied with the city's words. In A2 they preview the format of B1 and
+   * stay out of the boss and of the city's progress.
+   */
+  phrases?: Sense[]
 }
 
 /** Shelves of the shop, each one opening with a leg of the trip. */

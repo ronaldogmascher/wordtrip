@@ -1,5 +1,6 @@
 import type { Phase } from '../../types.ts'
 import { senseAt } from '../../helpers.ts'
+import { panamaPhrases } from '../phrases/a2.ts'
 
 // Phase 24 — Canal do Panamá (the border of the A2 leg: ships, locks, trade, documents and the rainforest).
 // Definitions, sentences and translations are original content written for WordTrip.
@@ -443,4 +444,5 @@ export const phase24: Phase = {
       topics: ['greetings'],
     }),
   ],
+  phrases: panamaPhrases,
 }

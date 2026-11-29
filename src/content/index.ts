@@ -36,7 +36,7 @@ export const legOf = (city: City, route: City[] = cities) => route.filter((c) =>
 const senseById = new Map<string, Sense>()
 const phaseBySense = new Map<string, Phase>()
 for (const phase of phases) {
-  for (const s of phase.senses) {
+  for (const s of [...phase.senses, ...(phase.phrases ?? [])]) {
     senseById.set(s.id, s)
     phaseBySense.set(s.id, phase)
   }

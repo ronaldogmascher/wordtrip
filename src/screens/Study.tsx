@@ -159,6 +159,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   })
 
   const answered = check !== null
+  // Everyday phrases show the situation in Portuguese from the start, with no penalty.
+  const isPhrase = sense.kind === 'phrase'
   const correct = check === 'correct' || check === 'typo'
   const shortcutConfirmed = knownAttempt && check === 'correct' && !usedTranslation && !usedHint
   const score = finalScore({ selfScore, correct, typo: check === 'typo', usedTranslation, usedHint })
@@ -175,7 +177,12 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
 
   function submit(answer: string) {
     setTyped(answer)
-    const result = checkAnswer(answer, example.answer)
+    // The best match among the answer and the other words that fit the blank.
+    const order: AnswerCheck[] = ['correct', 'typo', 'wrong']
+    // Choosing has no typos: a near-miss option ("vacations") is simply wrong.
+    const result = mode === 'choice' ? (answer === example.answer ? 'correct' : 'wrong') : [example.answer, ...(example.accepted ?? [])]
+      .map((a) => checkAnswer(answer, a))
+      .sort((a, b) => order.indexOf(a) - order.indexOf(b))[0]
     setCheck(result)
     setAnsweredAt(new Date())
     // A wrong answer is capped at 3 anyway, so start the slider in the "Errei" band.
@@ -222,7 +229,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
     <div className="card study">
       {lookup && <WordPopup word={lookup} onClose={() => setLookup(null)} />}
       <div className="study-meta">
-        <span className="badge">{POS_PT[sense.pos]}</span>
+        <span className="badge">{sense.kind === 'phrase' ? '💬 frase do dia a dia' : POS_PT[sense.pos]}</span>
         {example.tense && <span className="badge badge-tense">{example.tense}</span>}
         {isNew && <span className="badge badge-new">nova</span>}
         {card.source === 'explorer' && <span className="badge">📓 Diário</span>}
@@ -231,7 +238,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
       </div>
 
       <p className="definition"><TappableText text={sense.definition} onWord={setLookup} /></p>
-      {(usedTranslation || answered || beginnerMode) && sense.definitionPt && <p className="translation"><Flag country="BR" /> {sense.definitionPt}</p>}
+      {(usedTranslation || answered || beginnerMode || isPhrase) && sense.definitionPt && <p className="translation"><Flag country="BR" /> {sense.definitionPt}</p>}
 
       <p className="sentence">
         <TappableText text={before} onWord={setLookup} />
@@ -250,7 +257,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
       {!answered && (
         <>
           <div className="tools">
-            {sense.definitionPt && !beginnerMode && <button onClick={() => setUsedTranslation(true)} disabled={usedTranslation}>Traduzir</button>}
+            {sense.definitionPt && !beginnerMode && !isPhrase && <button onClick={() => setUsedTranslation(true)} disabled={usedTranslation}>Traduzir</button>}
             <button onClick={() => setUsedHint(true)} disabled={usedHint}>Dica</button>
             {isNew && mode === 'choice' && !knownAttempt && (
               <button onClick={() => { setKnownAttempt(true); setMode('typing') }}>Já sei</button>
@@ -291,7 +298,9 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           </p>
           {mnemonic && <p className="mnemonic">⚓ Sua âncora: {mnemonic.text}</p>}
           <div className="word-line">
-            <strong className="lemma tappable" role="button" tabIndex={0} onClick={() => setLookup(sense.lemma)} onKeyDown={(e) => e.key === 'Enter' && setLookup(sense.lemma)} title="Ver no dicionário">{sense.lemma} <span className="lookup-icon" aria-hidden="true">📖</span></strong>
+            {sense.kind === 'phrase' ? <strong className="lemma">{sense.lemma}</strong> : (
+              <strong className="lemma tappable" role="button" tabIndex={0} onClick={() => setLookup(sense.lemma)} onKeyDown={(e) => e.key === 'Enter' && setLookup(sense.lemma)} title="Ver no dicionário">{sense.lemma} <span className="lookup-icon" aria-hidden="true">📖</span></strong>
+            )}
           </div>
           {sense.ipaUS && <div className="ipa-list">
             {(accent === 'US' ? (['US', 'UK'] as const) : (['UK', 'US'] as const)).map((a) => (
@@ -313,6 +322,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             </div>
           )}
           <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
+          {sense.note && <p className="muted">💬 {sense.note}</p>}
+          {check === 'correct' && example.accepted?.length ? <p className="muted">Também valem: {[example.answer, ...example.accepted].filter((a) => a !== typed.trim()).join(', ')}.</p> : null}
           {(sense.forms || sense.synonyms.length > 0 || sense.antonym) && (
             <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
               <summary>{sense.forms ? 'Conjugação e sinônimos' : 'Sinônimos e antônimo'}</summary>
