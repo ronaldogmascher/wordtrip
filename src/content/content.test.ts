@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allSenses, cities, packs, phases } from './index.ts'
+import { allSenses, cities, packs, phaseCards, phases } from './index.ts'
 import { TOPICS } from './types.ts'
 
 describe('content', () => {
@@ -138,4 +138,38 @@ describe('city stories', () => {
       expect(story.curiosity.en.length).toBeGreaterThan(40)
     }
   })
+})
+
+// Mini-dialogues and boss conversations repeat the lesson sentence of each word they ask about,
+// so the learner meets the same sentence again inside a bigger, real-life context.
+describe('dialogues echo the lessons', () => {
+  const words = (t: string) => t.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(Boolean)
+  /** Length of the longest run of words the two texts share. */
+  const sharedRun = (a: string[], b: string[]) => {
+    let best = 0
+    for (let i = 0; i < a.length; i++)
+      for (let j = 0; j < b.length; j++) {
+        let k = 0
+        while (a[i + k] !== undefined && a[i + k] === b[j + k]) k++
+        best = Math.max(best, k)
+      }
+    return best
+  }
+  for (const phase of phases.filter((p) => p.dialogues?.length || p.bossTalks?.length)) {
+    it(`${phase.id} reuses the lesson sentences in its dialogues`, () => {
+      const lessons = phaseCards(phase).filter((s) => s.kind !== 'dialogue')
+      const talks = [...(phase.dialogues ?? []).map((d) => d.dialogue!), ...(phase.bossTalks ?? [])]
+      for (const turn of talks.flatMap((d) => d.turns)) {
+        if (turn.speaker !== 'you' || !turn.answer) continue
+        const answer = turn.answer.toLowerCase()
+        const sense = lessons.find((s) => s.lemma.toLowerCase() === answer || s.examples.some((e) => e.answer.toLowerCase() === answer))
+        if (!sense) continue // a word from an earlier city
+        const said = words(turn.text.replace('____', turn.answer))
+        const best = Math.max(...sense.examples.map((e) => sharedRun(said, words(e.text.replace('____', e.answer)))))
+        // A phrase is short: three words in a row, or the whole phrase, is enough. A word needs four.
+        const enough = sense.kind === 'phrase' ? Math.min(3, words(sense.lemma).length) : 4
+        expect(best, `"${turn.text}" should repeat the lesson of ${sense.lemma}`).toBeGreaterThanOrEqual(enough)
+      }
+    })
+  }
 })

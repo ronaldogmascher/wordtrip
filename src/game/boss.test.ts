@@ -66,7 +66,7 @@ describe('conversation boss', () => {
     const { sensesForMissedLines } = await import('./boss.ts')
     const { phases } = await import('../content/index.ts')
     const costaRica = phases.find((p) => p.id === 'en:b1:01')!
-    const missed = costaRica.bossTalks![0].turns.filter((t) => t.answer === 'lava' || t.answer === 'preserve' || (t.speaker === 'you' && !t.answer))
+    const missed = costaRica.bossTalks![0].turns.filter((t) => t.answer === 'lava' || t.answer === 'preserves' || (t.speaker === 'you' && !t.answer))
     expect(sensesForMissedLines(costaRica, missed).map((s) => s.lemma).sort()).toEqual(['lava', 'preserve'])
   })
 })
