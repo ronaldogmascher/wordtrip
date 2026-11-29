@@ -49,8 +49,9 @@ describe('rule questions (in/on/at, a/an…)', () => {
   it('every sentence has one blank and a valid answer', () => {
     for (const info of RULE_TOPICS) {
       RULE_SENTENCES[info.id].forEach((sentence, i) => {
-        expect(sentence.text.split('____')).toHaveLength(2)
-        expect(info.options).toContain(sentence.answer)
+        if (info.id === 'false-friends') expect(sentence.text).not.toContain('____')
+        else expect(sentence.text.split('____')).toHaveLength(2)
+        expect(sentence.options ?? info.options).toContain(sentence.answer)
         expect(sentence.pt.length).toBeGreaterThan(0)
         const q = makeRuleQuestion(info.id, i)
         expect(q.full).not.toContain('____')
@@ -58,6 +59,21 @@ describe('rule questions (in/on/at, a/an…)', () => {
         expect(isRight(q, sentence.answer, 'choice')).toBe(true)
       })
     }
+  })
+
+  it('pronunciation pairs fill the sentence with the word only and offer both sounds', () => {
+    const q = makeRuleQuestion('pronunciation', 0)
+    expect(q.full).toBe('Let’s go to the beach tomorrow.')
+    expect(q.compare).toEqual(['beach', 'bitch'])
+    expect(q.options).toHaveLength(2)
+    expect(q.note).toBeTruthy()
+  })
+
+  it('false friends ask about a word in a whole sentence', () => {
+    const q = makeRuleQuestion('false-friends', 0)
+    expect(q.full).toBe('Actually, I’m from Santos.')
+    expect(q.options).toEqual(['atualmente', 'na verdade'])
+    expect(isRight(q, 'na verdade', 'choice')).toBe(true)
   })
 
   it('does not repeat a sentence within a session', () => {

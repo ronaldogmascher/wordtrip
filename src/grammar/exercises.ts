@@ -49,6 +49,10 @@ export interface GrammarQuestion {
   full: string
   /** Portuguese translation of the full sentence. */
   translation: string
+  /** Shown after answering (pronunciation and false friends): why, and what the trap means. */
+  note?: string
+  /** Words to hear side by side after answering (the two sides of a pronunciation pair). */
+  compare?: string[]
 }
 
 type Rng = () => number
@@ -221,10 +225,16 @@ export const isRuleTopic = (topic: string): topic is RuleTopic => RULE_TOPICS.so
 export function makeRuleQuestion(topic: RuleTopic, index: number): GrammarQuestion {
   const info = RULE_TOPICS.find((r) => r.id === topic)!
   const sentence = RULE_SENTENCES[topic][index % RULE_SENTENCES[topic].length]
-  const filled = sentence.answer === NOTHING ? sentence.text.replace('____ ', '') : sentence.text.replace('____', sentence.answer)
+  // A pronunciation option is "word /ipa/"; the sentence gets the word alone.
+  const word = (option: string) => option.split(' /')[0]
+  const filled = !sentence.text.includes('____') ? sentence.text
+    : sentence.answer === NOTHING ? sentence.text.replace('____ ', '') : sentence.text.replace('____', word(sentence.answer))
+  // Sentences with their own choices list them in a fixed but answer-independent order.
+  const options = sentence.options ? [...sentence.options].sort((a, b) => a.localeCompare(b)) : info.options
   return {
-    topic, choiceOnly: true, text: sentence.text, hint: '', answer: sentence.answer, accepted: [sentence.answer],
-    options: info.options, full: filled.charAt(0).toUpperCase() + filled.slice(1), translation: sentence.pt,
+    topic, choiceOnly: true, text: sentence.text, hint: sentence.hint ?? '', answer: sentence.answer, accepted: [sentence.answer],
+    options, full: filled.charAt(0).toUpperCase() + filled.slice(1), translation: sentence.pt, note: sentence.note,
+    compare: topic === 'pronunciation' ? sentence.options?.map(word) : undefined,
   }
 }
 
