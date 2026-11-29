@@ -1,10 +1,10 @@
 import { State } from 'ts-fsrs'
-import { cities } from '../content/index.ts'
+import { cities, phaseCards, phases } from '../content/index.ts'
 import { db } from '../db/db.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
 import { localDate, senseMap, type QueueItem } from '../study/session.ts'
 import { xpFor } from '../study/scoring.ts'
-import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, dictationScore, pickDictations, type DictationCheck, type DictationItem } from './dictation.ts'
+import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, dictationScore, FREE_DICTATION_FROM_PHASE, pickDictations, RECENT_CITIES, type DictationCheck, type DictationItem } from './dictation.ts'
 
 // Dictations in the database: saving one, and choosing sentences from the words already studied.
 
@@ -20,13 +20,24 @@ export async function saveDictation(item: DictationItem, check: DictationCheck, 
   return gained
 }
 
-/** Sentences of words already past their first steps (not new, not just met today). */
-export async function dictationsFor(count: number, exclude: Set<string> = new Set()): Promise<DictationItem[]> {
+/**
+ * Sentences of words already past their first steps (not new, not just met today).
+ * With `followTrip`, most of them come from the last cities reached (free practice).
+ */
+export async function dictationsFor(count: number, exclude: Set<string> = new Set(), followTrip = false): Promise<DictationItem[]> {
   const [cards, senses] = await Promise.all([db.cards.toArray(), senseMap()])
   const studied = cards
     .filter((c) => c.fsrs.state === State.Review && !exclude.has(c.senseId))
     .map((c) => ({ senseId: c.senseId, lastSeen: c.fsrs.last_review ?? c.createdAt }))
-  return pickDictations(studied, senses, count)
+  const recent = followTrip ? await recentSenseIds() : undefined
+  return pickDictations(studied, senses, count, Math.random, recent)
+}
+
+/** The words (and phrases) of the last RECENT_CITIES cities the traveler has reached. */
+async function recentSenseIds(): Promise<Set<string>> {
+  const open = unlockedPhaseIds(cities, await db.bossAttempts.toArray())
+  const reached = phases.filter((p) => open.has(p.id)).slice(-RECENT_CITIES)
+  return new Set(reached.flatMap((p) => phaseCards(p).map((s) => s.id)))
 }
 
 /**
@@ -62,7 +73,12 @@ export async function packBest(packId: string): Promise<Map<string, number>> {
   return best
 }
 
-/** Whether dictations are open: the traveler reached the last cities of A2. */
+/** Whether free-practice dictation is open: the traveler beat the first boss (São Paulo). */
+export async function freeDictationOpen(): Promise<boolean> {
+  return unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(FREE_DICTATION_FROM_PHASE)
+}
+
+/** Whether dictation packs and daily-session dictations are open: the traveler reached the last cities of A2. */
 export async function dictationOpen(): Promise<boolean> {
   return unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(DICTATION_FROM_PHASE)
 }

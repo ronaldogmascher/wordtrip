@@ -4,14 +4,14 @@ import DictationCard from '../components/DictationCard.tsx'
 import { cities } from '../content/index.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { useDevMode } from '../dev.ts'
-import { DICTATION_FROM_PHASE, DICTATION_ROUND, type DictationItem } from '../dictation/dictation.ts'
-import { dictationOpen, dictationsFor, packBest } from '../dictation/store.ts'
+import { DICTATION_FROM_PHASE, DICTATION_ROUND, FREE_DICTATION_FROM_PHASE, type DictationItem } from '../dictation/dictation.ts'
+import { dictationOpen, dictationsFor, freeDictationOpen, packBest } from '../dictation/store.ts'
 import { dictationPacks, dictationPackSlug, masteredCount, packRound } from '../dictation/packs.ts'
 import { ownsPack } from '../game/shop.ts'
 
 // Free dictation practice (Prática livre): a round of sentences from the words already studied, or
-// from a themed dictation pack bought at the shop (?pacote=airport). It opens with the last cities
-// of A2, when dictations also join the daily session.
+// from a themed dictation pack bought at the shop (?pacote=airport). Free rounds open after the
+// first boss (São Paulo) and follow the trip; packs and the daily session open at the end of A2.
 
 export default function Dictation() {
   const dev = useDevMode()
@@ -30,25 +30,26 @@ export default function Dictation() {
     void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
     void (async () => {
       const owned = pack ? ownsPack(pack.id, await db.purchases.toArray()) : true
-      setOpen((await dictationOpen() && owned) || dev)
+      setOpen((await (pack ? dictationOpen() : freeDictationOpen()) && owned) || dev)
       if (pack) {
         const best = await packBest(pack.id)
         setMastered(masteredCount(pack, best))
         setItems(packRound(pack, best, DICTATION_ROUND))
-      } else setItems(await dictationsFor(DICTATION_ROUND))
+      } else setItems(await dictationsFor(DICTATION_ROUND, new Set(), true))
       setIndex(0)
     })()
   }, [dev, round, pack])
 
-  const city = cities.find((c) => c.phaseId === DICTATION_FROM_PHASE)
+  const city = cities.find((c) => c.phaseId === FREE_DICTATION_FROM_PHASE)
+  const packCity = cities.find((c) => c.phaseId === DICTATION_FROM_PHASE)
   if (!open)
     return (
       <section className="screen">
         <h1>🎧 Ditado</h1>
         <div className="card">
           <p>{pack
-            ? `Este pacote de ditado está na lojinha do posto. Ele abre quando você chegar a ${city?.name ?? ''}, no fim do trecho da América do Sul.`
-            : <>O ditado abre quando você chegar a <strong>{city?.icon} {city?.name}</strong>, no fim do trecho da América do Sul. A partir dali ele também aparece na Sessão do dia.</>}</p>
+            ? `Este pacote de ditado está na lojinha do posto. Ele abre quando você chegar a ${packCity?.name ?? ''}, no fim do trecho da América do Sul.`
+            : <>O ditado abre quando você vencer o primeiro chefão e chegar a <strong>{city?.icon} {city?.name}</strong>. Ele começa com frases curtas do dia a dia e acompanha a viagem: as frases saem das palavras que você já estuda, a maioria das últimas cidades.</>}</p>
           {pack && <Link className="button" to="/loja">Ir para a lojinha</Link>}
           <Link className="button primary" to="/">Voltar ao início</Link>
         </div>
