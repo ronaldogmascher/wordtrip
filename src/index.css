@@ -548,3 +548,35 @@ button.recording { border-color: var(--red); color: var(--red); }
 .settings-block .settings-group + .settings-group { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .settings-block .sync-card { border: 0; padding: 0; margin-top: 20px; }
 .new-parts { margin-top: 12px; border-color: var(--primary); } .new-parts ul { padding-left: 18px; } .new-parts li { margin: 6px 0; }
+
+/* Study card: everything needed to grade a card fits on a phone screen without scrolling. */
+.study { gap: 8px; }
+.study p { margin: 0; }
+.study .definition { font-size: 1.05rem; line-height: 1.4; }
+.study .translation { padding: 6px 10px; font-size: 0.92rem; line-height: 1.4; }
+.study .sentence { line-height: 1.45; }
+.study .reveal { gap: 6px; padding-top: 8px; }
+.study .verdict { padding: 8px 16px; font-size: 0.95rem; line-height: 1.35; }
+.study .word-line { align-items: center; gap: 8px; }
+.study .word-line .ipa { font-size: 0.95rem; }
+.study .word-pt { line-height: 1.4; }
+.study .more-word { margin: 0; padding: 6px 12px; }
+.study .more-word .more-word { margin-top: 8px; }
+.study .more-word > * + * { margin-top: 6px; }
+.study .rating { margin-top: 2px; gap: 0; }
+.study .rating label { font-size: 0.95rem; }
+.study .light-change { margin: 0; }
+.study .sticky-action { padding: 6px 0 2px; }
+.study .mnemonic { padding: 6px 10px; }
+.inline-audio { white-space: nowrap; margin-left: 4px; }
+.inline-audio button.icon { font-size: 1.1rem; padding: 0 3px; vertical-align: middle; }
+.card.study { padding: 12px 14px; }
+.study .verdict { margin: 0 -14px; }
+.study .study-meta { flex-wrap: nowrap; gap: 4px; }
+.study .study-meta .badge { font-size: 0.72rem; padding: 2px 8px; white-space: nowrap; }
+.study .study-meta .light-badge, .study .study-meta-light { font-size: 0.8rem; white-space: nowrap; }
+/* The new color and when the card comes back sit beside Continuar, always in view. */
+.study .sticky-action { display: flex; align-items: center; gap: 10px; }
+.study .sticky-action .light-change { flex: 0 1 auto; gap: 4px; font-size: 0.85rem; line-height: 1.2; }
+.study .sticky-action button { flex: 1; min-width: 40%; }
+.study .sentence { text-align: left; }

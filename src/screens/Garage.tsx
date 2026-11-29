@@ -15,7 +15,7 @@ export default function Garage() {
   const open = FEATURES.filter((f) => featureStatus(f, trip, dev) === 'open').length
   return (
     <section className="screen">
-      <p className="eyebrow">🏠 Garagem</p>
+      <p className="eyebrow">🎛️ Garagem</p>
       <h1>O painel do motorhome</h1>
       <div className="card">
         <p>O motorhome começa com um painel simples e ganha uma peça nova a cada conquista: a CNH e os chefões das cidades. Assim você foca no seu nível agora, sem um monte de botões de uma vez.</p>

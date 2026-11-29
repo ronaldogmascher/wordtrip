@@ -19,7 +19,7 @@ export default function NewParts({ milestone }: { milestone: Milestone }) {
         {stage >= 0 && <li><Link to="/ipa">🏕️ Trilha de IPA</Link>: a Etapa {stage + 1} ({STAGES[stage].name}) já pode abrir, depois do chefão da etapa anterior.</li>}
         {topics.length > 0 && <li><Link to="/gramatica">📝 Gramática</Link>: {topics.map((t) => t.label).join(', ')}.</li>}
       </ul>
-      <p className="muted"><Link to="/garagem">🏠 Ver a Garagem</Link></p>
+      <p className="muted"><Link to="/garagem">🎛️ Ver a Garagem</Link></p>
     </div>
   )
 }

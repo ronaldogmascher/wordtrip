@@ -65,7 +65,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🎙️ Treinar a pronúncia</summary>
-          <p>Depois de responder um card, abra <strong>🎙️ Treinar a pronúncia</strong>: ouça o modelo 🔊, toque em Gravar e fale a palavra ou a frase. A gravação para sozinha em 8 segundos.</p>
+          <p>Depois de responder um card, abra <strong>➕ Mais sobre a palavra</strong> e depois <strong>🎙️ Treinar a pronúncia</strong>: ouça o modelo 🔊, toque em Gravar e fale a palavra ou a frase. A gravação para sozinha em 8 segundos.</p>
           <p>O app guarda a sua <strong>primeira</strong> gravação de cada palavra e a <strong>mais recente</strong>: cada nova gravação substitui a mais recente, e a primeira fica para você comparar daqui a alguns meses e ouvir o quanto evoluiu. Dá para apagar qualquer uma com 🗑️. As gravações ficam só neste aparelho: não vão para o seguro nem para o Google Drive. Em Ajustes você vê quanto espaço elas ocupam e pode apagar todas.</p>
         </details>
         <details>
@@ -116,7 +116,7 @@ export default function Manual() {
           <summary>🔥 Calendário da sequência</summary>
           <p>No Início, o calendário mostra a semana atual com os seus dias seguidos de estudo. Toque nele para abrir o mês inteiro e use as setas para ver os meses anteriores. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até você estudar. Os dias antes do seu primeiro estudo ficam em branco.</p>
           <p>Vale qualquer estudo: os cards da viagem, as aulas e a prática da Autoescola, a Trilha de IPA, a gramática, os números e a Oficina. Abrir o app sem responder nada não conta.</p>
-          <p>No card de estudo, a conjugação dos verbos e os sinônimos ficam recolhidos em "Conjugação e sinônimos". Toque para abrir. O app lembra se você prefere deixar aberto. O botão Continuar fica sempre logo acima do menu de baixo.</p>
+          <p>Depois de responder, o card mostra na mesma tela, sem rolar: a palavra com a pronúncia do seu sotaque e o 🔊, a tradução, a régua da nota e o botão Continuar. Ao lado do Continuar aparecem a nova cor do semáforo e quando a palavra volta. O resto fica recolhido em <strong>➕ Mais sobre a palavra</strong>: a nota de uso, a pronúncia do outro sotaque, a conjugação dos verbos, os sinônimos e o 🎙️ Treinar a pronúncia. Toque para abrir. O app lembra se você prefere deixar aberto.</p>
         </details>
         <details>
           <summary>🏪 Parada no posto (a lojinha)</summary>
@@ -162,9 +162,9 @@ export default function Manual() {
           <p>A Autoescola fica sempre aberta para reciclagem, junto com a <strong>prática livre</strong>: números, horas e cores, a trilha de pronúncia (IPA), tempos verbais e regrinhas de gramática (incluindo 😳 <strong>Pronúncias que constrangem</strong>, como beach × bitch, e 🎭 <strong>Falsos cognatos</strong>, como actually × atualmente), os <strong>🔗 Conectivos</strong> (linking words, como but, however, besides e nevertheless, em 5 níveis), e a Oficina, que reforça as palavras que você mais erra com âncoras, ditado e frases suas. Nada disso mexe nas revisões.</p>
         </details>
         <details>
-          <summary>🏠 Garagem: o painel que cresce com a viagem</summary>
+          <summary>🎛️ Garagem: o painel que cresce com a viagem</summary>
           <p>O motorhome começa com um painel simples e ganha uma <strong>peça nova</strong> a cada conquista. Antes da CNH ficam abertos a Autoescola, os números, horas e cores e a primeira etapa da trilha de IPA. Com a CNH aparecem, ainda com 🔒, a Caravana, o ditado, a gramática, a lojinha e a sincronização; elas abrem nos primeiros chefões. Assim você foca no seu nível e já vê o que vem pela frente, como numa vitrine.</p>
-          <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🏠 Garagem</strong> (no fim do cartão da Autoescola, na tela inicial).</p>
+          <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🎛️ Garagem</strong> (no fim do cartão da Autoescola, na tela inicial).</p>
         </details>
         <details>
           <summary>🏕️ Trilha de IPA no camping</summary>
