@@ -238,6 +238,16 @@ export interface DuelRecord {
   at: Date
 }
 
+/** A dictation the learner did (in the daily session or in free practice). */
+export interface DictationRecord {
+  id?: number
+  senseId: string
+  text: string
+  /** Share of the sentence's words right, from 0 to 1. */
+  accuracy: number
+  at: Date
+}
+
 export class WordTripDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>
   settings!: EntityTable<Settings, 'id'>
@@ -255,6 +265,7 @@ export class WordTripDB extends Dexie {
   schoolLessons!: EntityTable<SchoolLesson, 'id'>
   purchases!: EntityTable<Purchase, 'id'>
   duels!: EntityTable<DuelRecord, 'id'>
+  dictations!: EntityTable<DictationRecord, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -288,6 +299,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(7).stores({
       duels: '++id, duelId, at',
+    })
+    this.version(8).stores({
+      dictations: '++id, senseId, at',
     })
   }
 }

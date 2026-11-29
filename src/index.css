@@ -511,3 +511,15 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .choices-lines { grid-template-columns: 1fr; }
 .choices-lines .choice { font-weight: 500; text-align: left; }
 .dialogue-answer { display: flex; flex-direction: column; gap: 8px; }
+
+/* Dictation: the answer word by word, colors always paired with a mark (strike, underline, dots). */
+.dictation-form textarea { width: 100%; font: inherit; font-size: 1.05rem; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical; }
+.dictation-words { font-size: 1.1rem; line-height: 2; text-align: left; }
+.dict-word { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 6px; }
+.dict-word s { margin-right: 4px; opacity: 0.8; }
+.dict-ok { color: var(--green); }
+.dict-typo { color: var(--yellow); border-bottom: 2px dotted var(--yellow); border-radius: 0; }
+.dict-wrong { color: var(--red); border-bottom: 2px solid var(--red); border-radius: 0; }
+.dict-missing { color: var(--red); border: 1px dashed var(--red); }
+.dict-extra { color: var(--muted); }
+.dictation-legend { font-size: 0.8rem; text-align: left; }
