@@ -382,7 +382,7 @@ export const phase26: Phase = {
       definition: 'wanting very much to do or have something',
       definitionPt: 'com muita vontade de fazer ou ter algo',
       translationPt: 'ansioso, louco para',
-      examples: [{ tense: 'present simple', text: 'The kids are ____ to climb the pyramid.', answer: 'eager', pt: 'As crianças estão loucas para subir a pirâmide.' }],
+      examples: [{ tense: 'past simple', text: 'After the museum, we were ____ to see more of the ruins.', answer: 'eager', pt: 'Depois do museu, estávamos loucos para ver mais das ruínas.' }],
       synonyms: ['keen'],
       topics: ['feelings'],
     }),
