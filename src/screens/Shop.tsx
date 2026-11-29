@@ -9,7 +9,9 @@ import { useDevMode } from '../dev.ts'
 import { routeProgress } from '../game/progress.ts'
 import { routeCities } from '../game/route.ts'
 import { COMING_SOON, fmt, fuelLeft, ownsPack, packProgress, packSlug, SHELVES, shelfOpen, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
-import { buyPack, buySpareTire, type BuyResult } from '../shop/store.ts'
+import { buyDictationPack, buyPack, buySpareTire, type BuyResult } from '../shop/store.ts'
+import { DICTATION_PACK_PRICE, dictationPacks, dictationPackSlug } from '../dictation/packs.ts'
+import { dictationOpen } from '../dictation/store.ts'
 
 // "Parada no posto": the convenience store of the gas station, where ⛽ buys themed word packs
 // (outside the route, which is always free) and spare tires that protect the streak.
@@ -23,10 +25,11 @@ export default function Shop() {
       db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'),
     ])
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
-    return { fuel: fuelLeft(days, purchases), purchases, cards, leg: current?.city.cefr ?? 'B2' }
+    return { fuel: fuelLeft(days, purchases), purchases, cards, leg: current?.city.cefr ?? 'B2', dictation: await dictationOpen() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
   const { fuel, purchases, cards, leg } = data
+  const dictationShelfOpen = dev || data.dictation
   const spares = sparesLeft(purchases)
 
   const explain = (result: BuyResult) =>
@@ -100,6 +103,36 @@ export default function Shop() {
           </div>
         )
       })}
+
+      <div className={`card shelf ${dictationShelfOpen ? '' : 'shelf-locked'}`}>
+        <h2>🎧 Ditados temáticos <span className="muted">· {fmt(DICTATION_PACK_PRICE)} ⛽ cada</span></h2>
+        <p>Vinte frases de uma situação da viagem, lidas em voz alta para você escrever. Cada rodada traz 10 frases, começando pelas que você ainda não domina.</p>
+        {!dictationShelfOpen && <p className="muted">🔒 Abre em Medellín, no fim do trecho da América do Sul, junto com o ditado.</p>}
+        {dictationShelfOpen && (
+          <ul className="packs">
+            {dictationPacks.map((pack) => {
+              const owned = ownsPack(pack.id, purchases)
+              const link = `/ditado?pacote=${dictationPackSlug(pack)}`
+              return (
+                <li key={pack.id} className="pack">
+                  <p className="pack-title"><span className="pack-icon" aria-hidden="true">{pack.icon}</span> <strong>{pack.name}</strong> <span className="muted">· {pack.sentences.length} frases</span></p>
+                  <p>{pack.about}</p>
+                  {owned ? (
+                    <Link className="button primary" to={link}>🎧 Fazer o ditado</Link>
+                  ) : (
+                    <BuyButton label={`Comprar · ${fmt(DICTATION_PACK_PRICE)} ⛽`} price={DICTATION_PACK_PRICE} fuel={fuel} free={dev}
+                      onBuy={async () => {
+                        const result = await buyDictationPack(pack, dev)
+                        if (result === 'ok') navigate(link)
+                        else setMessage(explain(result))
+                      }} />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

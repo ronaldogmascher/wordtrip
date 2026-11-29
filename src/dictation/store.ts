@@ -4,7 +4,7 @@ import { db } from '../db/db.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
 import { localDate, senseMap, type QueueItem } from '../study/session.ts'
 import { xpFor } from '../study/scoring.ts'
-import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, dictationScore, pickDictations, RECENT_CITIES, type DictationCheck, type DictationItem } from './dictation.ts'
+import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, dictationScore, FREE_DICTATION_FROM_PHASE, pickDictations, RECENT_CITIES, type DictationCheck, type DictationItem } from './dictation.ts'
 
 // Dictations in the database: saving one, and choosing sentences from the words already studied.
 
@@ -62,4 +62,23 @@ export async function insertDictations(queue: QueueItem[]): Promise<QueueItem[]>
     if ((i + 1) % DICTATION_EVERY === 0 && extra.length) out.push(extra.shift()!)
   })
   return out
+}
+
+/** Best accuracy of each sentence of a dictation pack, by sentence id. */
+export async function packBest(packId: string): Promise<Map<string, number>> {
+  const best = new Map<string, number>()
+  for (const r of await db.dictations.where('senseId').startsWith(`${packId}#`).toArray()) {
+    best.set(r.senseId, Math.max(best.get(r.senseId) ?? 0, r.accuracy))
+  }
+  return best
+}
+
+/** Whether free-practice dictation is open: the traveler beat the first boss (São Paulo). */
+export async function freeDictationOpen(): Promise<boolean> {
+  return unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(FREE_DICTATION_FROM_PHASE)
+}
+
+/** Whether dictation packs and daily-session dictations are open: the traveler reached the last cities of A2. */
+export async function dictationOpen(): Promise<boolean> {
+  return unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(DICTATION_FROM_PHASE)
 }

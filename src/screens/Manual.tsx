@@ -61,6 +61,12 @@ export default function Manual() {
           <summary>🎧 Ditado</summary>
           <p>A partir de Medellín, no fim do trecho da América do Sul, a Sessão do dia traz alguns <strong>ditados</strong>: um a cada 6 cards, até 3 por sessão. O app lê uma frase em voz alta e você escreve a frase inteira. Ouça quantas vezes quiser, na velocidade normal ou devagar 🐢.</p>
           <p>A correção mostra palavra por palavra: ✔ certa, ≈ quase (erro pequeno de ortografia), ✘ errada, … faltou e − a mais. Letras maiúsculas e pontuação não contam. As frases vêm das palavras que você já está revisando, começando pelas que você viu há mais tempo, e nunca das palavras da própria sessão. O ditado não muda o calendário de revisões, mas dá km e conta para a sequência de dias. Também dá para treinar à vontade em <strong>Prática livre → 🎧 Ditado</strong>, com rodadas de 10 frases. Na Prática livre o ditado abre bem antes, quando você vence o primeiro chefão e chega a São Paulo: começa com frases curtas do dia a dia e acompanha a viagem, porque cerca de 7 em cada 10 frases vêm das palavras das últimas 3 cidades que você alcançou.</p>
+          <p>Na lojinha do posto há <strong>ditados temáticos</strong> (2.000 ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
+        </details>
+        <details>
+          <summary>🎙️ Treinar a pronúncia</summary>
+          <p>Depois de responder um card, abra <strong>🎙️ Treinar a pronúncia</strong>: ouça o modelo 🔊, toque em Gravar e fale a palavra ou a frase. A gravação para sozinha em 8 segundos.</p>
+          <p>O app guarda a sua <strong>primeira</strong> gravação de cada palavra e a <strong>mais recente</strong>: cada nova gravação substitui a mais recente, e a primeira fica para você comparar daqui a alguns meses e ouvir o quanto evoluiu. Dá para apagar qualquer uma com 🗑️. As gravações ficam só neste aparelho: não vão para o seguro nem para o Google Drive. Em Ajustes você vê quanto espaço elas ocupam e pode apagar todas.</p>
         </details>
         <details>
           <summary>🔢 A nota de cada card</summary>

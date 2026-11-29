@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Settings as AppSettings } from '../db/db.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
-import { backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
+import { backedUpTables, backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
 import { buildSqlExport, csvFileName, sqlFileName, toCsv, wordRows } from '../db/dataExport.ts'
 import { getSense } from '../content/index.ts'
 import SyncCard from '../components/SyncCard.tsx'
@@ -149,6 +149,7 @@ export default function Settings() {
       <SyncCard />
       <InsuranceCard />
       <ExportCard />
+      <RecordingsCard />
 
       <ResetCard />
 
@@ -253,6 +254,26 @@ function download(text: string, name: string, type: string) {
 }
 
 /** "Exportar dados": the word list as CSV (spreadsheets) and every table as SQL (to practice queries). */
+/** The learner's voice recordings: how many there are and how to clear them. They stay on this device. */
+function RecordingsCard() {
+  const recordings = useLiveQuery(() => db.recordings.toArray())
+  const [confirm, setConfirm] = useState(false)
+  if (!recordings?.length) return null
+  const mb = recordings.reduce((sum, r) => sum + r.audio.size, 0) / 1_000_000
+  return (
+    <div className="card">
+      <h2>🎙️ Suas gravações</h2>
+      <p>{recordings.length} gravações da sua pronúncia, ocupando {mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB. Elas ficam só neste aparelho: não vão para o seguro nem para o Google Drive.</p>
+      {confirm ? (
+        <div className="row">
+          <button className="button danger" onClick={() => { void db.recordings.clear(); setConfirm(false) }}>Sim, apagar todas</button>
+          <button onClick={() => setConfirm(false)}>Cancelar</button>
+        </div>
+      ) : <button onClick={() => setConfirm(true)}>Apagar todas as gravações</button>}
+    </div>
+  )
+}
+
 function ExportCard() {
   const [message, setMessage] = useState<string | null>(null)
 
@@ -266,7 +287,7 @@ function ExportCard() {
   const sql = async () => {
     const now = new Date()
     const tables: Record<string, unknown[]> = {}
-    for (const table of db.tables) tables[table.name] = await table.toArray()
+    for (const table of backedUpTables(db)) tables[table.name] = await table.toArray()
     const words = wordRows(await db.cards.toArray(), getSense)
     const file = download(buildSqlExport(tables, words, now), sqlFileName(now), 'application/sql')
     setMessage(`Banco salvo: ${file.name}. Abra no DB Browser for SQLite para fazer consultas.`)
