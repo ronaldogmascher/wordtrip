@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Settings as AppSettings } from '../db/db.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
@@ -10,6 +10,9 @@ import { getSense } from '../content/index.ts'
 import SyncCard from '../components/SyncCard.tsx'
 import { setDevMode, useDevMode } from '../dev.ts'
 import { getTheme, setTheme, type ThemeChoice } from '../theme.ts'
+import { FEATURES, featureStatus, milestoneText } from '../game/features.ts'
+import { useTripState } from '../game/useTrip.ts'
+import { getSyncState } from '../sync/sync.ts'
 
 const MIN_NEW_PER_DAY = 5
 const MAX_NEW_PER_DAY = 50
@@ -40,42 +43,16 @@ export default function Settings() {
   return (
     <section className="screen">
       <h1>Ajustes</h1>
+      <p className="muted">Toque num assunto para abrir.</p>
 
-      <TravelerCard />
-
-      <div className="card settings-group">
-        <h2>Tema</h2>
-        <Segmented
-          label="Tema"
-          value={theme}
-          options={[
-            { value: 'auto', label: 'Automático' },
-            { value: 'light', label: 'Claro' },
-            { value: 'dark', label: 'Escuro' },
-          ]}
-          onChange={(t) => { setTheme(t); setThemeState(t) }}
-        />
-        <p className="muted">"Automático" segue o tema do seu celular ou computador.</p>
-      </div>
+      <Block title="🚐 Viajante e motorhome">
+        <TravelerCard />
+      </Block>
 
       {settings && (
-        <>
-          <div className="card settings-group">
-            <h2>Sotaque principal</h2>
-            <Segmented
-              label="Sotaque principal"
-              value={settings.accent}
-              options={[
-                { value: 'US', label: 'Americano (US)' },
-                { value: 'UK', label: 'Britânico (UK)' },
-              ]}
-              onChange={(accent) => update({ accent })}
-            />
-            <p className="muted">É o sotaque do áudio automático e o primeiro IPA mostrado. O outro continua disponível em cada card.</p>
-          </div>
-
-          <div className="card settings-group">
-            <h2>⏱️ Meta de estudo por dia</h2>
+        <Block title="📚 Estudo">
+          <div className="settings-group">
+            <h3>⏱️ Meta de estudo por dia</h3>
             <GoalSlider minutes={settings.dailyGoalMinutes} onChange={(dailyGoalMinutes) => update({ dailyGoalMinutes })} />
             {settings.dailyGoalMinutes > POMODORO_GOAL_MINUTES && settings.pomodoro.enabled === false && (
               <div className="tip">
@@ -85,8 +62,8 @@ export default function Settings() {
             )}
           </div>
 
-          <div className="card settings-group">
-            <h2>Palavras novas por dia</h2>
+          <div className="settings-group">
+            <h3>Palavras novas por dia</h3>
             <label htmlFor="new-per-day">
               <strong>{Math.max(MIN_NEW_PER_DAY, settings.newPerDay)}</strong> palavras novas
             </label>
@@ -103,8 +80,8 @@ export default function Settings() {
             <p className="muted">De 5 a 50. Revisões não têm limite. O padrão é 15 novas por dia.</p>
           </div>
 
-          <div className="card settings-group">
-            <h2>🌱 Modo iniciante</h2>
+          <div className="settings-group">
+            <h3>🌱 Modo iniciante</h3>
             <label className="toggle">
               <input
                 type="checkbox"
@@ -116,48 +93,130 @@ export default function Settings() {
             <p className="muted">Ligado, a tradução aparece desde o início e não desconta na nota. Desligado, o botão Traduzir volta a descontar (−3), o que deixa o agendamento das revisões mais preciso. Desligue quando já entender a maioria das definições em inglês.</p>
           </div>
 
-          <div className="card settings-group">
-            <h2>Sons</h2>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                checked={settings.soundEffects}
-                onChange={(e) => update({ soundEffects: e.target.checked })}
-              />
-              🔔 Efeitos sonoros de acerto e erro
-            </label>
-            <p className="muted">Se o celular estiver no silencioso, os sons podem não tocar.</p>
-          </div>
-
-          <div className="card settings-group">
-            <h2>🅿️ Parada para descanso (pomodoro)</h2>
+          <div className="settings-group">
+            <h3>🅿️ Parada para descanso (pomodoro)</h3>
             <PomodoroFields config={settings.pomodoro} onChange={(pomodoro) => update({ pomodoro })} />
             <p className="muted">{POMODORO_PITCH}</p>
           </div>
-        </>
+        </Block>
       )}
 
-      <div className="card">
-        <h2>📘 Ajuda</h2>
+      <Block title="🎨 Aparência, sotaque e sons">
+        <div className="settings-group">
+          <h3>Tema</h3>
+          <Segmented
+            label="Tema"
+            value={theme}
+            options={[
+              { value: 'auto', label: 'Automático' },
+              { value: 'light', label: 'Claro' },
+              { value: 'dark', label: 'Escuro' },
+            ]}
+            onChange={(t) => { setTheme(t); setThemeState(t) }}
+          />
+          <p className="muted">"Automático" segue o tema do seu celular ou computador.</p>
+        </div>
+        {settings && (
+          <>
+            <div className="settings-group">
+              <h3>Sotaque principal</h3>
+              <Segmented
+                label="Sotaque principal"
+                value={settings.accent}
+                options={[
+                  { value: 'US', label: 'Americano (US)' },
+                  { value: 'UK', label: 'Britânico (UK)' },
+                ]}
+                onChange={(accent) => update({ accent })}
+              />
+              <p className="muted">É o sotaque do áudio automático e o primeiro IPA mostrado. O outro continua disponível em cada card.</p>
+            </div>
+            <div className="settings-group">
+              <h3>Sons</h3>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={settings.soundEffects}
+                  onChange={(e) => update({ soundEffects: e.target.checked })}
+                />
+                🔔 Efeitos sonoros de acerto e erro
+              </label>
+              <p className="muted">Se o celular estiver no silencioso, os sons podem não tocar.</p>
+            </div>
+          </>
+        )}
+      </Block>
+
+      <Block title="🛡️ Seguro e sincronização">
+        <InsuranceCard />
+        <SyncBlock />
+      </Block>
+
+      <ExportBlock />
+
+      <RecordingsCard />
+
+      <Block title="📘 Ajuda">
         <p className="muted">Como funcionam a nota de cada card, os chefões, os km e o resto do app, e dicas para estudar melhor.</p>
         <div className="row">
           <Link className="button" to="/manual">📘 Manual</Link>
           <Link className="button" to="/dicas">🧭 Como estudar melhor</Link>
         </div>
-      </div>
+      </Block>
 
-      <SyncCard />
-      <InsuranceCard />
-      <ExportCard />
-      <RecordingsCard />
-
-      <ResetCard />
+      <Block title="🧨 Zerar tudo" danger>
+        <ResetCard />
+      </Block>
 
       <VersionLine />
     </section>
   )
 }
 
+/** A collapsible block of settings: only the subject's title shows until it is tapped. */
+function Block({ title, children, danger = false }: { title: string; children: ReactNode; danger?: boolean }) {
+  return (
+    <details className={`card settings-block ${danger ? 'danger' : ''}`}>
+      <summary><h2>{title}</h2></summary>
+      {children}
+    </details>
+  )
+}
+
+/** Google Drive sync: hidden before the CNH, locked until the first boss (unless already in use). */
+function SyncBlock() {
+  const state = useTripState()
+  const dev = useDevMode()
+  const inUse = getSyncState().connected
+  if (!state) return null
+  const feature = FEATURES.find((f) => f.id === 'sync')!
+  const status = inUse ? 'open' : featureStatus(feature, state.trip, dev)
+  if (status === 'hidden') return null
+  if (status === 'locked') return (
+    <div className="settings-group feature-locked-block">
+      <h3>🔒 ☁️ Sincronizar pelo Google Drive</h3>
+      <p className="muted">{feature.about} Abre ao {milestoneText(feature.opens, state.homeCity)}.</p>
+    </div>
+  )
+  return <SyncCard />
+}
+
+/** Excel and SQL export: shows up locked after the first boss and opens after Rio de Janeiro. */
+function ExportBlock() {
+  const state = useTripState()
+  const dev = useDevMode()
+  if (!state) return null
+  const feature = FEATURES.find((f) => f.id === 'export')!
+  const status = featureStatus(feature, state.trip, dev)
+  if (status === 'hidden') return null
+  return (
+    <Block title={status === 'open' ? '📤 Exportar dados' : '🔒 📤 Exportar dados'}>
+      {status === 'open' ? <ExportCard /> : (
+        <p className="muted">{feature.about} Faz mais sentido com alguns dados guardados: abre ao {milestoneText(feature.opens, state.homeCity)}.</p>
+      )}
+    </Block>
+  )
+}
 
 /** The traveler set up on first launch: name, character, pet and the motorhome's name. */
 function TravelerCard() {
@@ -165,8 +224,7 @@ function TravelerCard() {
   if (!profile) return null
   const update = (patch: Partial<Profile>) => void db.profile.put({ ...profile, ...patch })
   return (
-    <div className="card settings-group">
-      <h2>🚐 Viajante</h2>
+    <div className="settings-group">
       <label className="field">
         Seu nome
         <input value={profile.name} onChange={(e) => update({ name: e.target.value })} />
@@ -212,10 +270,9 @@ function ResetCard() {
     window.location.hash = '#/'
   }
   return (
-    <div className="card danger">
-      <h2>🧨 Zerar tudo</h2>
+    <div className="settings-group">
       <p className="muted">Apaga o perfil, todas as palavras estudadas, o histórico, o Diário, os chefões e as recompensas deste aparelho, e a viagem recomeça do zero. O dicionário baixado continua.</p>
-      <p className="muted">💡 Antes, salve um seguro do motorhome (acima): se se arrepender, é só carregar o arquivo.</p>
+      <p className="muted">💡 Antes, salve um seguro do motorhome (em 🛡️ Seguro e sincronização): se se arrepender, é só carregar o arquivo.</p>
       {!confirming ? (
         <button className="button" onClick={() => setConfirming(true)}>Zerar e começar de novo</button>
       ) : (
@@ -261,8 +318,8 @@ function RecordingsCard() {
   if (!recordings?.length) return null
   const mb = recordings.reduce((sum, r) => sum + r.audio.size, 0) / 1_000_000
   return (
-    <div className="card">
-      <h2>🎙️ Suas gravações</h2>
+    <details className="card settings-block">
+      <summary><h2>🎙️ Suas gravações</h2></summary>
       <p>{recordings.length} gravações da sua pronúncia, ocupando {mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB. Elas ficam só neste aparelho: não vão para o seguro nem para o Google Drive.</p>
       {confirm ? (
         <div className="row">
@@ -270,7 +327,7 @@ function RecordingsCard() {
           <button onClick={() => setConfirm(false)}>Cancelar</button>
         </div>
       ) : <button onClick={() => setConfirm(true)}>Apagar todas as gravações</button>}
-    </div>
+    </details>
   )
 }
 
@@ -294,12 +351,11 @@ function ExportCard() {
   }
 
   return (
-    <div className="card settings-group">
-      <h2>📤 Exportar dados</h2>
+    <div className="settings-group">
       <p className="muted">Leve seus dados para fora do app. A planilha tem uma linha por palavra (semáforo, revisões, esquecimentos e próxima revisão) e abre no Excel ou no Google Planilhas. O arquivo SQL traz todas as tabelas do app, para praticar consultas no DB Browser for SQLite.</p>
       <button className="button" onClick={() => void csv()}>📄 Palavras em planilha (CSV)</button>
       <button className="button" onClick={() => void sql()}>🗄️ Todos os dados em SQL</button>
-      <p className="muted">Isto não é o seguro: para guardar o progresso use o 🛡️ Seguro do motorhome acima.</p>
+      <p className="muted">Isto não é o seguro: para guardar o progresso use o 🛡️ Seguro do motorhome, em Seguro e sincronização.</p>
       {message && <p role="status">{message}</p>}
     </div>
   )
@@ -334,8 +390,8 @@ function InsuranceCard() {
   }
 
   return (
-    <div className="card settings-group">
-      <h2>🛡️ Seguro do motorhome</h2>
+    <div className="settings-group">
+      <h3>🛡️ Seguro do motorhome</h3>
       <p className="muted">Salva toda a sua viagem (palavras, histórico, Diário, chefões e recompensas) num arquivo. Se trocar de celular, zerar o app ou algo der errado, é só carregar o arquivo.</p>
       {settings && (
         <p className="muted">Último seguro: {settings.lastBackupAt ? settings.lastBackupAt.toLocaleDateString('pt-BR') : 'nenhum ainda'}</p>
@@ -354,7 +410,7 @@ function InsuranceCard() {
       {message && <p role="status">{message}</p>}
       {settings && (
         <>
-          <h3>Lembrete para renovar o seguro</h3>
+          <h4>Lembrete para renovar o seguro</h4>
           <Segmented
             label="Lembrete do seguro"
             value={String(settings.backupReminderDays)}

@@ -22,6 +22,8 @@ import Dictation from './screens/Dictation.tsx'
 import Journal from './screens/Journal.tsx'
 import Numbers from './screens/Numbers.tsx'
 import Dashboard from './screens/Dashboard.tsx'
+import Garage from './screens/Garage.tsx'
+import FeatureGate from './components/FeatureGate.tsx'
 import Settings from './screens/Settings.tsx'
 import Study from './screens/Study.tsx'
 import Shop from './screens/Shop.tsx'
@@ -37,7 +39,7 @@ const tabs = [
   { to: '/mapa', label: 'Mapa', icon: '🗺️' },
   { to: '/diario', label: 'Diário', icon: '📓' },
   { to: '/dicionario', label: 'Dicionário', icon: '📖' },
-  { to: '/painel', label: 'Painel', icon: '📊' },
+  { to: '/painel', label: 'Dashboard', icon: '📊' },
   { to: '/ajustes', label: 'Ajustes', icon: '⚙️' },
 ]
 
@@ -79,17 +81,18 @@ export default function App() {
           <Route path="/diario/desvio/novo" element={<DetourNew />} />
           <Route path="/diario/desvio/:id" element={<DetourView />} />
           <Route path="/painel" element={<Dashboard />} />
-          <Route path="/loja" element={<Shop />} />
-          <Route path="/caravana" element={<Caravan />} />
+          <Route path="/garagem" element={<Garage />} />
+          <Route path="/loja" element={<FeatureGate id="shop"><Shop /></FeatureGate>} />
+          <Route path="/caravana" element={<FeatureGate id="caravan"><Caravan /></FeatureGate>} />
           <Route path="/duelo" element={<DuelScreen />} />
           <Route path="/duelo/novo" element={<DuelScreen />} />
-          <Route path="/loja/:slug" element={<PackScreen />} />
+          <Route path="/loja/:slug" element={<FeatureGate id="shop"><PackScreen /></FeatureGate>} />
           <Route path="/dicionario" element={<Dictionary />} />
           <Route path="/dicionario/:word" element={<Dictionary />} />
           <Route path="/numeros" element={<Numbers />} />
           <Route path="/ipa" element={<Ipa />} />
-          <Route path="/gramatica" element={<Grammar />} />
-          <Route path="/oficina" element={<Workshop />} />
+          <Route path="/gramatica" element={<FeatureGate id="grammar"><Grammar /></FeatureGate>} />
+          <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/manual" element={<Manual />} />

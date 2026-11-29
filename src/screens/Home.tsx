@@ -5,6 +5,9 @@ import TrafficLight from '../components/TrafficLight.tsx'
 import StreakCalendar from '../components/StreakCalendar.tsx'
 import InstallTip from '../components/InstallTip.tsx'
 import SyncCard from '../components/SyncCard.tsx'
+import FeatureLink from '../components/FeatureLink.tsx'
+import { useDevMode } from '../dev.ts'
+import { FEATURES, featureStatus, featuresOpenedBy, milestoneText, nextFeature, tripState } from '../game/features.ts'
 import { clearPendingDuel, pendingDuel } from '../duel/pending.ts'
 import { phases } from '../content/index.ts'
 import { db, getSettings } from '../db/db.ts'
@@ -20,6 +23,7 @@ import { pickWeakWords, workshopReason, type WorkshopReason } from '../workshop/
 import { dayPlan, localDate } from '../study/session.ts'
 
 export default function Home() {
+  const dev = useDevMode()
   // Re-computed whenever cards, days or settings change.
   const plan = useLiveQuery(async () => {
     await Promise.all([db.cards.count(), db.days.count(), db.settings.count()])
@@ -44,7 +48,8 @@ export default function Home() {
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: !!profile?.level && OFFERS_PLACEMENT.includes(profile.level) && placementState(bosses) === 'open'
         && !bosses.some((b) => b.passed && b.phaseId.startsWith('en:')),
-      insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now) }
+      insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now),
+      panel: tripState(bosses, profile?.level) }
   })
 
   return (
@@ -138,23 +143,27 @@ export default function Home() {
       </div>}
 
       <div className="card">
-        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, a Oficina, que reforça as palavras que você mais erra, e o ditado, que abre ao chegar a São Paulo.</InfoIcon></h2>
+        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões. Ela cresce com a viagem: números, horas e cores e a primeira etapa da trilha de IPA ficam abertos desde o começo, e as outras peças (gramática, ditado, Oficina…) abrem com a CNH e os chefões. Os botões com 🔒 mostram o que abre cada um.</InfoIcon></h2>
         <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
         <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
         <h3>Prática livre</h3>
         <div className="gym-grid">
-          <Link className="button" to="/numeros">🔢 Números, horas e cores</Link>
-          <Link className="button" to="/ipa">🏕️ Trilha de IPA</Link>
-          <Link className="button" to="/gramatica">📝 Gramática</Link>
-          <Link className="button" to="/oficina">🔧 Oficina</Link>
-          <Link className="button" to="/ditado">🎧 Ditado</Link>
+          <FeatureLink id="numbers" />
+          <FeatureLink id="ipa" />
+          <FeatureLink id="grammar" />
+          <FeatureLink id="dictation" />
+          <FeatureLink id="workshop" />
         </div>
+        {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>
 
       {trip?.bossNow && trip.current && (
         <div className="card boss-invite">
           <h2>⚔️ O chefão de {trip.current.city.name} apareceu!</h2>
           <p>Você já domina {Math.round(trip.current.share * 100)}% das palavras da cidade. Vença o chefão para seguir viagem.</p>
+          {featuresOpenedBy(trip.current.city.phaseId).length > 0 && (
+            <p>🎁 Vencendo, o motorhome ganha: {featuresOpenedBy(trip.current.city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}.</p>
+          )}
           <Link className="button primary" to={`/chefao/${trip.current.city.phaseId}`}>Enfrentar o chefão</Link>
         </div>
       )}
@@ -170,21 +179,21 @@ export default function Home() {
         </div>
       )}
 
-      {workshop && <WorkshopInvite reason={workshop} />}
+      {workshop && trip && featureStatus('workshop', trip.panel, dev) === 'open' && <WorkshopInvite reason={workshop} />}
 
-      {trip && !trip.needsLicense && (
-        <div className="card">
+      {trip && featureStatus('shop', trip.panel, dev) !== 'hidden' && (
+        <div className={`card ${featureStatus('shop', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>
           <h2>🏪 Parada no posto</h2>
           <p className="muted">Gaste o seu combustível em pacotes de palavras de outros temas (esportes, música, roupas…) e em estepes para a sequência. Você tem ⛽ {fmt(trip.fuel)}.</p>
-          <Link className="button" to="/loja">Entrar na lojinha</Link>
+          <FeatureLink id="shop" label="🏪 Entrar na lojinha" />
         </div>
       )}
 
-      {trip && !trip.needsLicense && (
-        <div className="card">
+      {trip && featureStatus('caravan', trip.panel, dev) !== 'hidden' && (
+        <div className={`card ${featureStatus('caravan', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>
           <h2>🚐 Caravana</h2>
           <p className="muted">Estude com os amigos: desafio da semana, duelo por link e um convite pronto para o grupo do WhatsApp.</p>
-          <Link className="button" to="/caravana">Ir para a caravana</Link>
+          <FeatureLink id="caravan" label="🚐 Ir para a caravana" />
         </div>
       )}
 
@@ -210,5 +219,17 @@ function WorkshopInvite({ reason }: { reason: WorkshopReason }) {
       <p>{INVITE[reason]}</p>
       <Link className="button primary" to="/oficina">Ir para a Oficina</Link>
     </div>
+  )
+}
+
+/** "Garagem: 4 de 9 peças · Próxima: Oficina, ao vencer o chefão de São Paulo". */
+function GarageLine({ panel, homeCity }: { panel: ReturnType<typeof tripState>; homeCity?: string }) {
+  const open = FEATURES.filter((f) => featureStatus(f, panel) === 'open').length
+  const next = nextFeature(panel)
+  return (
+    <p className="muted garage-line">
+      <Link to="/garagem">🏠 Garagem</Link>: {open} de {FEATURES.length} peças instaladas
+      {next && <> · Próxima: {next.icon} {next.name}, ao {milestoneText(next.opens, homeCity)}</>}
+    </p>
   )
 }

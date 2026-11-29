@@ -133,27 +133,27 @@ export default function Manual() {
           <p>Achou uma palavra em inglês por aí? Anote no Diário. Se ela já existe na rota, é estudada antes ("encontrada na estrada"). Se não existe, você cria o card. Também dá para importar um texto (um "Desvio") e estudar as palavras dele.</p>
         </details>
         <details>
-          <summary>📊 Painel</summary>
-          <p>O <strong>Painel</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Tudo é calculado no próprio aparelho.</p>
+          <summary>📊 Dashboard</summary>
+          <p>O <strong>Dashboard</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Tudo é calculado no próprio aparelho.</p>
         </details>
         <details>
           <summary>📤 Compartilhar com os amigos</summary>
-          <p>Estudar junto anima muito mais. O app cria imagens prontas para mandar no WhatsApp ou postar no Instagram, com o link do WordTrip: o <strong>cartão-postal</strong> de cada chefão vencido, o <strong>resumo da semana</strong> (no Painel) e as <strong>conquistas</strong> (CNH, fim de trecho e Ouvido afiado). Que tal montar um grupo com amigos que também estudam inglês e postar o resumo todo domingo para ver quem rodou mais km?</p>
+          <p>Estudar junto anima muito mais. O app cria imagens prontas para mandar no WhatsApp ou postar no Instagram, com o link do WordTrip: o <strong>cartão-postal</strong> de cada chefão vencido, o <strong>resumo da semana</strong> (no Dashboard) e as <strong>conquistas</strong> (CNH, fim de trecho e Ouvido afiado). Que tal montar um grupo com amigos que também estudam inglês e postar o resumo todo domingo para ver quem rodou mais km?</p>
         </details>
         <details>
           <summary>☁️ Sincronizar com o Google Drive</summary>
-          <p>Em Ajustes → Sincronizar com o Google Drive, toque em <strong>Conectar ao Google Drive</strong> e entre com a sua conta Google. A viagem fica guardada no seu próprio Drive, numa pasta escondida que só o WordTrip enxerga: o app não vê os seus outros arquivos.</p>
+          <p>A sincronização abre depois do chefão da sua cidade (antes disso ela aparece com 🔒). Em Ajustes → 🛡️ Seguro e sincronização, toque em <strong>Conectar ao Google Drive</strong> e entre com a sua conta Google. A viagem fica guardada no seu próprio Drive, numa pasta escondida que só o WordTrip enxerga: o app não vê os seus outros arquivos.</p>
           <p>Depois disso o app sincroniza sozinho ao abrir e ao sair. O login do Google vale por cerca de uma hora; quando ele expira, aparece no Início o cartão "Sincronizar com o Google Drive" e basta um toque. Num aparelho novo, toque em "Já viajo em outro aparelho" logo na primeira tela, e a viagem vem inteira.</p>
           <p>Se você estudou nos dois aparelhos sem sincronizar no meio, o app pergunta qual viagem fica: a deste aparelho ou a do Drive. A outra é substituída, por isso vale sincronizar antes de trocar de aparelho. Cada sincronização também conta como seguro em dia.</p>
         </details>
         <details>
           <summary>🛡️ Seguro do motorhome (backup)</summary>
-          <p>Tudo fica guardado só neste aparelho. Em Ajustes → Seguro do motorhome você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
+          <p>Tudo fica guardado só neste aparelho. Em Ajustes → 🛡️ Seguro e sincronização você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
           <p>As atualizações do app não apagam o seu progresso: só o app muda, a sua viagem continua guardada. O que pode apagar os dados é limpar os dados do navegador, desinstalar o app ou, no iPhone, deixar o site 7 dias sem abrir sem ele estar instalado na tela inicial. Por isso vale instalar o WordTrip na tela inicial e manter o seguro em dia.</p>
         </details>
         <details>
           <summary>📤 Exportar dados (planilha e SQL)</summary>
-          <p>Em Ajustes → Exportar dados você leva seus dados para fora do app. A <strong>planilha (CSV)</strong> tem uma linha por palavra que você estuda: a palavra, a tradução, o nível, a cor do semáforo, quantas revisões e esquecimentos, o intervalo e a próxima revisão. Ela abre no Excel ou no Google Planilhas.</p>
+          <p>A exportação aparece com 🔒 depois do chefão da sua cidade e abre depois do chefão do Rio de Janeiro, quando já há dados para analisar. Em Ajustes → Exportar dados você leva seus dados para fora do app. A <strong>planilha (CSV)</strong> tem uma linha por palavra que você estuda: a palavra, a tradução, o nível, a cor do semáforo, quantas revisões e esquecimentos, o intervalo e a próxima revisão. Ela abre no Excel ou no Google Planilhas.</p>
           <p>O arquivo <strong>SQL</strong> traz todas as tabelas do app (cards, revisões, dias de estudo, chefões, compras, duelos e o resto), mais a tabela <strong>words</strong> com a palavra de cada senseId. Abra no DB Browser for SQLite e pratique consultas, por exemplo quais palavras você mais erra ou em que hora do dia acerta mais. A exportação não substitui o seguro: para guardar o progresso, use o 🛡️ Seguro do motorhome.</p>
         </details>
         <details>
@@ -162,10 +162,15 @@ export default function Manual() {
           <p>A Autoescola fica sempre aberta para reciclagem, junto com a <strong>prática livre</strong>: números, horas e cores, a trilha de pronúncia (IPA), tempos verbais e regrinhas de gramática (incluindo 😳 <strong>Pronúncias que constrangem</strong>, como beach × bitch, e 🎭 <strong>Falsos cognatos</strong>, como actually × atualmente), os <strong>🔗 Conectivos</strong> (linking words, como but, however, besides e nevertheless, em 5 níveis), e a Oficina, que reforça as palavras que você mais erra com âncoras, ditado e frases suas. Nada disso mexe nas revisões.</p>
         </details>
         <details>
+          <summary>🏠 Garagem: o painel que cresce com a viagem</summary>
+          <p>O motorhome começa com um painel simples e ganha uma <strong>peça nova</strong> a cada conquista. Antes da CNH ficam abertos a Autoescola, os números, horas e cores e a primeira etapa da trilha de IPA. Com a CNH aparecem, ainda com 🔒, a Caravana, o ditado, a gramática, a lojinha e a sincronização; elas abrem nos primeiros chefões. Assim você foca no seu nível e já vê o que vem pela frente, como numa vitrine.</p>
+          <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🏠 Garagem</strong> (no fim do cartão da Autoescola, na tela inicial).</p>
+        </details>
+        <details>
           <summary>🏕️ Trilha de IPA no camping</summary>
           <p>Na prática livre da Autoescola, a <strong>Trilha de IPA</strong> ensina os 39 sons do inglês, com o símbolo do IPA bem grande, a comparação com o português e dicas de pronúncia. Os sons ficam em 5 etapas pelo camping: 🎣 Pescaria (os 5 sons que mais confundem brasileiros: /ə/, /ɪ/, /iː/, /æ/ e /θ/), 🧗 Escalada (as outras vogais), 🌲 Trilha na mata (os ditongos), 🛶 Canoagem (as consoantes traiçoeiras) e 🔥 Fogueira (as consoantes que restam).</p>
           <p>Em <strong>Treinar</strong>, cada som vira um card com repetição espaçada, separado das palavras da viagem. São três tipos de pergunta: ouvir uma palavra e escolher o som, ver o símbolo e escolher a palavra, e o par mínimo (ouvir e dizer se foi "ship" ou "sheep"). Os sons novos vêm da etapa em que você está.</p>
-          <p>Quando 80% dos sons de uma etapa estiverem em 🟡 Aprendendo ou 🟢 Aprendido, aparece o <strong>chefão</strong> da etapa. Acertando 70% das perguntas, a próxima etapa abre. Depois das 5 etapas vem o chefão final, o <strong>Guarda-florestal</strong>, com 20 perguntas de todos os sons; vencendo, você ganha o selo 👂 Ouvido afiado. Os chefões não mexem nas revisões e podem ser repetidos quando quiser. Os símbolos seguem o sotaque escolhido nos Ajustes.</p>
+          <p>Quando 80% dos sons de uma etapa estiverem em 🟡 Aprendendo ou 🟢 Aprendido, aparece o <strong>chefão</strong> da etapa. Acertando 70% das perguntas, a próxima etapa abre, desde que a viagem também tenha chegado lá: a trilha acompanha o mapa. A Etapa 1 é livre, a Etapa 2 pede a CNH, a Etapa 3 abre depois do chefão da sua cidade, a 4 depois do de São Paulo e a 5 depois do Rio. Depois das 5 etapas vem o chefão final, o <strong>Guarda-florestal</strong>, com 20 perguntas de todos os sons; vencendo, você ganha o selo 👂 Ouvido afiado. Os chefões não mexem nas revisões e podem ser repetidos quando quiser. Os símbolos seguem o sotaque escolhido nos Ajustes.</p>
         </details>
         <details>
           <summary>🌱 Seu nível e o modo iniciante</summary>

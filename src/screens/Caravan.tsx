@@ -47,7 +47,7 @@ export default function Caravan() {
         <p><strong>{challenge.text}</strong></p>
         <div className="progress" aria-hidden="true"><div style={{ width: `${Math.min(100, Math.round((progress / challenge.goal) * 100))}%` }} /></div>
         <p className="muted">{done ? '✔ Desafio cumprido! Poste o resumo da semana no grupo.' : `Agora: ${fmt(progress)} de ${fmt(challenge.goal)}. O desafio vale de segunda a domingo e é o mesmo para todo mundo.`}</p>
-        <Link className="button" to="/painel">📤 Resumo da semana (no Painel)</Link>
+        <Link className="button" to="/painel">📤 Resumo da semana (no Dashboard)</Link>
       </div>
 
       <div className="card">

@@ -15,7 +15,7 @@ import { SOUNDS } from '../ipa/sounds.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { lightOf, type Light } from '../study/scheduler.ts'
 
-// Painel: how the learner is doing — words by traffic light, streak, study time, upcoming
+// Dashboard: how the learner is doing — words by traffic light, streak, study time, upcoming
 // reviews, accuracy, hardest words and topics. Everything comes from the local database.
 
 const ORDER: Light[] = ['discovering', 'learning', 'learned']
@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   return (
     <section className="screen">
-      <p className="eyebrow">📊 Painel</p>
+      <p className="eyebrow">📊 Dashboard</p>
       <h1>Sua evolução</h1>
       {cards.length === 0 ? (
         <div className="card">
