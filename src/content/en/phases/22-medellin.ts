@@ -1,5 +1,6 @@
 import type { Phase } from '../../types.ts'
 import { senseAt } from '../../helpers.ts'
+import { medellinPhrases } from '../phrases/a2.ts'
 
 // Phase 22 — Medellín (the city of eternal spring: flowers, cable cars, coffee and a city that changed).
 // Definitions, sentences and translations are original content written for WordTrip.
@@ -443,4 +444,5 @@ export const phase22: Phase = {
       topics: ['communication'],
     }),
   ],
+  phrases: medellinPhrases,
 }

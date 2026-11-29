@@ -63,6 +63,42 @@ export function sense(lemma: string, pos: PartOfSpeech, ipaUS: string, ipaUK: st
   }
 }
 
+interface PhraseFields {
+  /** English explanation of when the phrase is used. */
+  definition: string
+  /** The situation in Portuguese. */
+  definitionPt: string
+  /** What the phrase means, in Portuguese. */
+  translationPt: string
+  /** The phrase in a sentence, with one blank, its accepted answers and wrong options. */
+  example: GapSentence & { wrong: string[] }
+  note?: string
+  topics: Topic[]
+  cefr: Cefr
+}
+
+/** An everyday phrase, with a stable id like `en:phr:i-m-running-late`. */
+export function phrase(text: string, ipaUS: string, ipaUK: string, f: PhraseFields): Sense {
+  return {
+    id: `en:phr:${slug(text)}`,
+    familyId: `en:fam:phr:${slug(text)}`,
+    lemma: text,
+    pos: 'expression',
+    ipaUS,
+    ipaUK,
+    cefr: f.cefr,
+    definition: f.definition,
+    definitionPt: f.definitionPt,
+    translationPt: f.translationPt,
+    examples: [f.example],
+    synonyms: [],
+    topics: f.topics,
+    area: 'general',
+    kind: 'phrase',
+    note: f.note,
+  }
+}
+
 /** `sense` with a fixed level, for the phases of one leg (A2, B1, B2). */
 export const senseAt = (cefr: Cefr) => (lemma: string, pos: PartOfSpeech, ipaUS: string, ipaUK: string, f: SenseFields): Sense =>
   sense(lemma, pos, ipaUS, ipaUK, { cefr, ...f })

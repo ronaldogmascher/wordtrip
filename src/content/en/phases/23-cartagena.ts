@@ -1,5 +1,6 @@
 import type { Phase } from '../../types.ts'
 import { senseAt } from '../../helpers.ts'
+import { cartagenaPhrases } from '../phrases/a2.ts'
 
 // Phase 23 — Cartagena (the walled city: colonial balconies, pirates, Caribbean heat and weddings).
 // Definitions, sentences and translations are original content written for WordTrip.
@@ -438,4 +439,5 @@ export const phase23: Phase = {
       topics: ['health', 'communication'],
     }),
   ],
+  phrases: cartagenaPhrases,
 }

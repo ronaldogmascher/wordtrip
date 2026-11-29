@@ -48,6 +48,11 @@ export default function Manual() {
           <p>É o pomodoro tradicional: 25 minutos de estudo e 5 de pausa, com uma pausa longa de 15 minutos a cada 4 trechos. Ele vem ligado só para quem escolhe uma meta de mais de 30 minutos por dia, porque em sessões curtas as pausas mais atrapalham do que ajudam. Em Ajustes você muda a meta diária, liga ou desliga as pausas e muda os tempos. A meta também aparece no Plano de hoje ("12 de 30 min").</p>
         </details>
         <details>
+          <summary>💬 Frases do dia a dia</summary>
+          <p>A partir das últimas cidades do A2 aparecem cards com a etiqueta <strong>💬 frase do dia a dia</strong>: expressões prontas que os nativos usam o tempo todo, como "I’m running late" ou "No worries". O card mostra a situação em português e a frase com uma palavra faltando; depois de responder vêm a tradução, o áudio e uma dica de uso. Quando cabe mais de uma palavra na lacuna, todas as certas valem.</p>
+          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade, junto com um mini-diálogo.</p>
+        </details>
+        <details>
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>

@@ -43,10 +43,16 @@ describe('content', () => {
     expect(s.examples.length).toBeGreaterThan(0)
     for (const ex of s.examples) {
       expect(ex.text.split('____')).toHaveLength(2)
-      expect(ex.answer.toLowerCase()).toContain(s.lemma.toLowerCase())
+      if (s.kind === 'phrase') {
+        // An everyday phrase: the blank is one word of the phrase, with its own wrong options.
+        expect(s.lemma.toLowerCase()).toContain(ex.answer.toLowerCase())
+        expect(ex.wrong).toHaveLength(3)
+        for (const w of ex.wrong ?? []) expect([ex.answer, ...(ex.accepted ?? [])]).not.toContain(w)
+      } else expect(ex.answer.toLowerCase()).toContain(s.lemma.toLowerCase())
     }
     // The answer must not be given away by the definition.
-    expect(s.definition.toLowerCase().split(/\W+/)).not.toContain(s.lemma.toLowerCase())
+    const answerWord = s.kind === 'phrase' ? s.examples[0].answer : s.lemma
+    expect(s.definition.toLowerCase().split(/\W+/)).not.toContain(answerWord.toLowerCase())
   })
 })
 

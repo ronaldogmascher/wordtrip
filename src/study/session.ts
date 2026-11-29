@@ -64,7 +64,7 @@ export async function unseenSenses(): Promise<NewSense[]> {
   const open = unlockedPhaseIds(cities, await db.bossAttempts.toArray())
   const route: NewSense[] = phases
     .filter((p) => open.has(p.id))
-    .flatMap((p) => p.senses)
+    .flatMap((p) => [...p.senses, ...(p.phrases ?? [])])
     .filter((s) => isUnseen(s) && !early.has(s.id))
     .map((sense) => ({ sense, source: 'route' }))
   return [...explorer, ...route]
@@ -129,7 +129,7 @@ async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<Q
   const phase = phases.find((p) => p.id === phaseId)
   if (!phase) return []
   const seen = new Set(await db.cards.toCollection().primaryKeys())
-  return phase.senses
+  return [...phase.senses, ...(phase.phrases ?? [])]
     .filter((s) => !seen.has(`${s.id}#meaning`))
     .slice(0, CITY_TEST_SESSION)
     .map((sense) => ({ card: newStudyCard(sense.id, 'route', now), sense, isNew: true }))
@@ -208,7 +208,10 @@ export async function saveAnswer(card: StudyCard, review: Omit<ReviewEntry, 'id'
 
 /** Three wrong options for multiple choice, preferring the same part of speech. */
 export function distractors(sense: Sense, pool: Sense[] = allSenses(), random = Math.random): string[] {
-  const others = pool.filter((s) => s.lemma !== sense.lemma)
+  // Everyday phrases bring their own wrong options, written for their sentence.
+  const own = sense.examples[0]?.wrong
+  if (own?.length) return own.slice(0, 3)
+  const others = pool.filter((s) => s.lemma !== sense.lemma && s.kind !== 'phrase')
   const samePos = others.filter((s) => s.pos === sense.pos)
   const source = samePos.length >= 3 ? samePos : others
   const picked = new Set<string>()
