@@ -42,4 +42,17 @@ describe('dictation', () => {
     ], senses, 5, () => 0.5)
     expect(picked.map((p) => p.senseId)).toEqual(['en:quietly:adv:1', 'en:dense:adj:1'])
   })
+
+  it('follows the trip: most of the round comes from the last cities reached', () => {
+    const ids = ['en:quietly:adv:1', 'en:dense:adj:1']
+    const senses = new Map(ids.map((id) => [id, getSense(id)!]))
+    const studied = [
+      { senseId: 'en:quietly:adv:1', lastSeen: new Date('2026-10-01') },
+      { senseId: 'en:dense:adj:1', lastSeen: new Date('2026-11-20') },
+    ]
+    // Without `recent` the older word comes first; with it, the recent one leads the round.
+    expect(pickDictations(studied, senses, 1, () => 0.5).map((p) => p.senseId)).toEqual(['en:quietly:adv:1'])
+    expect(pickDictations(studied, senses, 2, () => 0.5, new Set(['en:dense:adj:1'])).map((p) => p.senseId))
+      .toEqual(['en:dense:adj:1', 'en:quietly:adv:1'])
+  })
 })

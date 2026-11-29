@@ -138,7 +138,7 @@ export default function Home() {
       </div>}
 
       <div className="card">
-        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, a Oficina, que reforça as palavras que você mais erra, e o ditado, que abre no fim do A2.</InfoIcon></h2>
+        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões: números, horas e cores, pronúncia (IPA), tempos verbais e regrinhas, a Oficina, que reforça as palavras que você mais erra, e o ditado, que abre ao chegar a São Paulo.</InfoIcon></h2>
         <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
         <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
         <h3>Prática livre</h3>
