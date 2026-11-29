@@ -246,6 +246,8 @@ export interface DictationRecord {
   /** Share of the sentence's words right, from 0 to 1. */
   accuracy: number
   at: Date
+  /** The dictation-trail stage it was practiced in (training rounds only). */
+  stage?: string
 }
 
 /**

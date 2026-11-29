@@ -3,6 +3,7 @@ import { FEATURES, featureStatus, ipaStageMilestone, milestoneText, reached } fr
 import { useTripState } from '../game/useTrip.ts'
 import { useDevMode } from '../dev.ts'
 import { STAGES } from '../ipa/camping.ts'
+import { STAGES as DICTATION_STAGES } from '../dictation/trail.ts'
 
 // Garagem: every part of the motorhome's panel, the ones installed and the ones still to come,
 // each with the milestone that opens it.
@@ -52,6 +53,19 @@ export default function Garage() {
               </li>
             )
           })}
+        </ul>
+      </div>
+      <div className="card">
+        <h2>🎧 Etapas da trilha do ditado</h2>
+        <p className="muted">Cada etapa termina num mini chefão e acompanha a viagem: o ditado só usa palavras que você já estudou.</p>
+        <ul className="garage-list">
+          {DICTATION_STAGES.map((stage, i) => (
+            <li key={stage.id}>
+              <span className="garage-icon" aria-hidden="true">{reached(stage.opens, trip) || dev ? stage.icon : '🔒'}</span>
+              <span><strong>Etapa {i + 1} · {stage.name}</strong>
+                <span className="muted"> · abre ao {milestoneText(stage.opens, homeCity)}{i > 0 ? ' (e depois do mini chefão da etapa anterior)' : ''}</span></span>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
