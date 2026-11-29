@@ -523,3 +523,9 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .dict-missing { color: var(--red); border: 1px dashed var(--red); }
 .dict-extra { color: var(--muted); }
 .dictation-legend { font-size: 0.8rem; text-align: left; }
+
+/* Voice recordings (Treinar a pronúncia). */
+.voice { display: flex; flex-direction: column; gap: 6px; }
+.voice-clip { display: flex; align-items: center; gap: 6px; }
+.voice-clip > span { flex: 1; }
+button.recording { border-color: var(--red); color: var(--red); }

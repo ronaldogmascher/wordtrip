@@ -1,4 +1,5 @@
 import type { Pack } from '../content/types.ts'
+import { DICTATION_PACK_PRICE, type DictationPack } from '../dictation/packs.ts'
 import { db, type Purchase } from '../db/db.ts'
 import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 
@@ -37,3 +38,6 @@ export async function applySpareTires(now = new Date()): Promise<string[]> {
     return dates
   })
 }
+
+export const buyDictationPack = (pack: DictationPack, free = false) =>
+  buy(pack.id, DICTATION_PACK_PRICE, (purchases) => (ownsPack(pack.id, purchases) ? 'owned' : 'ok'), free)
