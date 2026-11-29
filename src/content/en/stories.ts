@@ -187,4 +187,11 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Costa Rica abolished its army in 1948 and spent the money on schools and health care. The country has about 5% of all the species on the planet, and more than a quarter of its land is protected in parks and reserves.',
     },
   },
+  'en:b1:02': {
+    boss: { name: 'Ixchel, a guia maia', icon: '👩🏽', about: 'Descendente dos maias, ela conhece cada pedra de Tikal. Na conversa, quer ver se você entende a história do povo dela em inglês.' },
+    curiosity: {
+      pt: 'Tikal foi uma das maiores cidades maias, com talvez 90 mil habitantes. Os templos passam da copa da selva, e em 2018 lasers revelaram milhares de construções ainda escondidas sob as árvores da região.',
+      en: 'Tikal was one of the largest Maya cities, with perhaps 90,000 people. Its temples rise above the jungle canopy, and in 2018 lasers revealed thousands of buildings still hidden under the trees of the region.',
+    },
+  },
 }
