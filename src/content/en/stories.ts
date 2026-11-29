@@ -201,4 +201,18 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Until 1970, Cancún was an almost empty island with a few fishing families. The Mexican government chose it to build a tourist center, and today the city gets millions of visitors a year. Along the coast is the Mesoamerican Reef, the second largest barrier reef in the world.',
     },
   },
+  'en:b1:04': {
+    boss: { name: 'Itzel, a guia maia', icon: '🧭', about: 'Guia de bicicleta e professora de ioga, ela conhece cada pedra das ruínas e cuida do hostel ecológico onde trabalha. Só deixa seguir viagem quem conversa com ela em inglês sobre as ruínas, o bem-estar e a natureza.' },
+    curiosity: {
+      pt: 'Tulum foi uma das últimas cidades construídas pelos maias e ainda era habitada quando os espanhóis chegaram, por volta de 1518. O nome antigo era Zamá, que quer dizer amanhecer, porque o sol nasce no mar bem em frente ao templo. O muro que cerca a cidade deu o nome atual: tulum significa muralha em maia.',
+      en: 'Tulum was one of the last cities built by the Maya, and people still lived there when the Spanish arrived, around 1518. Its old name was Zamá, which means dawn, because the sun rises from the sea right in front of the temple. The wall around the city gave it its present name: tulum means wall in Maya.',
+    },
+  },
+  'en:b1:05': {
+    boss: { name: 'Rosa, a guia de arte', icon: '👩🏽‍🎨', about: 'Ela conhece cada quadro de Frida Kahlo, cada mural de Diego Rivera e cada esquina do centro histórico. Só deixa seguir viagem quem conversa com ela em inglês sobre arte, história e a vida na cidade grande.' },
+    curiosity: {
+      pt: 'A Cidade do México foi construída em cima de Tenochtitlán, a capital asteca, que ficava numa ilha no meio de um lago. Como o solo é mole, a cidade afunda alguns centímetros por ano, e dá para ver a catedral do Zócalo levemente torta. A casa de Frida Kahlo, a Casa Azul, virou museu em 1958.',
+      en: 'Mexico City was built on top of Tenochtitlán, the Aztec capital, which stood on an island in the middle of a lake. Because the ground is soft, the city sinks a few centimeters every year, and you can see that the cathedral in the Zócalo leans a little. Frida Kahlo’s home, the Blue House, became a museum in 1958.',
+    },
+  },
 }
