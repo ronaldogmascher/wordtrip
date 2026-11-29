@@ -426,4 +426,17 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   inspire: v('inspires', 'inspired', 'inspired', 'inspiring', false),
   adapt: v('adapts', 'adapted', 'adapted', 'adapting', false),
   spread: v('spreads', 'spread', 'spread', 'spreading', true),
+  // B1 · Tikal
+  abandon: v('abandons', 'abandoned', 'abandoned', 'abandoning', false),
+  worship: v('worships', 'worshipped (UK) / worshiped (US)', 'worshipped (UK) / worshiped (US)', 'worshipping', false),
+  uncover: v('uncovers', 'uncovered', 'uncovered', 'uncovering', false),
+  reveal: v('reveals', 'revealed', 'revealed', 'revealing', false),
+  examine: v('examines', 'examined', 'examined', 'examining', false),
+  estimate: v('estimates', 'estimated', 'estimated', 'estimating', false),
+  collapse: v('collapses', 'collapsed', 'collapsed', 'collapsing', false),
+  settle: v('settles', 'settled', 'settled', 'settling', false),
+  honor: v('honors', 'honored', 'honored', 'honoring', false),
+  predict: v('predicts', 'predicted', 'predicted', 'predicting', false),
+  gather: v('gathers', 'gathered', 'gathered', 'gathering', false),
+  consist: v('consists', 'consisted', 'consisted', 'consisting', false),
 }

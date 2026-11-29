@@ -29,7 +29,7 @@ export default function Manual() {
             </li>
           ))}
         </ol>
-        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 começou pela Costa Rica, a cidade-piloto do formato novo; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
+        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo) e Tikal, na Guatemala; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
       </div>
 
       <div className="card manual">
@@ -54,7 +54,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🎭 Mini-diálogo</summary>
-          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três na Costa Rica): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português.</p>
+          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três por cidade): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português.</p>
           <p>Cada cena é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
         </details>
         <details>
