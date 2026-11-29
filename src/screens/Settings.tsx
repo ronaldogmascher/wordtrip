@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { db, getSettings, type Profile, type Settings as AppSettings } from '../db/db.ts'
+import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Settings as AppSettings } from '../db/db.ts'
+import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
 import { buildSqlExport, csvFileName, sqlFileName, toCsv, wordRows } from '../db/dataExport.ts'
@@ -74,6 +75,17 @@ export default function Settings() {
           </div>
 
           <div className="card settings-group">
+            <h2>⏱️ Meta de estudo por dia</h2>
+            <GoalSlider minutes={settings.dailyGoalMinutes} onChange={(dailyGoalMinutes) => update({ dailyGoalMinutes })} />
+            {settings.dailyGoalMinutes > POMODORO_GOAL_MINUTES && settings.pomodoro.enabled === false && (
+              <div className="tip">
+                <p>🅿️ Com mais de meia hora por dia, vale experimentar o pomodoro: trechos de 25 minutos com pausas de 5.</p>
+                <button className="button" onClick={() => update({ pomodoro: { ...settings.pomodoro, enabled: true } })}>Ligar o pomodoro</button>
+              </div>
+            )}
+          </div>
+
+          <div className="card settings-group">
             <h2>Palavras novas por dia</h2>
             <label htmlFor="new-per-day">
               <strong>{Math.max(MIN_NEW_PER_DAY, settings.newPerDay)}</strong> palavras novas
@@ -119,34 +131,8 @@ export default function Settings() {
 
           <div className="card settings-group">
             <h2>🅿️ Parada para descanso (pomodoro)</h2>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                checked={settings.pomodoro.enabled !== false}
-                onChange={(e) => update({ pomodoro: { ...settings.pomodoro, enabled: e.target.checked } })}
-              />
-              Fazer pausas durante as sessões de estudo
-            </label>
-            {settings.pomodoro.enabled !== false && (
-              <div className="pomodoro-settings">
-                {([
-                  ['studyMinutes', 'Minutos de estudo', 5, 60],
-                  ['breakMinutes', 'Minutos de pausa', 1, 15],
-                  ['longBreakMinutes', 'Pausa longa (minutos)', 5, 30],
-                  ['cyclesBeforeLongBreak', 'Pausa longa a cada (trechos)', 2, 8],
-                ] as const).map(([key, label, min, max]) => (
-                  <label key={key} className="number-field">
-                    <span>{label}</span>
-                    <input type="number" inputMode="numeric" min={min} max={max} value={settings.pomodoro[key]}
-                      onChange={(e) => {
-                        const value = Math.min(max, Math.max(min, Number(e.target.value) || min))
-                        update({ pomodoro: { ...settings.pomodoro, [key]: value } })
-                      }} />
-                  </label>
-                ))}
-              </div>
-            )}
-            <p className="muted">O cronômetro conta só o tempo em que você está estudando de verdade. Quando chega a hora, a pausa espera você terminar o card. O padrão é 15 minutos de estudo e 4 de pausa, com uma pausa longa de 10 a cada 4 trechos.</p>
+            <PomodoroFields config={settings.pomodoro} onChange={(pomodoro) => update({ pomodoro })} />
+            <p className="muted">{POMODORO_PITCH}</p>
           </div>
         </>
       )}

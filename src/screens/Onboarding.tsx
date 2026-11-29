@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { db, getSettings, type EnglishLevel, type CharacterChoice, type PetChoice, type Profile } from '../db/db.ts'
+import { db, DEFAULT_SETTINGS, getSettings, POMODORO_GOAL_MINUTES, type EnglishLevel, type Settings, type CharacterChoice, type PetChoice, type Profile } from '../db/db.ts'
 import HowItWorks from '../components/HowItWorks.tsx'
 import { syncAvailable } from '../sync/drive.ts'
 import { syncNow, syncResultText } from '../sync/sync.ts'
+import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { LEVELS, STARTS_AS_BEGINNER } from '../school/levels.ts'
 
@@ -30,6 +31,10 @@ export default function Onboarding() {
       setSyncMessage(e instanceof Error ? e.message : 'Não deu para buscar a viagem.')
     }
   }
+  const [goalMinutes, setGoalMinutes] = useState(DEFAULT_SETTINGS.dailyGoalMinutes)
+  // Offered (and on by default) only for goals above half an hour.
+  const [pomodoro, setPomodoro] = useState<Settings['pomodoro']>({ ...DEFAULT_SETTINGS.pomodoro, enabled: true })
+  const longGoal = goalMinutes > POMODORO_GOAL_MINUTES
 
   async function finish() {
     const profile: Profile = {
@@ -40,7 +45,7 @@ export default function Onboarding() {
     // Right after the setup, the app opens on the study tips.
     window.location.hash = '#/dicas'
     await db.transaction('rw', db.profile, db.settings, async () => {
-      await db.settings.put({ ...settings, newPerDay, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
+      await db.settings.put({ ...settings, newPerDay, dailyGoalMinutes: goalMinutes, pomodoro: { ...pomodoro, enabled: longGoal && pomodoro.enabled !== false }, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
       await db.profile.put(profile)
     })
   }
@@ -138,6 +143,15 @@ export default function Onboarding() {
           <h2>Quantas palavras novas por dia?</h2>
           <input type="range" min={5} max={50} step={5} value={newPerDay} onChange={(e) => setNewPerDay(Number(e.target.value))} className="slider" aria-label="Palavras novas por dia" />
           <p className="muted"><strong>{newPerDay}</strong> por dia. O padrão é 15; dá para mudar depois nos Ajustes.</p>
+          <h2>Quanto tempo por dia você pretende estudar?</h2>
+          <GoalSlider minutes={goalMinutes} onChange={setGoalMinutes} />
+          {longGoal && (
+            <div className="tip">
+              <p><strong>🅿️ Paradas para descanso (pomodoro)</strong></p>
+              <p>{POMODORO_PITCH}</p>
+              <PomodoroFields config={pomodoro} onChange={setPomodoro} />
+            </div>
+          )}
           <div className="row">
             <button className="button" onClick={() => setStep(3)}>Voltar</button>
             <button className="button primary" onClick={() => void finish()}>Pegar a estrada! 🚐</button>

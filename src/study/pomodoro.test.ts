@@ -10,11 +10,11 @@ const run = (state: ReturnType<typeof startState>, seconds: number, counts = tru
 }
 
 describe('pomodoro', () => {
-  it('is on by default with 15 minutes of study and 4 of rest', () => {
-    expect(pomodoroOn(DEFAULT_SETTINGS.pomodoro)).toBe(true)
-    expect(DEFAULT_SETTINGS.pomodoro.studyMinutes).toBe(15)
-    expect(DEFAULT_SETTINGS.pomodoro.breakMinutes).toBe(4)
-    expect(pomodoroOn({ ...config, enabled: false })).toBe(false)
+  it('is the classic 25/5, off by default for the default 30-minute goal', () => {
+    expect(pomodoroOn(DEFAULT_SETTINGS.pomodoro)).toBe(false)
+    expect(DEFAULT_SETTINGS.dailyGoalMinutes).toBe(30)
+    expect(DEFAULT_SETTINGS.pomodoro).toMatchObject({ studyMinutes: 25, breakMinutes: 5, longBreakMinutes: 15, cyclesBeforeLongBreak: 4 })
+    expect(pomodoroOn({ ...config, enabled: true })).toBe(true)
   })
 
   it('counts only the seconds that count', () => {

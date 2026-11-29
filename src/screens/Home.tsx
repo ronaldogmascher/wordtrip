@@ -40,7 +40,7 @@ export default function Home() {
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, fuel: fuelLeft(days, purchases), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: !!profile?.level && OFFERS_PLACEMENT.includes(profile.level) && placementState(bosses) === 'open'
         && !bosses.some((b) => b.passed && b.phaseId.startsWith('en:')),
@@ -119,7 +119,7 @@ export default function Home() {
             )}
             {today && (
               <p className="muted">
-                Hoje: {today.cardsReviewed} cards · {Math.round(today.activeSeconds / 60)} min · {today.xp} km
+                Hoje: {today.cardsReviewed} cards · {Math.round(today.activeSeconds / 60)} de {trip?.goalMinutes ?? 30} min · {today.xp} km
               </p>
             )}
             <Link className="button primary" to="/estudar?tipo=mixed">Sessão do dia</Link>
