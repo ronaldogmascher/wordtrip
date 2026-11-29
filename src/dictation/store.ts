@@ -52,3 +52,17 @@ export async function insertDictations(queue: QueueItem[]): Promise<QueueItem[]>
   })
   return out
 }
+
+/** Best accuracy of each sentence of a dictation pack, by sentence id. */
+export async function packBest(packId: string): Promise<Map<string, number>> {
+  const best = new Map<string, number>()
+  for (const r of await db.dictations.where('senseId').startsWith(`${packId}#`).toArray()) {
+    best.set(r.senseId, Math.max(best.get(r.senseId) ?? 0, r.accuracy))
+  }
+  return best
+}
+
+/** Whether dictations are open: the traveler reached the last cities of A2. */
+export async function dictationOpen(): Promise<boolean> {
+  return unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(DICTATION_FROM_PHASE)
+}
