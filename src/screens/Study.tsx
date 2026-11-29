@@ -277,13 +277,13 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           {answered ? example.answer : usedHint ? hintFor(example.answer) : '____'}
         </span>
         <TappableText text={after ?? ''} onWord={setLookup} />
+        {answered && canSpeak() && (
+          <span className="inline-audio">
+            <button className="icon" onClick={() => speak(fullSentence, accent)} aria-label="Ouvir a frase">🔊</button>
+            <button className="icon" onClick={() => speak(fullSentence, accent, true)} aria-label="Ouvir a frase devagar">🐢</button>
+          </span>
+        )}
       </p>
-      {answered && canSpeak() && (
-        <div className="audio-row">
-          <button onClick={() => speak(fullSentence, accent)} aria-label="Ouvir a frase">🔊 Ouvir a frase</button>
-          <button onClick={() => speak(fullSentence, accent, true)} aria-label="Ouvir a frase devagar">🐢 Devagar</button>
-        </div>
-      )}
 
       {!answered && (
         <>
@@ -328,40 +328,36 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             {check === 'wrong' && (typed.trim() ? `✘ Você respondeu "${typed}". A resposta era "${example.answer}"` : `✘ A resposta era "${example.answer}"`)}
           </p>
           {mnemonic && <p className="mnemonic">⚓ Sua âncora: {mnemonic.text}</p>}
+          {/* The essentials stay in view (word, sound, translation, grade); the rest is one tap away. */}
           <div className="word-line">
             {sense.kind === 'phrase' ? <strong className="lemma">{sense.lemma}</strong> : (
               <strong className="lemma tappable" role="button" tabIndex={0} onClick={() => setLookup(sense.lemma)} onKeyDown={(e) => e.key === 'Enter' && setLookup(sense.lemma)} title="Ver no dicionário">{sense.lemma} <span className="lookup-icon" aria-hidden="true">📖</span></strong>
             )}
+            {sense.ipaUS && <span className="ipa"><Flag country={accent} /> /{accent === 'US' ? sense.ipaUS : sense.ipaUK}/</span>}
+            {canSpeak() && (
+              <span className="inline-audio">
+                <button className="icon" onClick={() => speak(sense.lemma, accent)} aria-label="Ouvir a palavra">🔊</button>
+                <button className="icon" onClick={() => speak(sense.lemma, accent, true)} aria-label="Ouvir a palavra devagar">🐢</button>
+              </span>
+            )}
           </div>
-          {sense.ipaUS && <div className="ipa-list">
-            {(accent === 'US' ? (['US', 'UK'] as const) : (['UK', 'US'] as const)).map((a) => (
-              <div key={a} className={`ipa-row ${a === accent ? '' : 'muted'}`}>
-                <Flag country={a} />
-                <span className="ipa">/{a === 'US' ? sense.ipaUS : sense.ipaUK}/</span>
+          <p className="word-pt"><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
+          <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
+            <summary>➕ Mais sobre a palavra</summary>
+            {sense.ipaUS && (
+              <div className="ipa-row muted">
+                <Flag country={accent === 'US' ? 'UK' : 'US'} />
+                <span className="ipa">/{accent === 'US' ? sense.ipaUK : sense.ipaUS}/</span>
                 {canSpeak() && (
                   <>
-                    <button className="icon" onClick={() => speak(sense.lemma, a)} aria-label={`Ouvir a pronúncia ${a}`}>🔊</button>
-                    <button className="icon" onClick={() => speak(sense.lemma, a, true)} aria-label={`Ouvir a pronúncia ${a} devagar`}>🐢</button>
+                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US')} aria-label="Ouvir a outra pronúncia">🔊</button>
+                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', true)} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
                   </>
                 )}
               </div>
-            ))}
-          </div>}
-          {canSpeak() && !sense.ipaUS && (
-            <div className="audio-row">
-              <button onClick={() => speak(sense.lemma, accent)}>🔊 Ouvir a palavra</button>
-            </div>
-          )}
-          <p><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
-          {sense.note && <p className="muted">💬 {sense.note}</p>}
-          {check === 'correct' && example.accepted?.length ? <p className="muted">Também valem: {[example.answer, ...example.accepted].filter((a) => a !== typed.trim()).join(', ')}.</p> : null}
-          <details className="more-word">
-            <summary>🎙️ Treinar a pronúncia</summary>
-            <VoiceRecorder senseId={sense.id} text={sense.lemma} accent={accent} />
-          </details>
-          {(sense.forms || sense.synonyms.length > 0 || sense.antonym) && (
-            <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
-              <summary>{sense.forms ? 'Conjugação e sinônimos' : 'Sinônimos e antônimo'}</summary>
+            )}
+            {sense.note && <p className="muted">💬 {sense.note}</p>}
+            {check === 'correct' && example.accepted?.length ? <p className="muted">Também valem: {[example.answer, ...example.accepted].filter((a) => a !== typed.trim()).join(', ')}.</p> : null}
             {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
             {(sense.synonyms.length > 0 || sense.antonym) && (
               <div className="word-related">
@@ -369,16 +365,19 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
                 {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} /></p>}
               </div>
             )}
+            <details className="more-word">
+              <summary>🎙️ Treinar a pronúncia</summary>
+              <VoiceRecorder senseId={sense.id} text={sense.lemma} accent={accent} />
             </details>
-          )}
+          </details>
 
           {shortcutConfirmed ? (
             <p className="muted">Confirmado! Essa palavra já está na sua bagagem e só volta daqui a alguns dias.</p>
           ) : (
             <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
           )}
-          {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
           <div className="sticky-action">
+            {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
             <button className="primary" onClick={next}>Continuar</button>
           </div>
         </div>
@@ -389,7 +388,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
 
 const MORE_KEY = 'wordtrip:more-word-open'
 
-/** Whether "Conjugação e sinônimos" starts open: the learner's last choice, closed by default. */
+/** Whether the "➕ Mais" section starts open: the learner's last choice, closed by default. */
 function moreStartsOpen(): boolean {
   try {
     return localStorage.getItem(MORE_KEY) === '1'
@@ -410,13 +409,12 @@ function ScoreSlider({ selfScore, onChange, score }: { selfScore: number; onChan
   const band = BANDS.find((b) => score >= b.min && score <= b.max)!
   return (
     <div className="rating">
-      <label htmlFor="self-score">Quão fácil foi? <strong>{selfScore}</strong></label>
+      <label htmlFor="self-score">Quão fácil foi? <strong>{selfScore}</strong> <span className="muted">· nota final <strong>{score}</strong> ({band.label})</span></label>
       <input id="self-score" type="range" min={0} max={10} step={1} value={selfScore}
         onChange={(e) => onChange(Number(e.target.value))} className="slider" />
       <div className="bands" aria-hidden="true">
         {BANDS.map((b) => <span key={b.label}>{b.label}</span>)}
       </div>
-      <p className="muted">Nota final: <strong>{score}</strong> ({band.label})</p>
     </div>
   )
 }
@@ -499,8 +497,8 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
           )}
           <p className="muted">{correct ? 'A cena volta de tempos em tempos para você refazer.' : 'Revise as falas marcadas: a cena volta logo para você tentar de novo.'}{card.mode === 'choice' ? ' Depois de alguns acertos, as lacunas passam a ser digitadas.' : ''}</p>
           <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
-          {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
           <div className="sticky-action">
+            {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
             <button className="primary" onClick={next}>Continuar</button>
           </div>
         </div>

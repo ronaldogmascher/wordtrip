@@ -228,7 +228,7 @@ function GarageLine({ panel, homeCity }: { panel: ReturnType<typeof tripState>; 
   const next = nextFeature(panel)
   return (
     <p className="muted garage-line">
-      <Link to="/garagem">🏠 Garagem</Link>: {open} de {FEATURES.length} peças instaladas
+      <Link to="/garagem">🎛️ Garagem</Link>: {open} de {FEATURES.length} peças instaladas
       {next && <> · Próxima: {next.icon} {next.name}, ao {milestoneText(next.opens, homeCity)}</>}
     </p>
   )
