@@ -39,17 +39,23 @@ export function decodeBackup(text: string): BackupFile {
   return file as BackupFile
 }
 
+/** Tables that stay on this device: the learner's voice recordings (audio would make the file huge). */
+export const LOCAL_ONLY_TABLES = new Set(['recordings'])
+
+/** The tables that go into a backup, the Drive sync and the data export. */
+export const backedUpTables = (db: WordTripDB) => db.tables.filter((t) => !LOCAL_ONLY_TABLES.has(t.name))
+
 /** Everything in the database, ready to be written to a file. */
 export async function createBackup(db: WordTripDB, now = new Date()): Promise<BackupFile> {
   const tables: Record<string, unknown[]> = {}
-  for (const table of db.tables) tables[table.name] = await table.toArray()
+  for (const table of backedUpTables(db)) tables[table.name] = await table.toArray()
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now, tables }
 }
 
-/** Replaces everything in the database with the backup's contents. Unknown tables are ignored. */
+/** Replaces everything in the database with the backup's contents. Unknown tables are ignored; recordings stay. */
 export async function restoreBackup(db: WordTripDB, backup: BackupFile): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
-    for (const table of db.tables) {
+    for (const table of backedUpTables(db)) {
       await table.clear()
       const rows = backup.tables[table.name]
       if (Array.isArray(rows) && rows.length) await table.bulkPut(rows)
