@@ -54,7 +54,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🎭 Mini-diálogo</summary>
-          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três por cidade): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português.</p>
+          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três por cidade): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português. Cada lacuna repete a frase que você aprendeu na lição daquela palavra, agora dentro de uma conversa de verdade, para a palavra, a frase e o contexto ficarem juntos na memória.</p>
           <p>Cada cena é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
         </details>
         <details>
