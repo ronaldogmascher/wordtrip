@@ -25,6 +25,8 @@ export interface QueueItem {
   card: StudyCard
   sense: Sense
   isNew: boolean
+  /** A dictation of one of this word's sentences, instead of the word's card (see src/dictation). */
+  dictation?: { senseId: string; text: string; pt?: string }
 }
 
 export interface DayPlan {

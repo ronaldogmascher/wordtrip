@@ -58,6 +58,11 @@ export default function Manual() {
           <p>Cada cena é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
         </details>
         <details>
+          <summary>🎧 Ditado</summary>
+          <p>A partir de Medellín, no fim do trecho da América do Sul, a Sessão do dia traz alguns <strong>ditados</strong>: um a cada 6 cards, até 3 por sessão. O app lê uma frase em voz alta e você escreve a frase inteira. Ouça quantas vezes quiser, na velocidade normal ou devagar 🐢.</p>
+          <p>A correção mostra palavra por palavra: ✔ certa, ≈ quase (erro pequeno de ortografia), ✘ errada, … faltou e − a mais. Letras maiúsculas e pontuação não contam. As frases vêm das palavras que você já está revisando, começando pelas que você viu há mais tempo, e nunca das palavras da própria sessão. O ditado não muda o calendário de revisões, mas dá km e conta para a sequência de dias. Também dá para treinar à vontade em <strong>Prática livre → 🎧 Ditado</strong>, com rodadas de 10 frases.</p>
+        </details>
+        <details>
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>

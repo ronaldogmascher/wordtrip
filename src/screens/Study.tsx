@@ -15,6 +15,8 @@ import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind }
 import { canSpeak, speak, speakAll } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
+import DictationCard from '../components/DictationCard.tsx'
+import { insertDictations } from '../dictation/store.ts'
 import Flag from '../components/Flag.tsx'
 import LightBadge from '../components/LightBadge.tsx'
 import VerbFormsTable from '../components/VerbFormsTable.tsx'
@@ -54,7 +56,10 @@ export default function Study() {
   const [beginnerMode, setBeginnerMode] = useState(false)
 
   useEffect(() => {
-    void buildQueue(kind, new Date(), detourId, phaseId, packId).then(setQueue)
+    // From the last cities of A2 on, the daily session also brings a few dictations.
+    void buildQueue(kind, new Date(), detourId, phaseId, packId)
+      .then((q) => (kind === 'mixed' ? insertDictations(q) : q))
+      .then(setQueue)
     void getSettings().then((s) => {
       setAccent(s.accent)
       setSoundEffects(s.soundEffects)
@@ -110,7 +115,18 @@ export default function Study() {
         <div style={{ width: `${(index / queue.length) * 100}%` }} />
       </div>
       {pomodoro.state?.phase === 'study' && <PomodoroChip state={pomodoro.state} />}
-      {item.sense.kind === 'dialogue' ? (
+      {item.dictation ? (
+        <DictationCard
+          key={item.card.id + index}
+          item={item.dictation}
+          accent={accent}
+          soundEffects={soundEffects}
+          onDone={(gained) => {
+            setXp((x) => x + gained)
+            setIndex((i) => i + 1)
+          }}
+        />
+      ) : item.sense.kind === 'dialogue' ? (
         <DialogueCard
           key={item.card.id + index}
           item={item}

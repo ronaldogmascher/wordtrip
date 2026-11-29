@@ -18,6 +18,7 @@ import Home from './screens/Home.tsx'
 import Ipa from './screens/Ipa.tsx'
 import Grammar from './screens/Grammar.tsx'
 import Workshop from './screens/Workshop.tsx'
+import Dictation from './screens/Dictation.tsx'
 import Journal from './screens/Journal.tsx'
 import Numbers from './screens/Numbers.tsx'
 import Dashboard from './screens/Dashboard.tsx'
@@ -89,6 +90,7 @@ export default function App() {
           <Route path="/ipa" element={<Ipa />} />
           <Route path="/gramatica" element={<Grammar />} />
           <Route path="/oficina" element={<Workshop />} />
+          <Route path="/ditado" element={<Dictation />} />
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/manual" element={<Manual />} />
           <Route path="/dicas" element={<Tips />} />
