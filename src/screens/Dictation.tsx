@@ -4,12 +4,12 @@ import DictationCard from '../components/DictationCard.tsx'
 import { cities } from '../content/index.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { useDevMode } from '../dev.ts'
-import { DICTATION_FROM_PHASE, DICTATION_ROUND, type DictationItem } from '../dictation/dictation.ts'
+import { DICTATION_ROUND, FREE_DICTATION_FROM_PHASE, type DictationItem } from '../dictation/dictation.ts'
 import { dictationsFor } from '../dictation/store.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
 
 // Free dictation practice (Prática livre): a round of sentences from the words already studied.
-// It opens with the last cities of A2, when dictations also join the daily session.
+// It opens after the first boss (São Paulo) and follows the trip; the daily session adds dictations from the end of A2.
 
 export default function Dictation() {
   const dev = useDevMode()
@@ -24,20 +24,20 @@ export default function Dictation() {
   useEffect(() => {
     void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
     void (async () => {
-      const unlocked = unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(DICTATION_FROM_PHASE)
+      const unlocked = unlockedPhaseIds(cities, await db.bossAttempts.toArray()).has(FREE_DICTATION_FROM_PHASE)
       setOpen(unlocked || dev)
-      setItems(await dictationsFor(DICTATION_ROUND))
+      setItems(await dictationsFor(DICTATION_ROUND, new Set(), true))
       setIndex(0)
     })()
   }, [dev, round])
 
-  const city = cities.find((c) => c.phaseId === DICTATION_FROM_PHASE)
+  const city = cities.find((c) => c.phaseId === FREE_DICTATION_FROM_PHASE)
   if (!open)
     return (
       <section className="screen">
         <h1>🎧 Ditado</h1>
         <div className="card">
-          <p>O ditado abre quando você chegar a <strong>{city?.icon} {city?.name}</strong>, no fim do trecho da América do Sul. A partir dali ele também aparece na Sessão do dia.</p>
+          <p>O ditado abre quando você vencer o primeiro chefão e chegar a <strong>{city?.icon} {city?.name}</strong>. Ele começa com frases curtas do dia a dia e acompanha a viagem: as frases saem das palavras que você já estuda, a maioria das últimas cidades.</p>
           <Link className="button primary" to="/">Voltar ao início</Link>
         </div>
       </section>

@@ -12,6 +12,11 @@ export const DICTATION_EVERY = 6
 export const DICTATIONS_PER_SESSION = 3
 /** A free-practice round. */
 export const DICTATION_ROUND = 10
+/** Free practice opens earlier: after the first boss, when the traveler reaches São Paulo. */
+export const FREE_DICTATION_FROM_PHASE = 'en:a1:02'
+/** Free practice follows the trip: most sentences come from the last cities reached. */
+export const RECENT_CITIES = 3
+export const RECENT_SHARE = 0.7
 
 export interface DictationItem {
   senseId: string
@@ -105,15 +110,25 @@ export const dictationScore = (c: DictationCheck) => Math.round(c.accuracy * 10)
 /**
  * Sentences for dictation from the words already studied: the ones studied longest ago first
  * (they need the reminder most), one sentence per word, shuffled a little within that order.
+ * With `recent`, about RECENT_SHARE of the round comes from those words (the last cities reached),
+ * so the dictation grows with the trip; the rest reviews older words.
  */
-export function pickDictations(studied: { senseId: string; lastSeen: Date }[], senses: Map<string, Sense>, count: number, rng: () => number = Math.random): DictationItem[] {
+export function pickDictations(studied: { senseId: string; lastSeen: Date }[], senses: Map<string, Sense>, count: number, rng: () => number = Math.random, recent?: Set<string>): DictationItem[] {
   const ordered = [...studied].sort((a, b) => a.lastSeen.getTime() - b.lastSeen.getTime() + (rng() - 0.5) * 86_400_000 * 3)
   const out: DictationItem[] = []
-  for (const s of ordered) {
-    const sense = senses.get(s.senseId)
-    const options = sense ? dictationSentences(sense) : []
-    if (options.length) out.push(options[Math.floor(rng() * options.length)])
-    if (out.length === count) break
+  const used = new Set<string>()
+  const take = (list: typeof ordered, limit: number) => {
+    for (const s of list) {
+      if (out.length >= limit) break
+      if (used.has(s.senseId)) continue
+      const sense = senses.get(s.senseId)
+      const options = sense ? dictationSentences(sense) : []
+      if (!options.length) continue
+      used.add(s.senseId)
+      out.push(options[Math.floor(rng() * options.length)])
+    }
   }
+  if (recent) take(ordered.filter((s) => recent.has(s.senseId)), Math.round(count * RECENT_SHARE))
+  take(ordered, count)
   return out
 }
