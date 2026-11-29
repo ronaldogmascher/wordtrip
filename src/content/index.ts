@@ -34,9 +34,9 @@ export { packs }
 /** The cities of one leg (same level), in order: the last one is the border. */
 export const legOf = (city: City, route: City[] = cities) => route.filter((c) => c.cefr === city.cefr)
 
-/** Every card of a city: its words, then its everyday phrases, then its mini-dialogue. */
+/** Every card of a city: its words, then its everyday phrases, then its mini-dialogues. */
 export function phaseCards(phase: Phase): Sense[] {
-  return [...phase.senses, ...(phase.phrases ?? []), ...(phase.dialogue ? [phase.dialogue] : [])]
+  return [...phase.senses, ...(phase.phrases ?? []), ...(phase.dialogues ?? [])]
 }
 
 const senseById = new Map<string, Sense>()

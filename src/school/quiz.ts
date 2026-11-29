@@ -6,7 +6,7 @@ import { LESSONS, type Lesson, type SchoolItem } from './lessons.ts'
 
 export const LESSON_PASS_SHARE = 0.8
 export const EXAM_QUESTIONS = 30
-export const EXAM_PASS_SHARE = 0.8
+export const EXAM_PASS_SHARE = 0.7
 /** The driving test is stored with the boss attempts under this id (same retry rule). */
 export const EXAM_ID = 'school:cnh'
 
@@ -66,7 +66,7 @@ export function makeExam(rng: Rng = Math.random, count = EXAM_QUESTIONS, canList
   return shuffle(picked, rng).slice(0, count)
 }
 
-export const passed = (correct: number, total: number, share: number) => total > 0 && correct >= Math.ceil(total * share)
+export const passed = (correct: number, total: number, share: number) => total > 0 && correct >= Math.ceil(Math.round(total * share * 1000) / 1000)
 
 /** True once the driving test was passed. */
 export const hasLicense = (attempts: BossAttempt[]) => attempts.some((a) => a.phaseId === EXAM_ID && a.passed)

@@ -47,7 +47,7 @@ export const RANGER = { id: 'guarda', icon: '🧑‍🌾', name: 'Guarda-florest
 /** Share of a stage's sounds that must be yellow or green before its boss opens. */
 export const BOSS_READY = 0.8
 /** Share of right answers needed to beat a boss. */
-export const BOSS_PASS = 0.8
+export const BOSS_PASS = 0.7
 export const RANGER_QUESTIONS = 20
 
 export const lessonId = (bossId: string) => `ipa:${bossId}`

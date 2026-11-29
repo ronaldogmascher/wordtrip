@@ -60,14 +60,17 @@ describe('content', () => {
 
 describe('dialogues', () => {
   const scenes = phases.flatMap((p) => [
-    ...(p.dialogue?.dialogue ? [[`${p.id} mini-dialogue`, p.dialogue.dialogue] as const] : []),
-    ...(p.bossTalk ? [[`${p.id} boss`, p.bossTalk] as const] : []),
+    ...(p.dialogues ?? []).map((s) => [`${p.id} ${s.lemma}`, s.dialogue!] as const),
+    ...(p.bossTalks ?? []).map((d, i) => [`${p.id} boss ${i + 1}`, d] as const),
   ])
 
-  it('gives every B1 city a mini-dialogue and a boss conversation', () => {
+  it('gives every B1 city several mini-dialogues and boss conversations', () => {
     for (const p of phases.filter((p) => p.cefr === 'B1')) {
-      expect(p.dialogue?.kind, p.id).toBe('dialogue')
-      expect(p.bossTalk, p.id).toBeTruthy()
+      expect(p.dialogues?.length ?? 0, p.id).toBeGreaterThanOrEqual(2)
+      for (const d of p.dialogues ?? []) expect(d.kind, d.id).toBe('dialogue')
+      expect(p.bossTalks?.length ?? 0, p.id).toBeGreaterThanOrEqual(2)
+      // Enough lines for a fair boss: at least 8 answers in every conversation.
+      for (const d of p.bossTalks ?? []) expect(d.turns.filter((t) => t.speaker === 'you').length, p.id).toBeGreaterThanOrEqual(8)
       expect(p.phrases?.length ?? 0, p.id).toBeGreaterThanOrEqual(8)
     }
   })
