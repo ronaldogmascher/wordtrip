@@ -30,6 +30,7 @@ export interface Profile {
 export interface Settings {
   id: 'app'
   newPerDay: number
+  /** How long the learner plans to study per day; above POMODORO_GOAL_MINUTES the pomodoro is offered. */
   dailyGoalMinutes: number
   accent: Accent
   /** Pomodoro: study blocks of active time with short rests ("parada para descanso"). */
@@ -51,9 +52,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
   newPerDay: 15,
-  dailyGoalMinutes: 15,
+  dailyGoalMinutes: 30,
   accent: 'US',
-  pomodoro: { enabled: true, studyMinutes: 15, breakMinutes: 4, longBreakMinutes: 10, cyclesBeforeLongBreak: 4 },
+  pomodoro: { enabled: false, studyMinutes: 25, breakMinutes: 5, longBreakMinutes: 15, cyclesBeforeLongBreak: 4 },
   uiLanguage: 'pt',
   recoveryActive: false,
   soundEffects: true,
@@ -293,7 +294,20 @@ export class WordTripDB extends Dexie {
 
 export const db = new WordTripDB()
 
+/** Daily goals above this many minutes get the pomodoro offered (and on by default). */
+export const POMODORO_GOAL_MINUTES = 30
+
+/** The first pomodoro shipped on by default with 15/4 minutes; it is now the classic 25/5, off for short goals. */
+const isFirstPomodoroDefault = (p: Settings['pomodoro']) =>
+  p.enabled !== false && p.studyMinutes === 15 && p.breakMinutes === 4 && p.longBreakMinutes === 10 && p.cyclesBeforeLongBreak === 4
+
 export async function getSettings(): Promise<Settings> {
   // Spread over the defaults so settings saved by older versions get the newer fields.
-  return { ...DEFAULT_SETTINGS, ...(await db.settings.get('app')) }
+  const settings = { ...DEFAULT_SETTINGS, ...(await db.settings.get('app')) }
+  if (isFirstPomodoroDefault(settings.pomodoro)) {
+    // The old 15-minute goal was never shown, so it moves to the new default too.
+    if (settings.dailyGoalMinutes === 15) settings.dailyGoalMinutes = DEFAULT_SETTINGS.dailyGoalMinutes
+    settings.pomodoro = { ...DEFAULT_SETTINGS.pomodoro, enabled: settings.dailyGoalMinutes > POMODORO_GOAL_MINUTES }
+  }
+  return settings
 }
