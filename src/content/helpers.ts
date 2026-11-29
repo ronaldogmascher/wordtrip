@@ -38,6 +38,8 @@ interface SenseFields {
   n?: number
   /** Word family, when it differs from the lemma (e.g. `charger` → `charge`). */
   family?: string
+  /** A short tip in Portuguese, shown with the answer. */
+  note?: string
 }
 
 /** Builds an English sense with a stable id like `en:charge:v:1`. */
@@ -60,6 +62,7 @@ export function sense(lemma: string, pos: PartOfSpeech, ipaUS: string, ipaUK: st
     antonym: f.antonym,
     topics: f.topics,
     area: f.area ?? 'general',
+    note: f.note,
   }
 }
 

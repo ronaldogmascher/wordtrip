@@ -215,4 +215,25 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Mexico City was built on top of Tenochtitlán, the Aztec capital, which stood on an island in the middle of a lake. Because the ground is soft, the city sinks a few centimeters every year, and you can see that the cathedral in the Zócalo leans a little. Frida Kahlo’s home, the Blue House, became a museum in 1958.',
     },
   },
+  'en:b1:06': {
+    boss: { name: 'Raúl, o mergulhador do penhasco', icon: '🏊🏽‍♂️', about: 'Ele salta todo dia de um penhasco de 35 metros em La Quebrada, inclusive à noite, com tochas nas mãos. Só deixa seguir viagem quem conversa com ele em inglês sobre coragem, o mar e a velha Acapulco das estrelas.' },
+    curiosity: {
+      pt: 'Os mergulhadores de La Quebrada saltam de cerca de 35 metros desde os anos 1930. Eles precisam pular no momento exato em que a onda entra na fenda entre as pedras, porque só assim a água fica funda o bastante. Nos anos 1950 e 1960, Acapulco recebia estrelas como Elizabeth Taylor e Frank Sinatra, e John e Jackie Kennedy passaram a lua de mel lá.',
+      en: 'The cliff divers of La Quebrada have jumped from about 35 meters since the 1930s. They must jump at the exact moment a wave comes into the narrow gap between the rocks, because only then is the water deep enough. In the 1950s and 1960s, Acapulco welcomed stars like Elizabeth Taylor and Frank Sinatra, and John and Jackie Kennedy spent their honeymoon there.',
+    },
+  },
+  'en:b1:07': {
+    boss: { name: 'Grace, a astronauta', icon: '👩🏽‍🚀', about: 'Engenheira e ex-piloto, ela já foi à Estação Espacial e hoje treina os novos astronautas da NASA em Houston. Só deixa seguir viagem quem conversa com ela em inglês sobre o espaço, a ciência e o futuro.' },
+    curiosity: {
+      pt: 'A primeira palavra dita da Lua, em 1969, foi "Houston": Neil Armstrong avisou "Houston, Tranquility Base here. The Eagle has landed." O Centro Espacial Johnson, onde fica o Controle da Missão, treina os astronautas americanos desde os anos 1960. Houston também tem o maior complexo médico do mundo, o Texas Medical Center.',
+      en: 'The first word spoken from the Moon, in 1969, was "Houston": Neil Armstrong said "Houston, Tranquility Base here. The Eagle has landed." The Johnson Space Center, home of Mission Control, has trained American astronauts since the 1960s. Houston also has the largest medical complex in the world, the Texas Medical Center.',
+    },
+  },
+  'en:b1:08': {
+    boss: { name: 'Maria, a guarda-parque do Álamo', icon: '🎖️', about: 'Ela conhece de cor cada um dos treze dias do cerco do Álamo e cada pedra das velhas missões espanholas. Só deixa seguir viagem quem conversa com ela em inglês sobre a história do Texas e a vida no velho oeste.' },
+    curiosity: {
+      pt: 'O Álamo começou como a Missão San Antonio de Valero, uma igreja espanhola de 1718, e só depois virou forte. Em 1836, cerca de duzentos defensores resistiram por treze dias ao exército do general Santa Anna. O River Walk, o calçadão de quilômetros na beira do rio, nasceu de um projeto dos anos 1930 para proteger a cidade das enchentes.',
+      en: 'The Alamo began as Mission San Antonio de Valero, a Spanish church from 1718, and only later became a fort. In 1836, about two hundred defenders held out for thirteen days against the army of General Santa Anna. The River Walk, a path of several kilometers along the river, grew out of a 1930s project to protect the city from floods.',
+    },
+  },
 }
