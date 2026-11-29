@@ -29,6 +29,7 @@ import DuelScreen from './screens/Duel.tsx'
 import { rememberPendingDuel } from './duel/pending.ts'
 import PackScreen from './screens/PackScreen.tsx'
 import { applySpareTires } from './shop/store.ts'
+import { autoSync } from './sync/sync.ts'
 
 const tabs = [
   { to: '/', label: 'Início', icon: '🏠' },
@@ -43,7 +44,13 @@ export default function App() {
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
-  useEffect(() => { void applySpareTires() }, [])
+  useEffect(() => { void applySpareTires().then(autoSync) }, [])
+  // Google Drive sync, when connected: also when the app goes to the background.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') void autoSync() }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
   // Ask the browser to keep the progress even when the phone runs low on space.
   useEffect(() => { void navigator.storage?.persist?.().catch(() => false) }, [])
   if (!loaded) return null

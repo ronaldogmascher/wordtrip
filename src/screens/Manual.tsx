@@ -119,6 +119,12 @@ export default function Manual() {
           <p>Estudar junto anima muito mais. O app cria imagens prontas para mandar no WhatsApp ou postar no Instagram, com o link do WordTrip: o <strong>cartão-postal</strong> de cada chefão vencido, o <strong>resumo da semana</strong> (no Painel) e as <strong>conquistas</strong> (CNH, fim de trecho e Ouvido afiado). Que tal montar um grupo com amigos que também estudam inglês e postar o resumo todo domingo para ver quem rodou mais km?</p>
         </details>
         <details>
+          <summary>☁️ Sincronizar com o Google Drive</summary>
+          <p>Em Ajustes → Sincronizar com o Google Drive, toque em <strong>Conectar ao Google Drive</strong> e entre com a sua conta Google. A viagem fica guardada no seu próprio Drive, numa pasta escondida que só o WordTrip enxerga: o app não vê os seus outros arquivos.</p>
+          <p>Depois disso o app sincroniza sozinho ao abrir e ao sair. O login do Google vale por cerca de uma hora; quando ele expira, aparece no Início o cartão "Sincronizar com o Google Drive" e basta um toque. Num aparelho novo, toque em "Já viajo em outro aparelho" logo na primeira tela, e a viagem vem inteira.</p>
+          <p>Se você estudou nos dois aparelhos sem sincronizar no meio, o app pergunta qual viagem fica: a deste aparelho ou a do Drive. A outra é substituída, por isso vale sincronizar antes de trocar de aparelho. Cada sincronização também conta como seguro em dia.</p>
+        </details>
+        <details>
           <summary>🛡️ Seguro do motorhome (backup)</summary>
           <p>Tudo fica guardado só neste aparelho. Em Ajustes → Seguro do motorhome você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
           <p>As atualizações do app não apagam o seu progresso: só o app muda, a sua viagem continua guardada. O que pode apagar os dados é limpar os dados do navegador, desinstalar o app ou, no iPhone, deixar o site 7 dias sem abrir sem ele estar instalado na tela inicial. Por isso vale instalar o WordTrip na tela inicial e manter o seguro em dia.</p>

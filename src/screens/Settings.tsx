@@ -6,6 +6,7 @@ import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
 import { buildSqlExport, csvFileName, sqlFileName, toCsv, wordRows } from '../db/dataExport.ts'
 import { getSense } from '../content/index.ts'
+import SyncCard from '../components/SyncCard.tsx'
 import { setDevMode, useDevMode } from '../dev.ts'
 import { getTheme, setTheme, type ThemeChoice } from '../theme.ts'
 
@@ -159,6 +160,7 @@ export default function Settings() {
         </div>
       </div>
 
+      <SyncCard />
       <InsuranceCard />
       <ExportCard />
 

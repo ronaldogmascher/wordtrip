@@ -4,6 +4,7 @@ import Info, { InfoIcon } from '../components/Info.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
 import StreakCalendar from '../components/StreakCalendar.tsx'
 import InstallTip from '../components/InstallTip.tsx'
+import SyncCard from '../components/SyncCard.tsx'
 import { clearPendingDuel, pendingDuel } from '../duel/pending.ts'
 import { phases } from '../content/index.ts'
 import { db, getSettings } from '../db/db.ts'
@@ -157,6 +158,7 @@ export default function Home() {
         </div>
       )}
 
+      <SyncCard compact />
       <InstallTip />
 
       {trip?.insuranceDue && (
