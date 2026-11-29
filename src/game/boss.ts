@@ -1,4 +1,4 @@
-import type { City, DialogueTurn, Phase, Sense } from '../content/types.ts'
+import type { City, Dialogue, DialogueTurn, Phase, Sense } from '../content/types.ts'
 import type { BossAttempt, StudyCard } from '../db/db.ts'
 
 // Boss battles. Each city has a boss: written questions with no translation and no hint.
@@ -8,7 +8,7 @@ import type { BossAttempt, StudyCard } from '../db/db.ts'
 export const CITY_BOSS_QUESTIONS = 20
 export const BORDER_BOSS_QUESTIONS = 50
 /** Share of right answers needed to win. */
-export const BOSS_PASS_SHARE = 0.8
+export const BOSS_PASS_SHARE = 0.7
 /** Tries in a row before the boss asks for a break. */
 export const BOSS_TRIES_IN_A_ROW = 2
 /** After using up the tries in a row, the boss can be faced again after this many hours. */
@@ -35,7 +35,8 @@ export const isBorder = (city: City, leg: City[]) => leg[leg.length - 1]?.phaseI
 
 export const questionCount = (city: City, leg: City[]) => (isBorder(city, leg) ? BORDER_BOSS_QUESTIONS : CITY_BOSS_QUESTIONS)
 
-export const passMark = (total: number) => Math.ceil(total * BOSS_PASS_SHARE)
+// Rounded to a whole share first: 20 × 0.7 is 14.000000000000002 in floating point, not 14.
+export const passMark = (total: number) => Math.ceil(Math.round(total * BOSS_PASS_SHARE * 1000) / 1000)
 
 export const hasPassed = (correct: number, total: number) => total > 0 && correct >= passMark(total)
 
@@ -91,13 +92,38 @@ export function upgradesEarned(legs: City[][], attempts: BossAttempt[]) {
  * so they come back for review like the words a written boss catches.
  */
 export function sensesForMissedLines(phase: Phase, missed: DialogueTurn[]): Sense[] {
-  const words = [...phase.senses, ...(phase.phrases ?? [])]
   const found = new Map<string, Sense>()
   for (const t of missed) {
-    const answer = t.answer?.toLowerCase()
-    if (!answer) continue
-    const sense = words.find((s) => s.lemma.toLowerCase() === answer || s.examples.some((e) => e.answer.toLowerCase() === answer))
+    const sense = senseOfLine(phase, t)
     if (sense) found.set(sense.id, sense)
   }
   return [...found.values()]
+}
+
+/** The city word (or phrase) a line's blank practices, if any. */
+export function senseOfLine(phase: Phase, t: DialogueTurn): Sense | undefined {
+  const answer = t.answer?.toLowerCase()
+  if (!answer) return undefined
+  const words = [...phase.senses, ...(phase.phrases ?? [])]
+  return words.find((s) => s.lemma.toLowerCase() === answer || s.examples.some((e) => e.answer.toLowerCase() === answer))
+}
+
+/** One of the city's boss conversations, at random, so a rematch is not the same chat. */
+export function pickBossTalk(phase: Phase, rng: () => number = Math.random): Dialogue | undefined {
+  const talks = phase.bossTalks ?? []
+  return talks[Math.floor(rng() * talks.length)]
+}
+
+/**
+ * The boss only asks to type words the traveler has already studied: a blank whose city word has
+ * no card yet becomes multiple choice.
+ */
+export function choiceForUnstudied(phase: Phase, talk: Dialogue, studied: Set<string>): Dialogue {
+  return {
+    ...talk,
+    turns: talk.turns.map((t) => {
+      const sense = senseOfLine(phase, t)
+      return sense && !studied.has(sense.id) ? { ...t, choiceOnly: true } : t
+    }),
+  }
 }

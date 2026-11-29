@@ -85,7 +85,7 @@ export default function Placement() {
       <div className="card boss-intro">
         <p>{PLACEMENT_QUESTIONS} perguntas escritas, sorteadas entre as 600 palavras do trecho A1 (Brasil). Sem tradução e sem dica.</p>
         <ul>
-          <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (80%): as 12 cidades do Brasil ficam concluídas.</li>
+          <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (70%): as 12 cidades do Brasil ficam concluídas.</li>
           <li>Você tem {PLACEMENT_TRIES} tentativas no total. Se não passar, a viagem começa pela primeira cidade, normalmente.</li>
         </ul>
         {state === 'passed' && <p>✅ Você já passou no nivelamento.</p>}

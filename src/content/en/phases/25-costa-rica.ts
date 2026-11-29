@@ -1,6 +1,6 @@
 import type { Phase } from '../../types.ts'
 import { senseAt } from '../../helpers.ts'
-import { costaRicaBoss, costaRicaDialogue, costaRicaPhrases } from '../phrases/b1.ts'
+import { costaRicaBosses, costaRicaDialogues, costaRicaPhrases } from '../phrases/b1.ts'
 
 // Phase 25 — Costa Rica (first city of the B1 leg: volcanoes, rainforest, wildlife and adventure).
 // From B1 on each city also has everyday phrases, a mini-dialogue and a boss that is a conversation.
@@ -444,6 +444,6 @@ export const phase25: Phase = {
     }),
   ],
   phrases: costaRicaPhrases,
-  dialogue: costaRicaDialogue,
-  bossTalk: costaRicaBoss,
+  dialogues: costaRicaDialogues,
+  bossTalks: costaRicaBosses,
 }

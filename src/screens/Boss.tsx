@@ -11,8 +11,8 @@ import { legOf, phases } from '../content/index.ts'
 import { routeCities } from '../game/route.ts'
 import { LEGS } from '../content/legs.ts'
 import { db, getSettings, type StudyCard } from '../db/db.ts'
-import type { City } from '../content/types.ts'
-import { bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, type BossQuestion } from '../game/boss.ts'
+import type { City, Dialogue } from '../content/types.ts'
+import { BOSS_PASS_SHARE, bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, choiceForUnstudied, pickBossTalk, type BossQuestion } from '../game/boss.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import { routeProgress } from '../game/progress.ts'
@@ -20,7 +20,7 @@ import { checkAnswer, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
 import { useDevMode } from '../dev.ts'
 
-// City boss: written questions with no translation and no hint. Win with 80% to unlock the next
+// City boss: written questions with no translation and no hint. Win with 70% to unlock the next
 // city and earn its postcard; the border boss (last city of the leg) also upgrades the motorhome.
 
 export interface Answer { question: BossQuestion; typed: string; check: AnswerCheck }
@@ -38,6 +38,7 @@ export default function Boss() {
   const [result, setResult] = useState<{ passed: boolean; correct: number; total: number; missed: Missed[] } | null>(null)
   // B1 on: the boss is a conversation (null until it starts, then its answered lines).
   const [talk, setTalk] = useState<TurnResult[] | 'playing' | null>(null)
+  const [chosenTalk, setChosenTalk] = useState<Dialogue | null>(null)
   const [accent, setAccent] = useState<'US' | 'UK'>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const dev = useDevMode()
@@ -48,7 +49,8 @@ export default function Boss() {
   }, [phaseId])
 
   const phase = phases.find((p) => p.id === phaseId)
-  const bossTalk = phase?.bossTalk
+  // The conversation of this try (picked when it starts); before that, any of them describes the boss.
+  const bossTalk = chosenTalk ?? phase?.bossTalks?.[0]
 
   if (!city) return <section className="screen"><p>Cidade não encontrada.</p><Link to="/mapa">Voltar ao mapa</Link></section>
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
@@ -61,7 +63,7 @@ export default function Boss() {
   if (result) {
     const retryAt = nextTryAt(city.phaseId, data.attempts, data.now)
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
-    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setResult(null) }
+    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null) }
     return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} />
   }
 
@@ -83,7 +85,7 @@ export default function Boss() {
     const lines = yourTurns(bossTalk).length
     const finishTalk = async (all: TurnResult[]) => {
       const wrong = all.filter((r) => r.check === 'wrong').map((r) => bossTalk.turns[r.turn])
-      const ids = [...sensesForMissedLines(phase!, wrong).map((s) => s.id), ...(phase?.dialogue ? [phase.dialogue.id] : [])]
+      const ids = [...sensesForMissedLines(phase!, wrong).map((s) => s.id), ...(phase?.dialogues ?? []).map((d) => d.id)]
       await record(rightCount(all), lines, wrong.some(Boolean) ? ids : [], wrong.map((t, i) => ({ key: String(i), text: filled(t), note: t.pt })))
     }
     return (
@@ -137,8 +139,10 @@ export default function Boss() {
   const pool = bossPool(city, leg, phases, dev ? allRouteCards(city, leg) : data.cards)
   const count = bossTalk ? yourTurns(bossTalk).length : Math.min(questionCount(city, leg), pool.length)
   const start = () => {
-    if (!bossTalk) return setQuestions(makeBossQuestions(pool, count))
+    if (!bossTalk || !phase) return setQuestions(makeBossQuestions(pool, count))
     void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
+    const studied = new Set(data.cards.map((c) => c.senseId))
+    setChosenTalk(choiceForUnstudied(phase, pickBossTalk(phase) ?? bossTalk, studied))
     setTalk('playing')
   }
 
@@ -149,15 +153,15 @@ export default function Boss() {
       {STORIES[city.phaseId] && <BossCharacter story={STORIES[city.phaseId]} />}
       <div className="card boss-intro">
         <p>{bossTalk
-          ? `Uma conversa com ${bossTalk.partner.name}: ${bossTalk.scenePt.replace(/^Uma /, 'uma ')} Você responde ${count} falas.`
+          ? `Uma conversa com ${bossTalk.partner.name}, numa das ${phase?.bossTalks?.length ?? 1} situações da cidade (cada tentativa sorteia uma). Você responde cerca de ${count} falas.`
           : border
           ? `O último desafio do trecho ${LEGS[legIndex]?.name ?? ''} antes de cruzar a fronteira: ${count} perguntas com palavras de todas as cidades do trecho.`
           : `${count} perguntas escritas com as palavras de ${city.name}.`}</p>
         <ul>
           {bossTalk ? (
-            <li>Sem tradução e sem dica. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta.</li>
+            <li>Sem tradução e sem dica. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta. Só se digita palavra que você já estudou e que tem uma resposta clara; as outras são de escolher.</li>
           ) : <li>Sem tradução e sem dica: só a definição em inglês e a frase.</li>}
-          <li>Acerte {passMark(count)} de {count} (80%) para vencer.</li>
+          <li>Acerte {passMark(count)} de {count} ({Math.round(BOSS_PASS_SHARE * 100)}%) para vencer.</li>
           <li>Se perder, {bossTalk ? 'as palavras das falas' : 'as palavras'} que errar voltam para revisão e você pode tentar de novo na hora. Depois de 2 derrotas seguidas, o chefão espera 24 horas pela revanche.</li>
           {border && <li>Vencendo, o motorhome ganha um upgrade: {MOTORHOME_UPGRADES[legIndex]?.icon} {MOTORHOME_UPGRADES[legIndex]?.name}.</li>}
         </ul>

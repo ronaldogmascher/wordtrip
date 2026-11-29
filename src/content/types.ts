@@ -167,10 +167,10 @@ export interface Phase {
    * stay out of the boss and of the city's progress.
    */
   phrases?: Sense[]
-  /** The city's mini-dialogue (B1 on), a card studied after the city's phrases. */
-  dialogue?: Sense
-  /** B1 on: the boss is a conversation instead of written questions. */
-  bossTalk?: Dialogue
+  /** The city's mini-dialogues (B1 on), cards studied after the city's phrases. */
+  dialogues?: Sense[]
+  /** B1 on: the boss is a conversation instead of written questions; each try picks one of these. */
+  bossTalks?: Dialogue[]
 }
 
 /** Shelves of the shop, each one opening with a leg of the trip. */

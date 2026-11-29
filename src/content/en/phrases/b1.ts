@@ -91,7 +91,7 @@ export const costaRicaPhrases: Sense[] = [
   }),
 ]
 
-export const costaRicaDialogue: Sense = dialogue('costa-rica', 'At the tour desk', {
+const tourDesk: Sense = dialogue('costa-rica', 'At the tour desk', {
   cefr: 'B1',
   summaryPt: 'No balcão de passeios: reservar a visita ao vulcão e a tirolesa',
   topics: ['communication', 'places'],
@@ -112,7 +112,7 @@ export const costaRicaDialogue: Sense = dialogue('costa-rica', 'At the tour desk
   },
 })
 
-export const costaRicaBoss: Dialogue = {
+const parkWalk: Dialogue = {
   scene: 'A walk in Arenal Volcano National Park with Óscar, the park ranger.',
   scenePt: 'Uma caminhada pelo Parque Nacional Vulcão Arenal com Óscar, o guarda-parque.',
   partner: { name: 'Óscar, o guarda-parque', icon: '🧑🏽‍🌾' },
@@ -126,7 +126,7 @@ export const costaRicaBoss: Dialogue = {
     { speaker: 'them', text: 'Yes, but stay on the trail. Many plants here are native and very rare.', pt: 'Dá, mas fiquem na trilha. Muitas plantas aqui são nativas e muito raras.' },
     { speaker: 'you', text: 'Don’t worry, we won’t ____ anything.', answer: 'damage', accepted: ['touch', 'destroy', 'break', 'hurt', 'harm', 'pick'], wrong: ['damaged', 'damages', 'damaging'], choiceOnly: true, pt: 'Não se preocupe, não vamos danificar nada.' },
     { speaker: 'them', text: 'Thank you! Fortunately, most visitors respect the park. Can you see that animal up in the tree?', pt: 'Obrigado! Por sorte, a maioria dos visitantes respeita o parque. Está vendo aquele animal lá no alto da árvore?' },
-    { speaker: 'you', text: 'Yes! I can see it with my ____.', answer: 'binoculars', accepted: ['camera', 'glasses'], wrong: ['binocular', 'telescopes', 'lenses'], pt: 'Sim! Consigo ver com o meu binóculo.' },
+    { speaker: 'you', text: 'Yes! I can see it with my ____.', answer: 'binoculars', accepted: ['eyes', 'camera', 'glasses'], wrong: ['binocular', 'telescopes', 'lens'], choiceOnly: true, pt: 'Sim! Consigo ver com o meu binóculo.' },
     { speaker: 'them', text: 'It’s a sloth. They move so slowly that plants grow on their fur!', pt: 'É uma preguiça. Elas se movem tão devagar que crescem plantas no pelo delas!' },
     { speaker: 'you', text: 'That’s amazing! Are sloths endangered?', wrong: ['That’s amazing! Sloths are in danger of extinguish?', 'Is amazing! The sloths is endangered?', 'That’s amazing! Are sloths dangered?'], pt: 'Que incrível! As preguiças estão ameaçadas de extinção?' },
     { speaker: 'them', text: 'Some species are. Their habitat is getting smaller, so conservation is very important here.', pt: 'Algumas espécies estão. O habitat delas está diminuindo, então a conservação é muito importante aqui.' },
@@ -138,3 +138,101 @@ export const costaRicaBoss: Dialogue = {
     { speaker: 'them', text: 'At seven, at the park entrance. Pura vida, my friend!', pt: 'Às sete, na entrada do parque. Pura vida, meu amigo!' },
   ],
 }
+
+const coffeeFarm: Sense = dialogue('costa-rica-coffee', 'On a coffee farm', {
+  cefr: 'B1',
+  summaryPt: 'Numa fazenda de café: a colheita, a plantação orgânica e a prova do café',
+  topics: ['food', 'work'],
+  dialogue: {
+    scene: 'You visit a small coffee farm in the mountains and talk to the farmer.',
+    scenePt: 'Você visita uma pequena fazenda de café nas montanhas e conversa com o dono.',
+    partner: { name: 'Don Rafael, o cafeicultor', icon: '👨🏽‍🌾' },
+    turns: [
+      { speaker: 'them', text: 'Welcome to our farm! Have you ever seen coffee plants up close?', pt: 'Bem-vindo à nossa fazenda! Você já viu pés de café de perto?' },
+      { speaker: 'you', text: 'No, never. When do you ____ the coffee?', answer: 'harvest', accepted: ['pick', 'collect'], wrong: ['harvests', 'harvesting', 'crop'], pt: 'Não, nunca. Quando vocês colhem o café?' },
+      { speaker: 'them', text: 'From November to March. We pick every bean by hand.', pt: 'De novembro a março. Colhemos cada grão à mão.' },
+      { speaker: 'you', text: 'By hand? That sounds like hard work!', wrong: ['For hand? It sounds a hard work!', 'With the hands? Sounds like hard working!', 'By hand? That sound like hard work!'], pt: 'À mão? Parece um trabalho pesado!' },
+      { speaker: 'them', text: 'It is! And we don’t use chemicals here. Everything is organic.', pt: 'É mesmo! E aqui não usamos produtos químicos. Tudo é orgânico.' },
+      { speaker: 'you', text: 'That’s great. Is coffee the main ____ in this region?', answer: 'crop', accepted: ['product'], wrong: ['crops', 'cup', 'cropping'], pt: 'Que ótimo. O café é a principal cultura desta região?' },
+      { speaker: 'them', text: 'Yes, coffee and bananas. Here, taste our coffee. What do you think?', pt: 'Sim, café e banana. Tome, prove o nosso café. O que achou?' },
+      { speaker: 'you', text: 'It’s delicious! This farm is ____ the trip.', answer: 'worth', wrong: ['value', 'worthy', 'cost'], pt: 'Está delicioso! Esta fazenda vale a viagem.' },
+    ],
+  },
+})
+
+const afterRafting: Sense = dialogue('costa-rica-rafting', 'After the rafting', {
+  cefr: 'B1',
+  summaryPt: 'De volta ao hostel depois do rafting: cansaço e um convite para a fonte termal',
+  topics: ['hobbies', 'communication'],
+  dialogue: {
+    scene: 'Back at the hostel after a day of rafting, another traveler invites you to the hot springs.',
+    scenePt: 'De volta ao hostel depois de um dia de rafting, outro viajante convida você para a fonte termal.',
+    partner: { name: 'Kenji, um viajante do hostel', icon: '🧔🏻' },
+    turns: [
+      { speaker: 'them', text: 'Hey! How was the rafting today?', pt: 'E aí! Como foi o rafting hoje?' },
+      { speaker: 'you', text: 'It was ____! The rapids were huge.', answer: 'thrilling', accepted: ['amazing', 'great', 'awesome', 'incredible', 'fun', 'exciting', 'fantastic'], wrong: ['thrilled', 'thrill', 'thrillingly'], choiceOnly: true, pt: 'Foi emocionante! As corredeiras eram enormes.' },
+      { speaker: 'them', text: 'Nice! You look tired, though.', pt: 'Que legal! Mas você parece cansado.' },
+      { speaker: 'you', text: 'Yes, I’m ____ out. My arms hurt!', answer: 'worn', accepted: ['tired', 'wiped'], wrong: ['used', 'broken', 'finished'], pt: 'Sim, estou acabado. Meus braços doem!' },
+      { speaker: 'them', text: 'You should try the hot springs. The water is warm, and it’s very peaceful at night.', pt: 'Você devia ir à fonte termal. A água é quente e é bem tranquilo à noite.' },
+      { speaker: 'you', text: 'Good idea. Is there one nearby?', wrong: ['Good idea. Have one near here?', 'Good idea. Is there one close from here?', 'Good idea. There is one nearby?'], pt: 'Boa ideia. Tem alguma aqui perto?' },
+      { speaker: 'them', text: 'Yes, just ten minutes away. Do you want to come with us tonight?', pt: 'Tem, a só dez minutos. Quer ir com a gente hoje à noite?' },
+      { speaker: 'you', text: 'Sure, count me ____!', answer: 'in', wrong: ['on', 'up', 'with'], pt: 'Claro, tô dentro!' },
+      { speaker: 'them', text: 'Great! Bring a towel. We’ll meet at the entrance at eight.', pt: 'Ótimo! Leve uma toalha. A gente se encontra na entrada às oito.' },
+    ],
+  },
+})
+
+export const costaRicaDialogues: Sense[] = [tourDesk, coffeeFarm, afterRafting]
+
+const nightTour: Dialogue = {
+  scene: 'A night tour in the rainforest with Óscar, the park ranger.',
+  scenePt: 'Um passeio noturno pela floresta com Óscar, o guarda-parque.',
+  partner: { name: 'Óscar, o guarda-parque', icon: '🧑🏽‍🌾' },
+  turns: [
+    { speaker: 'them', text: 'Good evening! Tonight we’re going to look for animals that only come out in the dark. Ready?', pt: 'Boa noite! Hoje vamos procurar animais que só aparecem no escuro. Prontos?' },
+    { speaker: 'you', text: 'Ready! Should we bring a flashlight?', wrong: ['Ready! We must to bring a flashlight?', 'Ready! Is necessary bring a flashlight?', 'Ready! Should we to bring a flashlight?'], pt: 'Prontos! Devemos levar lanterna?' },
+    { speaker: 'them', text: 'Yes, but point it at the ground. And please walk slowly.', pt: 'Sim, mas apontem para o chão. E, por favor, andem devagar.' },
+    { speaker: 'you', text: 'OK. Should we also walk ____?', answer: 'quietly', accepted: ['silently', 'carefully', 'slowly'], wrong: ['quiet', 'quieter', 'quietness'], pt: 'Certo. Também devemos andar em silêncio?' },
+    { speaker: 'them', text: 'Yes, or the animals will hide. Look! A little red-eyed frog on that leaf.', pt: 'Sim, senão os animais se escondem. Olhem! Uma perereca-de-olhos-vermelhos naquela folha.' },
+    { speaker: 'you', text: 'Wow, it’s so colorful! Is it ____?', answer: 'poisonous', accepted: ['dangerous', 'toxic', 'venomous'], wrong: ['poison', 'poisoned', 'poisoning'], choiceOnly: true, pt: 'Uau, ela é tão colorida! É venenosa?' },
+    { speaker: 'them', text: 'No, that one is harmless. But don’t touch the small blue frogs. Those are poisonous.', pt: 'Não, essa é inofensiva. Mas não toquem nos sapinhos azuis. Esses são venenosos.' },
+    { speaker: 'you', text: 'Don’t worry, I won’t even ____ them.', answer: 'approach', accepted: ['touch'], wrong: ['approaching', 'approached', 'approaches'], choiceOnly: true, pt: 'Não se preocupe, nem vou chegar perto deles.' },
+    { speaker: 'them', text: 'Good. Now look up. Can you see that strange insect up there?', pt: 'Ótimo. Agora olhem para cima. Estão vendo aquele inseto estranho lá em cima?' },
+    { speaker: 'you', text: 'Yes! It’s on that high ____, right?', answer: 'branch', accepted: ['tree'], wrong: ['brunch', 'bench', 'branches'], pt: 'Sim! Está naquele galho alto, né?' },
+    { speaker: 'them', text: 'Right. It’s a stick insect. It looks just like the tree, so birds can’t see it.', pt: 'Isso. É um bicho-pau. Ele parece a própria árvore, então as aves não o enxergam.' },
+    { speaker: 'you', text: 'Amazing! It ____ to its habitat very well.', answer: 'adapted', accepted: ['adapts', 'adjusted'], wrong: ['adapt', 'adaptation', 'adapting'], pt: 'Incrível! Ele se adaptou muito bem ao seu habitat.' },
+    { speaker: 'them', text: 'Exactly. Costa Rica has thousands of insect species. Oh, it’s starting to rain.', pt: 'Exatamente. A Costa Rica tem milhares de espécies de insetos. Ih, está começando a chover.' },
+    { speaker: 'you', text: 'Hang on a second, I’ll get my raincoat.', wrong: ['Wait a second, I go take my raincoat.', 'Hang in a second, I’ll get my raincoat.', 'Hang on a second, I take my raincoat now.'], pt: 'Espera um segundo, vou pegar minha capa de chuva.' },
+    { speaker: 'them', text: 'Good idea. Let’s wait in the shelter until the rain stops.', pt: 'Boa ideia. Vamos esperar no abrigo até a chuva parar.' },
+    { speaker: 'you', text: 'Fortunately, the ____ is close!', answer: 'shelter', accepted: ['hut', 'cabin'], wrong: ['shell', 'shelf', 'shelters'], pt: 'Por sorte, o abrigo é perto!' },
+    { speaker: 'them', text: 'Here we are. You were a great team tonight. Pura vida!', pt: 'Chegamos. Vocês foram uma ótima equipe hoje. Pura vida!' },
+  ],
+}
+
+const hangingBridges: Dialogue = {
+  scene: 'A walk across the hanging bridges over the rainforest with Óscar, the park ranger.',
+  scenePt: 'Uma travessia pelas pontes suspensas sobre a floresta com Óscar, o guarda-parque.',
+  partner: { name: 'Óscar, o guarda-parque', icon: '🧑🏽‍🌾' },
+  turns: [
+    { speaker: 'them', text: 'Welcome to the hanging bridges! From here you can walk through the canopy. Are you afraid of heights?', pt: 'Bem-vindos às pontes suspensas! Daqui dá para caminhar pela copa das árvores. Vocês têm medo de altura?' },
+    { speaker: 'you', text: 'A little, but I’ll be fine. What a view!', wrong: ['A little, but I will stay fine. What a vision!', 'Some, but I’ll be fine. How a view!', 'A little, but I’m fine. Which view!'], pt: 'Um pouco, mas vou ficar bem. Que vista!' },
+    { speaker: 'them', text: 'Beautiful, right? The trees are so close together that the sun hardly reaches the ground.', pt: 'Lindo, né? As árvores são tão juntas que o sol quase não chega ao chão.' },
+    { speaker: 'you', text: 'Yes, the forest is really ____.', answer: 'dense', accepted: ['thick', 'dark', 'beautiful', 'green'], wrong: ['density', 'densely', 'denseness'], choiceOnly: true, pt: 'Sim, a floresta é bem fechada.' },
+    { speaker: 'them', text: 'More than 400 kinds of birds live in this reserve.', pt: 'Mais de 400 tipos de aves vivem nesta reserva.' },
+    { speaker: 'you', text: '400 ____? That’s incredible!', answer: 'species', accepted: ['kinds', 'types'], wrong: ['specie', 'spices', 'especies'], pt: '400 espécies? Que incrível!' },
+    { speaker: 'them', text: 'And look at that big blue insect on the flower!', pt: 'E olhem aquele inseto azul grande na flor!' },
+    { speaker: 'you', text: 'Is that a ____? Its wings are so blue!', answer: 'butterfly', wrong: ['butter', 'fly', 'butterflies'], choiceOnly: true, pt: 'Aquilo é uma borboleta? As asas são tão azuis!' },
+    { speaker: 'them', text: 'Yes, a blue morpho. Some visitors come here just to paint them.', pt: 'É, uma morpho-azul. Alguns visitantes vêm aqui só para pintá-las.' },
+    { speaker: 'you', text: 'I understand why. This place really ____ people.', answer: 'inspires', accepted: ['attracts', 'amazes'], wrong: ['inspire', 'inspiring', 'inspiration'], pt: 'Entendo por quê. Este lugar realmente inspira as pessoas.' },
+    { speaker: 'them', text: 'It’s true. Careful now, the bridge moves a little!', pt: 'É verdade. Cuidado agora, a ponte balança um pouco!' },
+    { speaker: 'you', text: 'Better safe than sorry. I’ll hold on tight.', wrong: ['Better safe than sad. I’ll hold on tight.', 'Better safe that sorry. I’ll hold tight on.', 'Is better safe than sorry. I hold tight.'], pt: 'Melhor prevenir do que remediar. Vou me segurar firme.' },
+    { speaker: 'them', text: 'Good idea. Now look at the volcano behind the trees.', pt: 'Boa ideia. Agora olhem o vulcão atrás das árvores.' },
+    { speaker: 'you', text: 'Wow, the view is ____!', answer: 'breathtaking', accepted: ['amazing', 'beautiful', 'incredible', 'stunning', 'wonderful'], wrong: ['breathtaken', 'breath', 'breathing'], choiceOnly: true, pt: 'Uau, a vista é de tirar o fôlego!' },
+    { speaker: 'them', text: 'It is! Do you want to see the waterfall too, or go back?', pt: 'É mesmo! Querem ver a cachoeira também, ou voltar?' },
+    { speaker: 'you', text: 'I’m ____ out. Let’s head back.', answer: 'worn', accepted: ['tired', 'wiped'], wrong: ['used', 'broken', 'finished'], pt: 'Estou acabado. Vamos voltar.' },
+    { speaker: 'them', text: 'No problem. It’s all downhill from here. Pura vida!', pt: 'Sem problema. Daqui é tudo descida. Pura vida!' },
+  ],
+}
+
+/** Each try at the boss picks one of these conversations. */
+export const costaRicaBosses: Dialogue[] = [parkWalk, nightTour, hangingBridges]

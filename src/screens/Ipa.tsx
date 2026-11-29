@@ -239,7 +239,7 @@ function EarTraining({ accent, soundEffects, lessons }: { accent: Accent; soundE
 
 function BossRun({ boss, accent, soundEffects, onExit }: { boss: Boss; accent: Accent; soundEffects: boolean; onExit: () => void }) {
   const total = boss.questions.length
-  const needed = Math.ceil(total * BOSS_PASS)
+  const needed = Math.ceil(Math.round(total * BOSS_PASS * 1000) / 1000)
   const [saved, setSaved] = useState(false)
 
   async function save(score: number) {

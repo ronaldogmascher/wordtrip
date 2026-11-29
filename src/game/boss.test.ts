@@ -19,11 +19,13 @@ describe('boss rules', () => {
     expect(questionCount(cities[11], cities)).toBe(50)
     expect(questionCount(cities[0], cities)).toBe(20)
   })
-  it('needs 80% to win', () => {
-    expect(passMark(20)).toBe(16)
-    expect(hasPassed(16, 20)).toBe(true)
-    expect(hasPassed(15, 20)).toBe(false)
-    expect(passMark(50)).toBe(40)
+  it('needs 70% to win', () => {
+    expect(passMark(20)).toBe(14)
+    expect(hasPassed(14, 20)).toBe(true)
+    expect(hasPassed(13, 20)).toBe(false)
+    expect(passMark(50)).toBe(35)
+    expect(passMark(10)).toBe(7)
+    expect(passMark(8)).toBe(6)
   })
   it('asks only words already studied; the border asks the whole leg', () => {
     const cards = [phases[0].senses[0], phases[0].senses[1], phases[3].senses[0]].map((s) => card(s.id))
@@ -64,7 +66,21 @@ describe('conversation boss', () => {
     const { sensesForMissedLines } = await import('./boss.ts')
     const { phases } = await import('../content/index.ts')
     const costaRica = phases.find((p) => p.id === 'en:b1:01')!
-    const missed = costaRica.bossTalk!.turns.filter((t) => t.answer === 'lava' || t.answer === 'preserve' || (t.speaker === 'you' && !t.answer))
+    const missed = costaRica.bossTalks![0].turns.filter((t) => t.answer === 'lava' || t.answer === 'preserve' || (t.speaker === 'you' && !t.answer))
     expect(sensesForMissedLines(costaRica, missed).map((s) => s.lemma).sort()).toEqual(['lava', 'preserve'])
+  })
+})
+
+describe('conversation boss variants', () => {
+  it('turns blanks of words not studied yet into choices', async () => {
+    const { choiceForUnstudied, pickBossTalk } = await import('./boss.ts')
+    const costaRica = phases.find((p) => p.id === 'en:b1:01')!
+    const talk = pickBossTalk(costaRica, () => 0)!
+    const lava = costaRica.senses.find((s) => s.lemma === 'lava')!
+    const none = choiceForUnstudied(costaRica, talk, new Set())
+    const known = choiceForUnstudied(costaRica, talk, new Set([lava.id]))
+    expect(none.turns.find((t) => t.answer === 'lava')?.choiceOnly).toBe(true)
+    expect(known.turns.find((t) => t.answer === 'lava')?.choiceOnly).toBeFalsy()
+    expect(pickBossTalk(costaRica, () => 0.99)).toBe(costaRica.bossTalks!.at(-1))
   })
 })

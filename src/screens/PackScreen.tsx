@@ -138,7 +138,7 @@ export default function PackScreen() {
               <p>🏁 Você venceu o mini-chefão em {beaten.at.toLocaleDateString('pt-BR')} e ganhou o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>, que está colado no motorhome.</p>
             ) : (
               <>
-                <p>{PACK_BOSS_QUESTIONS} perguntas escritas com as palavras do pacote, sem tradução e sem dica. Acerte {passMark(PACK_BOSS_QUESTIONS)} (80%) e ganhe o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>.</p>
+                <p>{PACK_BOSS_QUESTIONS} perguntas escritas com as palavras do pacote, sem tradução e sem dica. Acerte {passMark(PACK_BOSS_QUESTIONS)} (70%) e ganhe o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>.</p>
                 {dev ? (
                   <button className="primary" onClick={() => setQuestions(makeBossQuestions(pool, count))}>🛠️ Enfrentar (modo desenvolvedor)</button>
                 ) : !progress.bossReady ? (
