@@ -236,4 +236,25 @@ export const STORIES: Record<string, CityStory> = {
       en: 'The Alamo began as Mission San Antonio de Valero, a Spanish church from 1718, and only later became a fort. In 1836, about two hundred defenders held out for thirteen days against the army of General Santa Anna. The River Walk, a path of several kilometers along the river, grew out of a 1930s project to protect the city from floods.',
     },
   },
+  'en:b1:09': {
+    boss: { name: 'Big Earl, o trompetista', icon: '🎺', about: 'Ele toca trompete nas esquinas do French Quarter há mais de quarenta anos e conhece cada clube de jazz da Frenchmen Street. Só deixa seguir viagem quem conversa com ele em inglês sobre música, o Mardi Gras e a força da cidade.' },
+    curiosity: {
+      pt: 'Nova Orleans é chamada de berço do jazz: no começo do século 20, músicos como Louis Armstrong misturaram ritmos africanos, blues e marchas de bandas de metais. No Mardi Gras, o carnaval da cidade, as pessoas nos carros alegóricos jogam colares de contas para o público. A cidade fica em boa parte abaixo do nível do mar, protegida por diques.',
+      en: 'New Orleans is called the birthplace of jazz: in the early 20th century, musicians such as Louis Armstrong mixed African rhythms, blues and brass band marches. During Mardi Gras, the city carnival, people on the floats throw bead necklaces to the crowd. Much of the city lies below sea level, protected by levees.',
+    },
+  },
+  'en:b1:10': {
+    boss: { name: 'Tía Marisol, a dona do café cubano', icon: '👵🏽', about: 'Ela chegou de Havana ainda criança e há cinquenta anos serve cafezinho na janelinha do seu café em Little Havana. Só deixa seguir viagem quem conversa com ela em inglês sobre a história da família, a Ocean Drive e a noite de Miami.' },
+    curiosity: {
+      pt: 'Miami Beach tem a maior coleção de prédios Art Deco do mundo: são centenas de hotéis dos anos 1930 pintados em tons pastel. Desde os anos 1960, milhares de cubanos chegaram à cidade, e o bairro de Little Havana virou o coração dessa comunidade. Hoje, mais da metade dos moradores de Miami fala espanhol em casa.',
+      en: 'Miami Beach has the largest collection of Art Deco buildings in the world: hundreds of hotels from the 1930s painted in pastel colors. Since the 1960s, thousands of Cubans have arrived in the city, and the Little Havana neighborhood became the heart of that community. Today, more than half of the people in Miami speak Spanish at home.',
+    },
+  },
+  'en:b1:11': {
+    boss: { name: 'Capitã Jo, a caçadora de tesouros', icon: '🧭', about: 'Ela passou a vida mergulhando atrás de navios afundados e conhece cada recife entre Key West e Dry Tortugas. Só deixa seguir viagem quem conversa com ela em inglês sobre a estrada sobre o mar, os tesouros perdidos e os personagens da ilha.' },
+    curiosity: {
+      pt: 'A Overseas Highway liga Miami a Key West por cerca de 180 quilômetros de ilhas e pontes; a mais famosa, a Seven Mile Bridge, tem quase 11 quilômetros sobre o mar. Em Key West, galos e galinhas andam soltos pelas ruas, e na casa de Ernest Hemingway vivem dezenas de gatos, muitos com seis dedos nas patas.',
+      en: 'The Overseas Highway links Miami to Key West across about 180 kilometers of islands and bridges; the most famous one, the Seven Mile Bridge, runs for almost 11 kilometers over the sea. In Key West, roosters and hens walk freely in the streets, and dozens of cats live in Ernest Hemingway’s house, many of them with six toes on their paws.',
+    },
+  },
 }
