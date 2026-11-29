@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useActiveTime } from '../study/activeTime.ts'
 import { recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import { Link } from 'react-router-dom'
@@ -20,6 +21,8 @@ const ALL_TOPICS = [...TOPICS, ...RULE_TOPICS]
 const SESSION_SIZE = 10
 
 export default function Grammar() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const [chosen, setChosen] = useState<Topic[]>(['present-simple', 'past-simple'])

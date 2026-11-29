@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { db } from '../db/db.ts'
+import { db, isStudyDay, STREAK_MIN_SECONDS, STREAK_RULE_FROM } from '../db/db.ts'
+import { localDate } from '../study/session.ts'
 import { coveredDates, sparesLeft } from '../game/shop.ts'
 import { monthCalendar, streak, weekCalendar, type CalendarDay, type CalendarStatus } from '../game/stats.ts'
 
@@ -36,6 +37,10 @@ export default function StreakCalendar() {
   const shown = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const longMonth = shown.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
   const month = longMonth[0].toUpperCase() + longMonth.slice(1)
+  const today = localDate(now)
+  const todayRecord = days.find((d) => d.date === today) ?? { date: today, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
+  const todayCounts = isStudyDay(todayRecord)
+  const minutesLeft = Math.max(1, Math.ceil((STREAK_MIN_SECONDS - todayRecord.activeSeconds) / 60))
   const cells: (CalendarDay | null)[] = open ? monthCalendar(days, covered, now, offset).flat() : weekCalendar(days, covered, now)
 
   return (
@@ -55,7 +60,10 @@ export default function StreakCalendar() {
         {WEEK.map((d, i) => <span key={`h${i}`} className="calendar-head" aria-hidden="true">{d}</span>)}
         {cells.map((cell, i) => (cell ? <Day key={cell.date} cell={cell} /> : <span key={`b${i}`} aria-hidden="true" />))}
       </div>
-      {open && <p className="muted calendar-legend">🏁 estudou · 🛞 salvo pelo estepe · 🚩 sem estudo. Estepes guardados: {spares}. Vale qualquer estudo: cards, Autoescola, IPA, gramática e Oficina.</p>}
+      {today >= STREAK_RULE_FROM && (todayCounts
+        ? <p className="streak-today ok">✅ Ofensiva de hoje garantida!</p>
+        : <p className="streak-today">⏳ Para garantir a ofensiva de hoje: termine a Sessão do dia ou estude mais <strong>{minutesLeft} min</strong>.</p>)}
+      {open && <p className="muted calendar-legend">🏁 estudou · 🛞 salvo pelo estepe · 🚩 sem estudo. Estepes guardados: {spares}. O dia vale quando você termina a Sessão do dia ou soma {STREAK_MIN_SECONDS / 60} minutos de estudo ativo (cards, Autoescola, IPA, gramática, ditado, Oficina e chefões).</p>}
     </div>
   )
 }

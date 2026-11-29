@@ -151,10 +151,24 @@ export interface StudyDay {
   xp: number
   /** Answers in practice outside the review schedule (Autoescola, IPA, grammar, numbers, Oficina). */
   practiceAnswers?: number
+  /** The daily session ("Sessão do dia") was finished on this day. */
+  sessionDone?: boolean
 }
 
-/** A day counts for the streak with any study: review cards or practice. */
-export const isStudyDay = (d: StudyDay) => d.cardsReviewed > 0 || d.activeSeconds > 0 || (d.practiceAnswers ?? 0) > 0
+/** From this day on, a day needs real study to count for the streak (one card is not enough). */
+export const STREAK_RULE_FROM = '2026-11-30'
+/** Active study time (cards and practice) that makes a day count, without finishing the session. */
+export const STREAK_MIN_SECONDS = 10 * 60
+
+/**
+ * A day counts for the streak when the daily session was finished or there were
+ * STREAK_MIN_SECONDS of active study (practice included). Days before STREAK_RULE_FROM keep the
+ * old rule (any study at all), so nobody loses a streak because of the change.
+ */
+export const isStudyDay = (d: StudyDay) =>
+  d.date < STREAK_RULE_FROM
+    ? d.cardsReviewed > 0 || d.activeSeconds > 0 || (d.practiceAnswers ?? 0) > 0
+    : !!d.sessionDone || d.activeSeconds >= STREAK_MIN_SECONDS
 
 export interface Reward {
   phaseId: string

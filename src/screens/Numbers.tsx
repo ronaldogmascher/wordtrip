@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useActiveTime } from '../study/activeTime.ts'
 import { recordPractice } from '../study/practice.ts'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
@@ -13,6 +14,8 @@ import { canSpeak, speak } from '../study/speech.ts'
 const SESSION_SIZE = 10
 
 export default function Numbers() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const [selected, setSelected] = useState<Category[]>(['numbers', 'times'])

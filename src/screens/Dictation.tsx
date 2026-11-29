@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useActiveTime } from '../study/activeTime.ts'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import DictationCard from '../components/DictationCard.tsx'
@@ -34,6 +35,8 @@ function useAudioSettings() {
 }
 
 export default function Dictation() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [params] = useSearchParams()
   const location = useLocation()
   const pack = dictationPacks.find((p) => dictationPackSlug(p) === params.get('pacote'))

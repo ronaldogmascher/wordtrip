@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useActiveTime } from '../study/activeTime.ts'
 import { recordPractice } from '../study/practice.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -18,6 +19,8 @@ import { timeUntil } from '../study/when.ts'
 type View = { kind: 'list' } | { kind: 'lesson'; lesson: Lesson } | { kind: 'exam' }
 
 export default function School() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [view, setView] = useState<View>({ kind: 'list' })
   const data = useLiveQuery(async () => {
     const [lessons, attempts, settings] = await Promise.all([db.schoolLessons.toArray(), db.bossAttempts.toArray(), getSettings()])

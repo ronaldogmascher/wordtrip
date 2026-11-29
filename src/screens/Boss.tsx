@@ -1,4 +1,5 @@
 import ShareButton from '../components/ShareButton.tsx'
+import { useActiveTime } from '../study/activeTime.ts'
 import { achievementCard, postcardCard } from '../share/cards.ts'
 import { STORIES, type CityStory } from '../content/en/stories.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -30,6 +31,8 @@ export interface Answer { question: BossQuestion; typed: string; check: AnswerCh
 interface Missed { key: string; text: string; note?: string }
 
 export default function Boss() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const { phaseId } = useParams()
   const profile = useLiveQuery(() => db.profile.get('me'))
   const cities = routeCities(profile?.homeCity)

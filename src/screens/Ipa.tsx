@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useActiveTime } from '../study/activeTime.ts'
 import { recordPractice } from '../study/practice.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import ShareButton from '../components/ShareButton.tsx'
@@ -28,6 +29,8 @@ interface Boss {
 }
 
 export default function Ipa() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const [tab, setTab] = useState<'trail' | 'train'>('trail')

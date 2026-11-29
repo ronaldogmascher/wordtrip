@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useActiveTime } from '../study/activeTime.ts'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
@@ -24,6 +25,8 @@ const playable = (questions: DuelQuestion[]): Playable[] =>
   })
 
 export default function DuelScreen() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [params] = useSearchParams()
   const code = params.get('d')
   if (code) clearPendingDuel()
