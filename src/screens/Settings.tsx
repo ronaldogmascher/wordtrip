@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { db, getSettings, type Profile, type Settings as AppSettings } from '../db/db.ts'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
+import { buildSqlExport, csvFileName, sqlFileName, toCsv, wordRows } from '../db/dataExport.ts'
+import { getSense } from '../content/index.ts'
 import { setDevMode, useDevMode } from '../dev.ts'
 import { getTheme, setTheme, type ThemeChoice } from '../theme.ts'
 
@@ -158,6 +160,7 @@ export default function Settings() {
       </div>
 
       <InsuranceCard />
+      <ExportCard />
 
       <ResetCard />
 
@@ -249,6 +252,50 @@ const REMINDER_OPTIONS = [
   { value: '30', label: 'Mensal' },
 ]
 
+/** Hands a text file to the browser's download. */
+function download(text: string, name: string, type: string) {
+  const file = new File([text], name, { type })
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return file
+}
+
+/** "Exportar dados": the word list as CSV (spreadsheets) and every table as SQL (to practice queries). */
+function ExportCard() {
+  const [message, setMessage] = useState<string | null>(null)
+
+  const csv = async () => {
+    const now = new Date()
+    const words = wordRows(await db.cards.toArray(), getSense)
+    const file = download(toCsv(words), csvFileName(now), 'text/csv')
+    setMessage(`Planilha salva: ${file.name} (${words.length} palavras).`)
+  }
+
+  const sql = async () => {
+    const now = new Date()
+    const tables: Record<string, unknown[]> = {}
+    for (const table of db.tables) tables[table.name] = await table.toArray()
+    const words = wordRows(await db.cards.toArray(), getSense)
+    const file = download(buildSqlExport(tables, words, now), sqlFileName(now), 'application/sql')
+    setMessage(`Banco salvo: ${file.name}. Abra no DB Browser for SQLite para fazer consultas.`)
+  }
+
+  return (
+    <div className="card settings-group">
+      <h2>📤 Exportar dados</h2>
+      <p className="muted">Leve seus dados para fora do app. A planilha tem uma linha por palavra (semáforo, revisões, esquecimentos e próxima revisão) e abre no Excel ou no Google Planilhas. O arquivo SQL traz todas as tabelas do app, para praticar consultas no DB Browser for SQLite.</p>
+      <button className="button" onClick={() => void csv()}>📄 Palavras em planilha (CSV)</button>
+      <button className="button" onClick={() => void sql()}>🗄️ Todos os dados em SQL</button>
+      <p className="muted">Isto não é o seguro: para guardar o progresso use o 🛡️ Seguro do motorhome acima.</p>
+      {message && <p role="status">{message}</p>}
+    </div>
+  )
+}
+
 /**
  * "Seguro do motorhome": save all progress to a file and load it back. Browsers cannot save files
  * on their own, so instead of an automatic backup the app reminds the learner periodically.
@@ -261,13 +308,7 @@ function InsuranceCard() {
   const save = async () => {
     const now = new Date()
     const text = encodeBackup(await createBackup(db, now))
-    const file = new File([text], backupFileName(now), { type: 'application/json' })
-    const url = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = file.name
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    const file = download(text, backupFileName(now), 'application/json')
     await db.settings.put({ ...(await getSettings()), lastBackupAt: now })
     setMessage(`Seguro salvo: ${file.name}. Guarde o arquivo num lugar seguro (Google Drive, e-mail, computador).`)
   }
