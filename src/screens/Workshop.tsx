@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useActiveTime } from '../study/activeTime.ts'
 import { recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import { useEffect, useState } from 'react'
@@ -27,6 +28,8 @@ const STATIONS = [
 ] as const
 
 export default function Workshop() {
+  // Practice time counts for the day's streak (10 minutes make the day).
+  useActiveTime(true)
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const [words, setWords] = useState<Sense[] | null>(null)

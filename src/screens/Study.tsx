@@ -8,6 +8,7 @@ import { checkAnswer, hintFor, type AnswerCheck } from '../study/answer.ts'
 import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
+import { markSessionDone } from '../study/practice.ts'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
@@ -69,6 +70,11 @@ export default function Study() {
   }, [kind, detourId, phaseId, packId])
 
   const done = queue !== null && index >= queue.length
+  // Finishing the daily session (or finding nothing left for today) makes the day count for the streak.
+  const dailySession = kind === 'mixed' && !detourId && !phaseId && !packId
+  useEffect(() => {
+    if (done && dailySession) void markSessionDone()
+  }, [done, dailySession])
   // Pomodoro: a break that comes due waits for the current card to be finished.
   const pomodoro = usePomodoro(queue !== null && !done, index)
   const resting = pomodoro.resting

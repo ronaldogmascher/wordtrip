@@ -12,3 +12,12 @@ export async function recordPractice(now = new Date()) {
     await db.days.put({ ...day, practiceAnswers: (day.practiceAnswers ?? 0) + 1 })
   })
 }
+
+/** Marks today's daily session as finished: the day counts for the streak. */
+export async function markSessionDone(now = new Date()) {
+  const date = localDate(now)
+  await db.transaction('rw', db.days, async () => {
+    const day = (await db.days.get(date)) ?? { date, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
+    if (!day.sessionDone) await db.days.put({ ...day, sessionDone: true })
+  })
+}
