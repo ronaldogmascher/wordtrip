@@ -58,7 +58,16 @@ export default function Grammar() {
           </div>
           <h2>Regrinhas</h2>
           <div className="chips">
-            {RULE_TOPICS.map((t) => (
+            {RULE_TOPICS.filter((t) => !t.id.startsWith('link-')).map((t) => (
+              <button key={t.id} className="chip" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </div>
+          <h2>Conectivos <span className="muted">(linking words)</span></h2>
+          <p className="muted">As palavras que ligam frases e ideias, do nível 1 (and, but) ao 5 (nevertheless, whereas). São elas que fazem a fala de iniciante virar conversa de avançado.</p>
+          <div className="chips">
+            {RULE_TOPICS.filter((t) => t.id.startsWith('link-')).map((t) => (
               <button key={t.id} className="chip" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)}>
                 {t.icon} {t.label}
               </button>
