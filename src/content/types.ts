@@ -54,6 +54,7 @@ export type Tense =
   | 'present simple'
   | 'present continuous'
   | 'past simple'
+  | 'past continuous'
   | 'future (will)'
   | 'imperative'
   | 'modal verb'
@@ -108,10 +109,47 @@ export interface Sense {
   antonym?: string
   topics: Topic[]
   area: Area
-  /** 'phrase' = an everyday phrase ("I'm running late"): the whole phrase is what is learned. */
-  kind?: 'phrase'
+  /**
+   * 'phrase' = an everyday phrase ("I'm running late"): the whole phrase is what is learned.
+   * 'dialogue' = a mini-dialogue: a short scene practiced as one card (see `dialogue`).
+   */
+  kind?: 'phrase' | 'dialogue'
   /** How the phrase is used, shown after answering. */
   note?: string
+  /** Only for mini-dialogues. */
+  dialogue?: Dialogue
+}
+
+/**
+ * One line of a conversation. The other person's lines are just shown. The traveler's lines are
+ * answered in one of two ways:
+ * - with a blank (`____` in `text`): choose or type the missing word, like a word card;
+ * - without a blank: choose the natural line among `wrong` ones (literal translations, mistakes).
+ */
+export interface DialogueTurn {
+  speaker: 'them' | 'you'
+  text: string
+  /** Portuguese translation of the line (with the blank filled in). */
+  pt: string
+  /** Traveler's lines with a blank: the word that fills it. */
+  answer?: string
+  /** Other words that also fit the blank, so typing accepts every answer that makes sense. */
+  accepted?: string[]
+  /** Wrong options: words for a blank, whole lines for a line without a blank. Three of them. */
+  wrong?: string[]
+  /** The blank has several natural answers that typing could not cover: always multiple choice. */
+  choiceOnly?: boolean
+}
+
+/** A short scene of the city: the mini-dialogue card, or the conversation with the boss (B1 on). */
+export interface Dialogue {
+  /** The scene, in English ("At the hostel desk, you book your tours."). */
+  scene: string
+  /** The scene, in Portuguese ("Na recepção do hostel, você reserva os passeios."). */
+  scenePt: string
+  /** Who the traveler talks to. */
+  partner: { name: string; icon: string }
+  turns: DialogueTurn[]
 }
 
 export interface Phase {
@@ -129,6 +167,10 @@ export interface Phase {
    * stay out of the boss and of the city's progress.
    */
   phrases?: Sense[]
+  /** The city's mini-dialogue (B1 on), a card studied after the city's phrases. */
+  dialogue?: Sense
+  /** B1 on: the boss is a conversation instead of written questions. */
+  bossTalk?: Dialogue
 }
 
 /** Shelves of the shop, each one opening with a leg of the trip. */

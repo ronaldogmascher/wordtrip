@@ -1,5 +1,5 @@
 import { VERB_FORMS } from './en/verbForms.ts'
-import type { Area, Cefr, GapSentence, PartOfSpeech, Sense, Topic } from './types.ts'
+import type { Area, Cefr, Dialogue, GapSentence, PartOfSpeech, Sense, Topic } from './types.ts'
 
 const POS_CODE: Record<PartOfSpeech, string> = {
   noun: 'n',
@@ -96,6 +96,32 @@ export function phrase(text: string, ipaUS: string, ipaUK: string, f: PhraseFiel
     area: 'general',
     kind: 'phrase',
     note: f.note,
+  }
+}
+
+/** A city's mini-dialogue, studied as one card with a stable id like `en:dlg:costa-rica`. */
+export function dialogue(key: string, title: string, f: { cefr: Cefr; summaryPt: string; topics: Topic[]; dialogue: Dialogue }): Sense {
+  // The blanks also serve as the card's example sentences (the dictionary and the tests read them).
+  const examples: GapSentence[] = f.dialogue.turns
+    .filter((t) => t.answer !== undefined)
+    .map((t) => ({ text: t.text, answer: t.answer as string, accepted: t.accepted, wrong: t.wrong, pt: t.pt }))
+  return {
+    id: `en:dlg:${slug(key)}`,
+    familyId: `en:fam:dlg:${slug(key)}`,
+    lemma: title,
+    pos: 'expression',
+    ipaUS: '',
+    ipaUK: '',
+    cefr: f.cefr,
+    definition: f.dialogue.scene,
+    definitionPt: f.dialogue.scenePt,
+    translationPt: f.summaryPt,
+    examples,
+    synonyms: [],
+    topics: f.topics,
+    area: 'general',
+    kind: 'dialogue',
+    dialogue: f.dialogue,
   }
 }
 

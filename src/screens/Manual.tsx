@@ -29,7 +29,7 @@ export default function Manual() {
             </li>
           ))}
         </ol>
-        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
+        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 começou pela Costa Rica, a cidade-piloto do formato novo; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
       </div>
 
       <div className="card manual">
@@ -50,7 +50,12 @@ export default function Manual() {
         <details>
           <summary>💬 Frases do dia a dia</summary>
           <p>A partir das últimas cidades do A2 aparecem cards com a etiqueta <strong>💬 frase do dia a dia</strong>: expressões prontas que os nativos usam o tempo todo, como "I’m running late" ou "No worries". O card mostra a situação em português e a frase com uma palavra faltando; depois de responder vêm a tradução, o áudio e uma dica de uso. Quando cabe mais de uma palavra na lacuna, todas as certas valem.</p>
-          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade, junto com um mini-diálogo.</p>
+          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade: cerca de 10 frases além das 50 palavras.</p>
+        </details>
+        <details>
+          <summary>🎭 Mini-diálogo</summary>
+          <p>Do B1 em diante, cada cidade tem um <strong>mini-diálogo</strong>: uma cena curta da viagem, como reservar um passeio no balcão do hostel. Ele aparece depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português.</p>
+          <p>A cena inteira é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
         </details>
         <details>
           <summary>🔢 A nota de cada card</summary>
@@ -74,6 +79,7 @@ export default function Manual() {
             <li>Vencendo: ganha o cartão-postal da cidade, a recompensa pessoal que você definiu (se definiu) e a próxima cidade abre.</li>
             <li>Perdendo: as palavras que você errou voltam para a revisão e você pode tentar de novo na hora, com perguntas novas. Depois de {BOSS_TRIES_IN_A_ROW} derrotas seguidas, a revanche abre em {BOSS_RETRY_HOURS} horas.</li>
             <li>Depois de cada resposta do chefão aparecem a tradução da palavra, da definição e da frase.</li>
+            <li>Do B1 em diante, o chefão vira uma <strong>conversa</strong> com o personagem da cidade, usando as palavras e as frases de lá. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta, sem tradução e sem dica. As regras de liberar, vencer com {pass}% e tentar de novo são as mesmas.</li>
             <li>Na última cidade de cada trecho fica o chefão da fronteira, com {BORDER_BOSS_QUESTIONS} perguntas de todo o trecho. Vencendo, o motorhome ganha um upgrade.</li>
           </ul>
         </details>

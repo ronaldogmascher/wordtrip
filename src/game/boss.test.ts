@@ -58,3 +58,13 @@ describe('unlockedPhaseIds', () => {
     expect([...unlockedPhaseIds(cities, [attempt('en:a1:01', true), attempt('en:a1:02', false)])]).toEqual(['en:a1:01', 'en:a1:02'])
   })
 })
+
+describe('conversation boss', () => {
+  it('finds the city words behind the missed lines', async () => {
+    const { sensesForMissedLines } = await import('./boss.ts')
+    const { phases } = await import('../content/index.ts')
+    const costaRica = phases.find((p) => p.id === 'en:b1:01')!
+    const missed = costaRica.bossTalk!.turns.filter((t) => t.answer === 'lava' || t.answer === 'preserve' || (t.speaker === 'you' && !t.answer))
+    expect(sensesForMissedLines(costaRica, missed).map((s) => s.lemma).sort()).toEqual(['lava', 'preserve'])
+  })
+})

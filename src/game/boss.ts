@@ -1,4 +1,4 @@
-import type { City, Phase, Sense } from '../content/types.ts'
+import type { City, DialogueTurn, Phase, Sense } from '../content/types.ts'
 import type { BossAttempt, StudyCard } from '../db/db.ts'
 
 // Boss battles. Each city has a boss: written questions with no translation and no hint.
@@ -84,4 +84,20 @@ export function upgradesEarned(legs: City[][], attempts: BossAttempt[]) {
   const beaten = new Set(attempts.filter((a) => a.passed).map((a) => a.phaseId))
   const crossed = legs.filter((leg) => leg.length > 0 && beaten.has(leg[leg.length - 1].phaseId)).length
   return MOTORHOME_UPGRADES.slice(0, crossed)
+}
+
+/**
+ * B1 on, the boss is a conversation: the words of the city behind the lines the traveler missed,
+ * so they come back for review like the words a written boss catches.
+ */
+export function sensesForMissedLines(phase: Phase, missed: DialogueTurn[]): Sense[] {
+  const words = [...phase.senses, ...(phase.phrases ?? [])]
+  const found = new Map<string, Sense>()
+  for (const t of missed) {
+    const answer = t.answer?.toLowerCase()
+    if (!answer) continue
+    const sense = words.find((s) => s.lemma.toLowerCase() === answer || s.examples.some((e) => e.answer.toLowerCase() === answer))
+    if (sense) found.set(sense.id, sense)
+  }
+  return [...found.values()]
 }

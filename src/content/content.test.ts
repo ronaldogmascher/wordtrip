@@ -41,6 +41,8 @@ describe('content', () => {
     expect(s.topics.length).toBeGreaterThan(0)
     for (const t of s.topics) expect(TOPICS).toContain(t)
     expect(s.examples.length).toBeGreaterThan(0)
+    // Mini-dialogues are checked with the boss conversations below.
+    if (s.kind === 'dialogue') return
     for (const ex of s.examples) {
       expect(ex.text.split('____')).toHaveLength(2)
       if (s.kind === 'phrase') {
@@ -53,6 +55,48 @@ describe('content', () => {
     // The answer must not be given away by the definition.
     const answerWord = s.kind === 'phrase' ? s.examples[0].answer : s.lemma
     expect(s.definition.toLowerCase().split(/\W+/)).not.toContain(answerWord.toLowerCase())
+  })
+})
+
+describe('dialogues', () => {
+  const scenes = phases.flatMap((p) => [
+    ...(p.dialogue?.dialogue ? [[`${p.id} mini-dialogue`, p.dialogue.dialogue] as const] : []),
+    ...(p.bossTalk ? [[`${p.id} boss`, p.bossTalk] as const] : []),
+  ])
+
+  it('gives every B1 city a mini-dialogue and a boss conversation', () => {
+    for (const p of phases.filter((p) => p.cefr === 'B1')) {
+      expect(p.dialogue?.kind, p.id).toBe('dialogue')
+      expect(p.bossTalk, p.id).toBeTruthy()
+      expect(p.phrases?.length ?? 0, p.id).toBeGreaterThanOrEqual(8)
+    }
+  })
+
+  it.each(scenes)('%s is well formed', (_name, d) => {
+    expect(d.scene.length).toBeGreaterThan(10)
+    expect(d.scenePt.length).toBeGreaterThan(10)
+    expect(d.partner.name.length).toBeGreaterThan(2)
+    expect(d.turns.some((t) => t.speaker === 'you')).toBe(true)
+    for (const t of d.turns) {
+      expect(t.pt.length, t.text).toBeGreaterThan(3)
+      expect(t.pt, t.text).not.toContain('____')
+      const blanks = t.text.split('____').length - 1
+      if (t.speaker === 'them') {
+        expect(blanks, t.text).toBe(0)
+        expect(t.answer, t.text).toBeUndefined()
+        continue
+      }
+      // The traveler's line: a blank with its word, or a whole line chosen among wrong ones.
+      expect(t.wrong, t.text).toHaveLength(3)
+      if (blanks === 0) expect(t.answer, t.text).toBeUndefined()
+      else {
+        expect(blanks, t.text).toBe(1)
+        expect(t.answer?.length, t.text).toBeGreaterThan(0)
+      }
+      const right = blanks ? [t.answer, ...(t.accepted ?? [])] : [t.text]
+      for (const w of t.wrong ?? []) expect(right, t.text).not.toContain(w)
+      expect(new Set(t.wrong).size).toBe(3)
+    }
   })
 })
 

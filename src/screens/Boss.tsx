@@ -12,7 +12,9 @@ import { routeCities } from '../game/route.ts'
 import { LEGS } from '../content/legs.ts'
 import { db, getSettings, type StudyCard } from '../db/db.ts'
 import type { City } from '../content/types.ts'
-import { bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, type BossQuestion } from '../game/boss.ts'
+import { bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, type BossQuestion } from '../game/boss.ts'
+import DialoguePlayer from '../components/DialoguePlayer.tsx'
+import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import { routeProgress } from '../game/progress.ts'
 import { checkAnswer, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
@@ -23,6 +25,9 @@ import { useDevMode } from '../dev.ts'
 
 export interface Answer { question: BossQuestion; typed: string; check: AnswerCheck }
 
+/** What the result screen lists: the words (or lines) that escaped. */
+interface Missed { key: string; text: string; note?: string }
+
 export default function Boss() {
   const { phaseId } = useParams()
   const profile = useLiveQuery(() => db.profile.get('me'))
@@ -30,13 +35,20 @@ export default function Boss() {
   const city = cities.find((c) => c.phaseId === phaseId)
   const [questions, setQuestions] = useState<BossQuestion[] | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
-  const [result, setResult] = useState<{ passed: boolean; correct: number } | null>(null)
+  const [result, setResult] = useState<{ passed: boolean; correct: number; total: number; missed: Missed[] } | null>(null)
+  // B1 on: the boss is a conversation (null until it starts, then its answered lines).
+  const [talk, setTalk] = useState<TurnResult[] | 'playing' | null>(null)
+  const [accent, setAccent] = useState<'US' | 'UK'>('US')
+  const [soundEffects, setSoundEffects] = useState(true)
   const dev = useDevMode()
 
   const data = useLiveQuery(async () => {
     const [cards, attempts, reward] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), phaseId ? db.rewards.get(phaseId) : undefined])
     return { cards, attempts, reward, progress: routeProgress(cities, phases, cards, attempts), now: new Date() }
   }, [phaseId])
+
+  const phase = phases.find((p) => p.id === phaseId)
+  const bossTalk = phase?.bossTalk
 
   if (!city) return <section className="screen"><p>Cidade não encontrada.</p><Link to="/mapa">Voltar ao mapa</Link></section>
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
@@ -49,25 +61,55 @@ export default function Boss() {
   if (result) {
     const retryAt = nextTryAt(city.phaseId, data.attempts, data.now)
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
-    const tryAgain = () => { setQuestions(null); setAnswers([]); setResult(null) }
-    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} answers={answers} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} />
+    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setResult(null) }
+    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} />
+  }
+
+  /** Saves the attempt and sends the words the boss caught back for review right away. */
+  const record = async (correct: number, total: number, missedIds: string[], missed: Missed[]) => {
+    const passed = hasPassed(correct, total)
+    const now = new Date()
+    await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
+      await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
+      if (passed) await db.rewards.update(city.phaseId, { claimedAt: now })
+      for (const card of await db.cards.where('senseId').anyOf(missedIds).toArray()) {
+        await db.cards.update(card.id, { 'fsrs.due': now })
+      }
+    })
+    setResult({ passed, correct, total, missed })
+  }
+
+  if (bossTalk && talk) {
+    const lines = yourTurns(bossTalk).length
+    const finishTalk = async (all: TurnResult[]) => {
+      const wrong = all.filter((r) => r.check === 'wrong').map((r) => bossTalk.turns[r.turn])
+      const ids = [...sensesForMissedLines(phase!, wrong).map((s) => s.id), ...(phase?.dialogue ? [phase.dialogue.id] : [])]
+      await record(rightCount(all), lines, wrong.some(Boolean) ? ids : [], wrong.map((t, i) => ({ key: String(i), text: filled(t), note: t.pt })))
+    }
+    return (
+      <section className="screen">
+        <p className="eyebrow">⚔️ {title}</p>
+        <p className="muted">{lines} falas suas · sem tradução e sem dica · vence com {passMark(lines)} certas</p>
+        <div className="card study">
+          <DialoguePlayer dialogue={bossTalk} typing helpers={false} accent={accent} soundEffects={soundEffects} dev={dev} onFinish={setTalk} />
+          {talk !== 'playing' && (
+            <div className="reveal">
+              <p className={`verdict ${hasPassed(rightCount(talk), lines) ? 'ok' : 'wrong'}`}>{rightCount(talk)} de {lines} falas certas</p>
+              <div className="sticky-action">
+                <button className="primary" onClick={() => void finishTalk(talk)}>Ver resultado</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    )
   }
 
   if (questions) {
     const finish = async (all: Answer[]) => {
-      const correct = all.filter((a) => a.check !== 'wrong').length
-      const passed = hasPassed(correct, all.length)
-      const now = new Date()
-      await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
-        await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total: all.length, passed })
-        if (passed) await db.rewards.update(city.phaseId, { claimedAt: now })
-        // Reinforcement: the words the boss caught come back for review right away.
-        const missed = all.filter((a) => a.check === 'wrong').map((a) => a.question.sense.id)
-        for (const card of await db.cards.where('senseId').anyOf(missed).toArray()) {
-          await db.cards.update(card.id, { 'fsrs.due': now })
-        }
-      })
-      setResult({ passed, correct })
+      const missed = all.filter((a) => a.check === 'wrong')
+      await record(all.length - missed.length, all.length, missed.map((a) => a.question.sense.id),
+        missed.map((a) => ({ key: a.question.sense.id, text: a.question.answer, note: a.question.sense.translationPt })))
     }
     if (answers.length >= questions.length) return <section className="screen"><p className="muted">Contando os acertos…</p></section>
     return (
@@ -93,7 +135,12 @@ export default function Boss() {
   const tryAt = nextTryAt(city.phaseId, data.attempts, now)
   // Developer mode asks every word of the city (or leg), studied or not.
   const pool = bossPool(city, leg, phases, dev ? allRouteCards(city, leg) : data.cards)
-  const count = Math.min(questionCount(city, leg), pool.length)
+  const count = bossTalk ? yourTurns(bossTalk).length : Math.min(questionCount(city, leg), pool.length)
+  const start = () => {
+    if (!bossTalk) return setQuestions(makeBossQuestions(pool, count))
+    void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
+    setTalk('playing')
+  }
 
   return (
     <section className="screen">
@@ -101,18 +148,22 @@ export default function Boss() {
       <h1>⚔️ {title}</h1>
       {STORIES[city.phaseId] && <BossCharacter story={STORIES[city.phaseId]} />}
       <div className="card boss-intro">
-        <p>{border
+        <p>{bossTalk
+          ? `Uma conversa com ${bossTalk.partner.name}: ${bossTalk.scenePt.replace(/^Uma /, 'uma ')} Você responde ${count} falas.`
+          : border
           ? `O último desafio do trecho ${LEGS[legIndex]?.name ?? ''} antes de cruzar a fronteira: ${count} perguntas com palavras de todas as cidades do trecho.`
           : `${count} perguntas escritas com as palavras de ${city.name}.`}</p>
         <ul>
-          <li>Sem tradução e sem dica: só a definição em inglês e a frase.</li>
+          {bossTalk ? (
+            <li>Sem tradução e sem dica. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta.</li>
+          ) : <li>Sem tradução e sem dica: só a definição em inglês e a frase.</li>}
           <li>Acerte {passMark(count)} de {count} (80%) para vencer.</li>
-          <li>Se perder, as palavras que errar voltam para revisão e você pode tentar de novo na hora. Depois de 2 derrotas seguidas, o chefão espera 24 horas pela revanche.</li>
+          <li>Se perder, {bossTalk ? 'as palavras das falas' : 'as palavras'} que errar voltam para revisão e você pode tentar de novo na hora. Depois de 2 derrotas seguidas, o chefão espera 24 horas pela revanche.</li>
           {border && <li>Vencendo, o motorhome ganha um upgrade: {MOTORHOME_UPGRADES[legIndex]?.icon} {MOTORHOME_UPGRADES[legIndex]?.name}.</li>}
         </ul>
         {data.reward && !data.reward.claimedAt && <p>🎁 Sua recompensa ao vencer: <strong>{data.reward.text}</strong></p>}
         {dev ? (
-          <button className="primary" onClick={() => setQuestions(makeBossQuestions(pool, count))}>🛠️ Enfrentar (modo desenvolvedor)</button>
+          <button className="primary" onClick={start}>🛠️ Enfrentar (modo desenvolvedor)</button>
         ) : tryAt === null ? (
           <p>🏁 Você já venceu este chefão.</p>
         ) : !progress?.bossReady ? (
@@ -120,7 +171,7 @@ export default function Boss() {
         ) : tryAt > now ? (
           <p className="muted">⏳ Revanche liberada {timeUntil(tryAt, now)}. Enquanto isso, revise as palavras que escaparam.</p>
         ) : (
-          <button className="primary" onClick={() => setQuestions(makeBossQuestions(pool, count))}>Enfrentar o chefão</button>
+          <button className="primary" onClick={start}>{bossTalk ? 'Começar a conversa' : 'Enfrentar o chefão'}</button>
         )}
         <Link className="button" to="/mapa">Voltar ao mapa</Link>
       </div>
@@ -185,15 +236,14 @@ export function BossQuestionCard({ title, question, number, total, rightSoFar, d
   )
 }
 
-function BossResult({ cities, cityIndex, border, answers, passed, correct, reward, retryNow, onRetry }: {
+function BossResult({ cities, cityIndex, border, total, missed, passed, correct, reward, retryNow, onRetry }: {
   retryNow: boolean; onRetry: () => void
-  cities: City[]; cityIndex: number; border: boolean; answers: Answer[]; passed: boolean; correct: number; reward?: string
+  cities: City[]; cityIndex: number; border: boolean; total: number; missed: Missed[]; passed: boolean; correct: number; reward?: string
 }) {
   const city = cities[cityIndex]
   const next = cities[cityIndex + 1]
   const upgrade = MOTORHOME_UPGRADES[LEGS.findIndex((l) => l.cefr === city.cefr)]
   const nextPhase = next && phases.find((p) => p.id === next.phaseId)
-  const missed = answers.filter((a) => a.check === 'wrong')
   return (
     <section className="screen">
       <h1>{passed ? '🏆 Chefão vencido!' : '💥 Não foi dessa vez'}</h1>
@@ -203,7 +253,7 @@ function BossResult({ cities, cityIndex, border, answers, passed, correct, rewar
             {STORIES[city.phaseId].boss.icon} {passed ? `Você venceu ${STORIES[city.phaseId].boss.name}!` : `${STORIES[city.phaseId].boss.name} venceu desta vez. Revise e volte para a revanche.`}
           </p>
         )}
-        <p><strong>{correct}</strong> de {answers.length} acertos (precisava de {passMark(answers.length)}).</p>
+        <p><strong>{correct}</strong> de {total} acertos (precisava de {passMark(total)}).</p>
         {passed ? (
           <>
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />
@@ -223,9 +273,9 @@ function BossResult({ cities, cityIndex, border, answers, passed, correct, rewar
           </>
         ) : (
           <>
-            <p>{retryNow ? 'Você ainda tem mais uma tentativa agora, com perguntas novas.' : 'Foram 2 derrotas seguidas: o chefão espera 24 horas pela revanche.'} As palavras que escaparam já voltaram para a sua revisão:</p>
+            <p>{retryNow ? 'Você ainda tem mais uma tentativa agora, com perguntas novas.' : 'Foram 2 derrotas seguidas: o chefão espera 24 horas pela revanche.'} O que escapou já voltou para a sua revisão:</p>
             <ul className="missed">
-              {missed.map((a) => <li key={a.question.sense.id}><strong>{a.question.answer}</strong> <span className="muted">· {a.question.sense.translationPt}</span></li>)}
+              {missed.map((m) => <li key={m.key}><strong>{m.text}</strong>{m.note && <span className="muted"> · {m.note}</span>}</li>)}
             </ul>
           </>
         )}

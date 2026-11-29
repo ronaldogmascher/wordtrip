@@ -492,3 +492,22 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .pomodoro-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .number-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
 .number-field input { padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; }
+
+/* Mini-dialogues and boss conversations: chat bubbles, the traveler on the right. */
+.dialogue { display: flex; flex-direction: column; gap: 12px; }
+.bubbles { display: flex; flex-direction: column; gap: 10px; }
+.bubble-row { display: flex; align-items: flex-end; gap: 6px; }
+.bubble-row.mine { flex-direction: row-reverse; }
+.bubble-who { font-size: 1.4rem; line-height: 1; }
+.bubble { position: relative; max-width: 82%; padding: 8px 34px 8px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); text-align: left; }
+.bubble-you { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.bubble-active { border-color: var(--primary); border-width: 2px; }
+.bubble-ok { border-color: var(--green); }
+.bubble-wrong { border-color: var(--red); }
+.bubble-note, .bubble-pt { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); text-align: left; }
+.bubble-ok .bubble-note { color: var(--green); }
+.bubble-wrong .bubble-note { color: var(--red); }
+.bubble-audio { position: absolute; top: 4px; right: 4px; background: none; border: none; padding: 2px; font-size: 0.95rem; }
+.choices-lines { grid-template-columns: 1fr; }
+.choices-lines .choice { font-weight: 500; text-align: left; }
+.dialogue-answer { display: flex; flex-direction: column; gap: 8px; }
