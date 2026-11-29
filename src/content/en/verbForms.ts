@@ -439,4 +439,17 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   predict: v('predicts', 'predicted', 'predicted', 'predicting', false),
   gather: v('gathers', 'gathered', 'gathered', 'gathering', false),
   consist: v('consists', 'consisted', 'consisted', 'consisting', false),
+  // B1 · Cancún
+  suggest: v('suggests', 'suggested', 'suggested', 'suggesting', false),
+  refund: v('refunds', 'refunded', 'refunded', 'refunding', false),
+  delay: v('delays', 'delayed', 'delayed', 'delaying', false),
+  deserve: v('deserves', 'deserved', 'deserved', 'deserving', false),
+  upgrade: v('upgrades', 'upgraded', 'upgraded', 'upgrading', false),
+  pollute: v('pollutes', 'polluted', 'polluted', 'polluting', false),
+  paddle: v('paddles', 'paddled', 'paddled', 'paddling', false),
+  drift: v('drifts', 'drifted', 'drifted', 'drifting', false),
+  soak: v('soaks', 'soaked', 'soaked', 'soaking', false),
+  sting: v('stings', 'stung', 'stung', 'stinging', true),
+  hatch: v('hatches', 'hatched', 'hatched', 'hatching', false),
+  confirm: v('confirms', 'confirmed', 'confirmed', 'confirming', false),
 }

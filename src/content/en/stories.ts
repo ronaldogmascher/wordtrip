@@ -194,4 +194,11 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Tikal was one of the largest Maya cities, with perhaps 90,000 people. Its temples rise above the jungle canopy, and in 2018 lasers revealed thousands of buildings still hidden under the trees of the region.',
     },
   },
+  'en:b1:03': {
+    boss: { name: 'Marisol, a bióloga marinha', icon: '👩🏽‍🔬', about: 'Ela cuida das tartarugas marinhas e dos recifes do Caribe mexicano. Só deixa seguir viagem quem conversa com ela em inglês sobre o mar que ela protege.' },
+    curiosity: {
+      pt: 'Até 1970, Cancún era uma ilha quase vazia, com poucas famílias de pescadores. O governo mexicano escolheu o lugar para criar um polo turístico, e hoje a cidade recebe milhões de visitantes por ano. No litoral fica o Sistema Recifal Mesoamericano, a segunda maior barreira de corais do mundo.',
+      en: 'Until 1970, Cancún was an almost empty island with a few fishing families. The Mexican government chose it to build a tourist center, and today the city gets millions of visitors a year. Along the coast is the Mesoamerican Reef, the second largest barrier reef in the world.',
+    },
+  },
 }
