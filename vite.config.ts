@@ -33,6 +33,9 @@ export default defineConfig({
         // The dictionary (~16 MB) is downloaded on demand and cached by the app itself.
         globIgnores: ['data/**', '**/pdf*'],
         navigateFallback: 'index.html',
+        // All course content ships inside the main bundle so it works offline; it passed Workbox's
+        // 2 MB default with the B1 cities, so the limit is raised to keep it precached.
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),
   ],
