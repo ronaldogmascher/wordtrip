@@ -74,7 +74,7 @@ export default function DictationCard({ item, accent, soundEffects, onDone, slow
       ) : (
         <div className="reveal">
           <p className={`verdict ${check.accuracy >= 0.7 ? 'ok' : 'wrong'}`}>
-            {check.accuracy === 1 ? '✔ Perfeito!' : `${check.right} de ${check.total} palavras certas`}
+            {check.accuracy < 1 ? `${check.right} de ${check.total} palavras certas` : check.words.some((w) => w.status === 'typo') ? '😉 Considerei correta' : '✔ Perfeito!'}
           </p>
           <p className="dictation-label muted">✍️ Você escreveu</p>
           <p className="dictation-words" aria-label="O que você escreveu, palavra por palavra">

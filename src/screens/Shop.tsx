@@ -6,10 +6,9 @@ import { packs, phases } from '../content/index.ts'
 import { LEGS } from '../content/legs.ts'
 import { db } from '../db/db.ts'
 import { useDevMode } from '../dev.ts'
-import { placementBonus } from '../game/placement.ts'
 import { routeProgress } from '../game/progress.ts'
 import { routeCities } from '../game/route.ts'
-import { COMING_SOON, fmt, fuelLeft, ownsPack, packProgress, packSlug, SHELVES, shelfOpen, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
+import { COMING_SOON, fmt, fuelBonus, fuelLeft, ownsPack, packProgress, packSlug, SHELVES, shelfOpen, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 import { buyDictationPack, buyPack, buySpareTire, type BuyResult } from '../shop/store.ts'
 import { DICTATION_PACK_PRICE, dictationPacks, dictationPackSlug } from '../dictation/packs.ts'
 import { dictationOpen } from '../dictation/store.ts'
@@ -26,7 +25,7 @@ export default function Shop() {
       db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'),
     ])
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
-    return { fuel: fuelLeft(days, purchases, placementBonus(bosses)), purchases, cards, leg: current?.city.cefr ?? 'B2', dictation: await dictationOpen() }
+    return { fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses)), purchases, cards, leg: current?.city.cefr ?? 'B2', dictation: await dictationOpen() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
   const { fuel, purchases, cards, leg } = data

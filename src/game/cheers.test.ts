@@ -11,7 +11,6 @@ describe('motivational pop-ups', () => {
   it('celebrates the biggest milestone reached, once', () => {
     expect(pickCheer({ ...base, streak: 8 }, new Set())?.id).toBe('streak:7')
     expect(pickCheer({ ...base, streak: 8 }, new Set(['streak:7']))).toBeNull()
-    expect(pickCheer({ ...base, streak: 30 }, new Set())?.text).toContain('Parada para acampar')
   })
   it('puts last month’s report first, then the other news', () => {
     const s = { ...base, streak: 3, learned: 12, lastMonthWithStudy: '2026-10' }

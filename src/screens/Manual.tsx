@@ -3,6 +3,7 @@ import HowItWorks from '../components/HowItWorks.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
 import { LEGS } from '../content/legs.ts'
 import { BOSS_PASS_SHARE, BORDER_BOSS_QUESTIONS, BOSS_RETRY_HOURS, BOSS_TRIES_IN_A_ROW, CITY_BOSS_QUESTIONS } from '../game/boss.ts'
+import { HOTEL } from '../game/vacation.ts'
 import { PENALTY, WRONG_ANSWER_CAP } from '../study/scoring.ts'
 import { RECOVERY_OFF, RECOVERY_ON, REVIEWS_PER_NEW } from '../study/session.ts'
 
@@ -41,11 +42,6 @@ export default function Manual() {
           <TrafficLight />
         </details>
         <details>
-          <summary>📅 A sessão do dia</summary>
-          <p>Todo dia o app separa as <strong>revisões</strong> (palavras que estão na hora de relembrar) e as <strong>novas</strong> (as próximas palavras da cidade atual, até o limite diário dos Ajustes). A "Sessão do dia" mistura as duas: uma nova a cada {REVIEWS_PER_NEW} revisões. Também dá para fazer "Só revisão" ou "Só novas".</p>
-          <p>Se acumularem mais de {RECOVERY_ON} revisões atrasadas, entra o <strong>modo recuperação</strong>: as novas pausam até ficarem menos de {RECOVERY_OFF}, para você não se afogar.</p>
-        </details>
-        <details>
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>
@@ -56,6 +52,53 @@ export default function Manual() {
             <li>Depois de 2 acertos seguidos com nota 7 ou mais, a palavra passa da múltipla escolha para a escrita. Se errar a escrita 2 vezes seguidas, ela volta para a múltipla escolha.</li>
             <li>"Já sei": se você digitar a palavra certa sem tradução e sem dica, ela pula direto para uma revisão bem mais distante.</li>
           </ul>
+        </details>
+        <details>
+          <summary>📅 A sessão do dia</summary>
+          <p>Todo dia o app separa as <strong>revisões</strong> (palavras que estão na hora de relembrar) e as <strong>novas</strong> (as próximas palavras da cidade atual, até o limite diário dos Ajustes). A "Sessão do dia" mistura as duas: uma nova a cada {REVIEWS_PER_NEW} revisões. Também dá para fazer "Só revisão" ou "Só novas".</p>
+          <p>Se acumularem mais de {RECOVERY_ON} revisões atrasadas, entra o <strong>modo recuperação</strong>: as novas pausam até ficarem menos de {RECOVERY_OFF}, para você não se afogar.</p>
+        </details>
+        <details>
+          <summary>🔥 Calendário da sequência</summary>
+          <p>No Início, o calendário mostra a semana atual com os seus dias seguidos de estudo. Toque nele para abrir o mês inteiro e use as setas para ver os meses anteriores. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até o dia valer.</p>
+          <p><strong>O que faz o dia valer:</strong> terminar a <strong>Sessão do dia</strong> ou somar <strong>10 minutos de estudo ativo</strong>, o que vier primeiro. O tempo da prática livre também conta (Autoescola, IPA, gramática, ditado, números, Oficina e chefões). Responder um card só e sair não salva a sequência. Embaixo do calendário, o app mostra quantos minutos faltam e avisa quando a ofensiva do dia está garantida. Um dia com pouco estudo conta como dia sem estudo, e o estepe pode salvá-lo.</p>
+          <p>Vale qualquer estudo: os cards da viagem, as aulas e a prática da Autoescola, a Trilha de IPA, a gramática, os números e a Oficina. Abrir o app sem responder nada não conta.</p>
+          <p>Depois de responder, o card mostra na mesma tela, sem rolar: a palavra com a pronúncia do seu sotaque e o 🔊, a tradução, a régua da nota e o botão Continuar. Ao lado do Continuar aparecem a nova cor do semáforo e quando a palavra volta. O resto fica recolhido em <strong>➕ Mais sobre a palavra</strong>: a nota de uso, a pronúncia do outro sotaque, a conjugação dos verbos, os sinônimos e o 🎙️ Treinar a pronúncia. Toque para abrir. O app lembra se você prefere deixar aberto.</p>
+        </details>
+        <details>
+          <summary>🏨 Descanso no hotel (férias)</summary>
+          <p>Folgas ganhas com a constância. A cada {HOTEL.earnEveryDays / 7} semanas seguidas de estudo você ganha 1 dia de hotel, e pode guardar até {HOTEL.maxDays}. No dia de hotel você não precisa estudar e a sequência continua, com o 🏨 no calendário.</p>
+          <ul>
+            <li><strong>Reservar:</strong> no Dashboard, com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
+            <li><strong>Automático:</strong> se faltar um dia sem estudo e não houver estepe, o app usa um dia de hotel sozinho para salvar a sequência.</li>
+            <li><strong>Validade:</strong> cada dia vale por 6 meses. Se não for usado, vira {HOTEL.fuelPerExpiredDay} ⛽ para gastar na lojinha.</li>
+          </ul>
+          <p>As revisões esperam por você, e o modo recuperação ajuda a pôr tudo em dia na volta.</p>
+        </details>
+        <details>
+          <summary>🛡️ Seguro do motorhome (backup)</summary>
+          <p>Tudo fica guardado só neste aparelho. Em Ajustes → 🛡️ Seguro e sincronização você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
+          <p>As atualizações do app não apagam o seu progresso: só o app muda, a sua viagem continua guardada. O que pode apagar os dados é limpar os dados do navegador, desinstalar o app ou, no iPhone, deixar o site 7 dias sem abrir sem ele estar instalado na tela inicial. Por isso vale instalar o WordTrip na tela inicial e manter o seguro em dia.</p>
+        </details>
+        <details>
+          <summary>☁️ Sincronizar com o Google Drive</summary>
+          <p>A sincronização abre depois do chefão da sua cidade (antes disso ela aparece com 🔒). Em Ajustes → 🛡️ Seguro e sincronização, toque em <strong>Conectar ao Google Drive</strong> e entre com a sua conta Google. A viagem fica guardada no seu próprio Drive, numa pasta escondida que só o WordTrip enxerga: o app não vê os seus outros arquivos.</p>
+          <p>Depois disso o app sincroniza sozinho ao abrir e ao sair. O login do Google vale por cerca de uma hora; quando ele expira, aparece no Início o cartão "Sincronizar com o Google Drive" e basta um toque. Num aparelho novo, toque em "Já viajo em outro aparelho" logo na primeira tela, e a viagem vem inteira.</p>
+          <p>Se você estudou nos dois aparelhos sem sincronizar no meio, o app pergunta qual viagem fica: a deste aparelho ou a do Drive. A outra é substituída, por isso vale sincronizar antes de trocar de aparelho. Cada sincronização também conta como seguro em dia.</p>
+        </details>
+        <details>
+          <summary>🌱 Seu nível e o modo iniciante</summary>
+          <p>No topo da tela inicial, o selo <strong>🎓</strong> mostra em que trecho você está: Autoescola, A1, A2, B1 ou B2.</p>
+          <ul>
+            <li><strong>Do zero ou pré-iniciante:</strong> começa na Autoescola; o mapa abre com a CNH.</li>
+            <li><strong>Iniciante:</strong> vai direto para o mapa.</li>
+            <li><strong>Intermediário ou avançado:</strong> todas as cidades do Brasil (A1) já começam abertas, então dá para estudar qualquer uma desde o primeiro dia. Quando quiser, faça a prova de nivelamento, que vem em degraus: a do A1 (50 perguntas do trecho, passando as cidades do Brasil ficam concluídas e o A2 abre) e depois a do A2 (passando, a América do Sul fica concluída e o B1 abre). Passar dá um bônus de km e ⛽ para a lojinha (1.500 no A1 e 3.000 no A2, com 50% a mais para quem acerta tudo). Cada degrau tem 5 tentativas: a segunda pode ser na hora, e depois cada uma espera mais (24 horas, 1 semana e, a última, 1 mês), para dar tempo de estudar no mapa entre elas. A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades para pegar o jeito do app. As palavras dos trechos pulados entram como revisões leves.</li>
+          </ul>
+          <p>No <strong>modo iniciante</strong> (ligado para os três primeiros níveis), a tradução da definição já vem aberta em todo card e não desconta na nota. Desligue em Ajustes quando entender a maioria das definições em inglês: aí o botão Traduzir volta a descontar.</p>
+        </details>
+        <details>
+          <summary>🛣️ Km, combustível e nível</summary>
+          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Passar numa prova de nivelamento dá um bônus de km e ⛽, e cada dia de hotel que vence sem uso vira ⛽. Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
         </details>
         <details>
           <summary>⚔️ Chefões e cidades</summary>
@@ -75,40 +118,15 @@ export default function Manual() {
           </ul>
         </details>
         <details>
-          <summary>🌱 Seu nível e o modo iniciante</summary>
-          <ul>
-            <li><strong>Do zero ou pré-iniciante:</strong> começa na Autoescola; o mapa abre com a CNH.</li>
-            <li><strong>Iniciante:</strong> vai direto para o mapa.</li>
-            <li><strong>Intermediário ou avançado:</strong> todas as cidades do Brasil (A1) já começam abertas, então dá para estudar qualquer uma desde o primeiro dia. Quando quiser, faça a prova de nivelamento, que vem em degraus: a do A1 (50 perguntas do trecho, passando as cidades do Brasil ficam concluídas e o A2 abre) e depois a do A2 (passando, a América do Sul fica concluída e o B1 abre). Passar dá um bônus de km e ⛽ para a lojinha (1.500 no A1 e 3.000 no A2, com 50% a mais para quem acerta tudo). Cada degrau tem 5 tentativas: a segunda pode ser na hora, e depois cada uma espera mais (24 horas, 1 semana e, a última, 1 mês), para dar tempo de estudar no mapa entre elas. A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades para pegar o jeito do app. As palavras dos trechos pulados entram como revisões leves.</li>
-          </ul>
-          <p>No <strong>modo iniciante</strong> (ligado para os três primeiros níveis), a tradução da definição já vem aberta em todo card e não desconta na nota. Desligue em Ajustes quando entender a maioria das definições em inglês: aí o botão Traduzir volta a descontar.</p>
-        </details>
-        <details>
-          <summary>🛣️ Km, combustível e nível</summary>
-          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Passar numa prova de nivelamento dá um bônus de km e ⛽. Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
-        </details>
-        <details>
-          <summary>🔥 Calendário da sequência</summary>
-          <p>No Início, o calendário mostra a semana atual com os seus dias seguidos de estudo. Toque nele para abrir o mês inteiro e use as setas para ver os meses anteriores. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até o dia valer.</p>
-          <p><strong>O que faz o dia valer:</strong> terminar a <strong>Sessão do dia</strong> ou somar <strong>10 minutos de estudo ativo</strong>, o que vier primeiro. O tempo da prática livre também conta (Autoescola, IPA, gramática, ditado, números, Oficina e chefões). Responder um card só e sair não salva a sequência. Embaixo do calendário, o app mostra quantos minutos faltam e avisa quando a ofensiva do dia está garantida. Um dia com pouco estudo conta como dia sem estudo, e o estepe pode salvá-lo.</p>
-          <p><strong>⛺ Parada para acampar (férias):</strong> quem chega a 30 dias seguidos ganha 7 dias de férias por semestre (janeiro a junho e julho a dezembro). Agende no Dashboard com pelo menos um dia de antecedência: nos dias da parada você não precisa estudar e a sequência continua, com o ⛺ no calendário. Dá para cancelar os dias que ainda não chegaram. As revisões esperam por você, e o modo recuperação ajuda a pôr tudo em dia na volta.</p>
-          <p>Vale qualquer estudo: os cards da viagem, as aulas e a prática da Autoescola, a Trilha de IPA, a gramática, os números e a Oficina. Abrir o app sem responder nada não conta.</p>
-          <p>Depois de responder, o card mostra na mesma tela, sem rolar: a palavra com a pronúncia do seu sotaque e o 🔊, a tradução, a régua da nota e o botão Continuar. Ao lado do Continuar aparecem a nova cor do semáforo e quando a palavra volta. O resto fica recolhido em <strong>➕ Mais sobre a palavra</strong>: a nota de uso, a pronúncia do outro sotaque, a conjugação dos verbos, os sinônimos e o 🎙️ Treinar a pronúncia. Toque para abrir. O app lembra se você prefere deixar aberto.</p>
-        </details>
-        <details>
-          <summary>💬 Frases do dia a dia</summary>
-          <p>A partir das últimas cidades do A2 aparecem cards com a etiqueta <strong>💬 frase do dia a dia</strong>: expressões prontas que os nativos usam o tempo todo, como "I’m running late" ou "No worries". O card mostra a situação em português e a frase com uma palavra faltando; depois de responder vêm a tradução, o áudio e uma dica de uso. Quando cabe mais de uma palavra na lacuna, todas as certas valem.</p>
-          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade: cerca de 10 frases além das 50 palavras.</p>
-        </details>
-        <details>
-          <summary>🎭 Mini-diálogo</summary>
-          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três por cidade): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português. Cada lacuna repete a frase que você aprendeu na lição daquela palavra, agora dentro de uma conversa de verdade, para a palavra, a frase e o contexto ficarem juntos na memória.</p>
-          <p>Cada cena é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
+          <summary>🏕️ Trilha de IPA no camping</summary>
+          <p>Na prática livre da Autoescola, a <strong>Trilha de IPA</strong> ensina os 39 sons do inglês, com o símbolo do IPA bem grande, a comparação com o português e dicas de pronúncia. Os sons ficam em 5 etapas pelo camping: 🎣 Pescaria (os 5 sons que mais confundem brasileiros: /ə/, /ɪ/, /iː/, /æ/ e /θ/), 🧗 Escalada (as outras vogais), 🌲 Trilha na mata (os ditongos), 🛶 Canoagem (as consoantes traiçoeiras) e 🔥 Fogueira (as consoantes que restam).</p>
+          <p>Em <strong>Treinar</strong>, cada som vira um card com repetição espaçada, separado das palavras da viagem. São três tipos de pergunta: ouvir uma palavra e escolher o som, ver o símbolo e escolher a palavra, e o par mínimo (ouvir e dizer se foi "ship" ou "sheep"). Os sons novos vêm da etapa em que você está.</p>
+          <p>Quando 80% dos sons de uma etapa estiverem em 🟡 Aprendendo ou 🟢 Aprendido, aparece o <strong>chefão</strong> da etapa. Acertando 70% das perguntas, a próxima etapa abre, desde que a viagem também tenha chegado lá: a trilha acompanha o mapa. A Etapa 1 é livre, a Etapa 2 pede a CNH, a Etapa 3 abre depois do chefão da sua cidade, a 4 depois do de São Paulo e a 5 depois do Rio. Depois das 5 etapas vem o chefão final, o <strong>Guarda-florestal</strong>, com 20 perguntas de todos os sons; vencendo, você ganha o selo 👂 Ouvido afiado. Os chefões não mexem nas revisões e podem ser repetidos quando quiser. Os símbolos seguem o sotaque escolhido nos Ajustes.</p>
         </details>
         <details>
           <summary>🎧 Ditado</summary>
           <p>A partir de Medellín, no fim do trecho da América do Sul, a Sessão do dia traz alguns <strong>ditados</strong>: um a cada 6 cards, até 3 por sessão. O app lê uma frase em voz alta e você escreve a frase inteira. Ouça quantas vezes quiser, na velocidade normal ou devagar 🐢.</p>
-          <p>Na correção aparecem duas linhas: em cima, a frase exatamente como você escreveu; embaixo, a frase correta, com a tradução logo abaixo. As cores das duas linhas batem, palavra por palavra, para você achar onde errou: ✔ certa, ≈ quase (erro pequeno de ortografia), ✘ errada, … faltou e − a mais. Letras maiúsculas e pontuação não contam. As frases vêm das palavras que você já está revisando, começando pelas que você viu há mais tempo, e nunca das palavras da própria sessão. O ditado não muda o calendário de revisões, mas dá km e conta para a sequência de dias. Também dá para treinar em <strong>Prática livre → 🎧 Ditado</strong>.</p>
+          <p>Se todas as palavras ficarem verdes, aparece ✔ Perfeito!; com algum errinho pequeno (amarelo), a frase vale, com um 😉 Considerei correta. Na correção aparecem duas linhas: em cima, a frase exatamente como você escreveu; embaixo, a frase correta, com a tradução logo abaixo. As cores das duas linhas batem, palavra por palavra, para você achar onde errou: ✔ certa, ≈ quase (erro pequeno de ortografia), ✘ errada, … faltou e − a mais. Letras maiúsculas e pontuação não contam. As frases vêm das palavras que você já está revisando, começando pelas que você viu há mais tempo, e nunca das palavras da própria sessão. O ditado não muda o calendário de revisões, mas dá km e conta para a sequência de dias. Também dá para treinar em <strong>Prática livre → 🎧 Ditado</strong>.</p>
           <p>O ditado da Prática livre tem uma <strong>trilha própria</strong>, como a de IPA (Alfabeto Fonético Internacional): 8 etapas, cada uma com treinos de 10 frases e um <strong>mini chefão</strong> de 8 frases (vence quem acerta 70% das palavras). O mini chefão aparece depois de 10 frases treinadas na etapa. A etapa seguinte abre quando você vence o mini chefão anterior <strong>e</strong> a viagem chega ao ponto dela, então o ditado nunca usa palavras que você ainda não estudou. As etapas: 🚲 Frases curtas (abre ao vencer o primeiro chefão), 🛵 Frases médias (4ª cidade), 🔗 Contrações como I'm e don't (8ª cidade), 🚗 Frases longas (fim do A1), ⏩ Velocidade normal, sem o 🐢 e com no máximo 2 audições por frase (4ª cidade do A2), ❓ Perguntas e respostas (8ª cidade do A2), 💬 Frases do dia a dia (10ª cidade do A2) e 📜 Duas frases seguidas (1ª cidade do B1).</p>
           <p>Abaixo da trilha fica o <strong>treino livre</strong>, que ganha opções com os mini chefões: 🔀 Misturado (depois da etapa 1, com a maioria das frases das últimas 3 cidades), 🗂️ Por assunto (depois da etapa 2) e 🎯 As que mais errei (depois da etapa 3: as frases em que você mais tropeçou, até acertar todas as palavras delas).</p>
           <p>Na lojinha do posto há <strong>ditados temáticos</strong> (2.000 ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
@@ -119,9 +137,14 @@ export default function Manual() {
           <p>O app guarda a sua <strong>primeira</strong> gravação de cada palavra e a <strong>mais recente</strong>: cada nova gravação substitui a mais recente, e a primeira fica para você comparar daqui a alguns meses e ouvir o quanto evoluiu. Dá para apagar qualquer uma com 🗑️. As gravações ficam só neste aparelho: não vão para o seguro nem para o Google Drive. Em Ajustes você vê quanto espaço elas ocupam e pode apagar todas.</p>
         </details>
         <details>
-          <summary>🅿️ Parada para descanso (pomodoro)</summary>
-          <p>Durante as sessões de estudo, um cronômetro no alto mostra quanto falta para a próxima parada. Ele conta só o tempo em que você está estudando de verdade: se largar o celular, ele para. Quando chega a hora, o app espera você terminar o card e mostra a <strong>parada para descanso</strong>, com a contagem da pausa. Estique as pernas, beba água e volte para a estrada. Dá para voltar antes com "Voltar para a estrada agora".</p>
-          <p>É o pomodoro tradicional: 25 minutos de estudo e 5 de pausa, com uma pausa longa de 15 minutos a cada 4 trechos. Ele vem ligado só para quem escolhe uma meta de mais de 30 minutos por dia, porque em sessões curtas as pausas mais atrapalham do que ajudam. Em Ajustes você muda a meta diária, liga ou desliga as pausas e muda os tempos. A meta também aparece no Plano de hoje ("12 de 30 min").</p>
+          <summary>🎭 Mini-diálogo</summary>
+          <p>Do B1 em diante, cada cidade tem alguns <strong>mini-diálogos</strong> (três por cidade): cenas curtas da viagem, como reservar um passeio no balcão do hostel ou provar o café numa fazenda. Eles aparecem depois das frases da cidade. Você é o viajante 🧳: a outra pessoa fala, e na sua vez você escolhe a palavra que falta ou a fala mais natural entre opções com erros comuns de quem fala português. Cada lacuna repete a frase que você aprendeu na lição daquela palavra, agora dentro de uma conversa de verdade, para a palavra, a frase e o contexto ficarem juntos na memória.</p>
+          <p>Cada cena é um card só, com semáforo e repetição espaçada. Ela conta como certa quando todas as suas falas estão certas. No começo tudo é de escolher; depois de alguns acertos, as lacunas passam a ser digitadas, e valem todas as palavras que fazem sentido. As lacunas abertas demais continuam sempre de escolher. Traduzir e Dica funcionam como nos outros cards, e no fim dá para ouvir a conversa inteira com a tradução de cada fala.</p>
+        </details>
+        <details>
+          <summary>💬 Frases do dia a dia</summary>
+          <p>A partir das últimas cidades do A2 aparecem cards com a etiqueta <strong>💬 frase do dia a dia</strong>: expressões prontas que os nativos usam o tempo todo, como "I’m running late" ou "No worries". O card mostra a situação em português e a frase com uma palavra faltando; depois de responder vêm a tradução, o áudio e uma dica de uso. Quando cabe mais de uma palavra na lacuna, todas as certas valem.</p>
+          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade: cerca de 10 frases além das 50 palavras.</p>
         </details>
         <details>
           <summary>🎁 Recompensas</summary>
@@ -143,20 +166,9 @@ export default function Manual() {
           <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🎛️ Garagem</strong> (no fim do cartão da Autoescola, na tela inicial).</p>
         </details>
         <details>
-          <summary>🏕️ Trilha de IPA no camping</summary>
-          <p>Na prática livre da Autoescola, a <strong>Trilha de IPA</strong> ensina os 39 sons do inglês, com o símbolo do IPA bem grande, a comparação com o português e dicas de pronúncia. Os sons ficam em 5 etapas pelo camping: 🎣 Pescaria (os 5 sons que mais confundem brasileiros: /ə/, /ɪ/, /iː/, /æ/ e /θ/), 🧗 Escalada (as outras vogais), 🌲 Trilha na mata (os ditongos), 🛶 Canoagem (as consoantes traiçoeiras) e 🔥 Fogueira (as consoantes que restam).</p>
-          <p>Em <strong>Treinar</strong>, cada som vira um card com repetição espaçada, separado das palavras da viagem. São três tipos de pergunta: ouvir uma palavra e escolher o som, ver o símbolo e escolher a palavra, e o par mínimo (ouvir e dizer se foi "ship" ou "sheep"). Os sons novos vêm da etapa em que você está.</p>
-          <p>Quando 80% dos sons de uma etapa estiverem em 🟡 Aprendendo ou 🟢 Aprendido, aparece o <strong>chefão</strong> da etapa. Acertando 70% das perguntas, a próxima etapa abre, desde que a viagem também tenha chegado lá: a trilha acompanha o mapa. A Etapa 1 é livre, a Etapa 2 pede a CNH, a Etapa 3 abre depois do chefão da sua cidade, a 4 depois do de São Paulo e a 5 depois do Rio. Depois das 5 etapas vem o chefão final, o <strong>Guarda-florestal</strong>, com 20 perguntas de todos os sons; vencendo, você ganha o selo 👂 Ouvido afiado. Os chefões não mexem nas revisões e podem ser repetidos quando quiser. Os símbolos seguem o sotaque escolhido nos Ajustes.</p>
-        </details>
-        <details>
-          <summary>🚐 Caravana e duelo por link</summary>
-          <p>A <strong>Caravana</strong> (no Início) é para estudar com os amigos, mesmo sem internet no app:</p>
-          <ul>
-            <li><strong>Monte sua caravana:</strong> uma mensagem pronta para criar um grupo no WhatsApp, com o link do app e as regras (resumo da semana no domingo, desafio da semana e duelo na sexta).</li>
-            <li><strong>Desafio da semana:</strong> uma meta igual para todo mundo (km, dias, minutos ou cards), de segunda a domingo. A barra mostra quanto falta.</li>
-            <li><strong>Duelo por link:</strong> você responde a 10 perguntas de múltipla escolha com palavras que já estudou e manda o link com o seu placar. Quem abrir o link responde às mesmas perguntas e recebe o placar ("Ana 8 × 7 João") para mandar de volta, com botão de revanche. Se a pessoa ainda não usa o WordTrip, ela monta o motorhome primeiro e o desafio fica esperando no Início.</li>
-            <li>Duelo é só diversão: não mexe nas revisões e não dá km.</li>
-          </ul>
+          <summary>🅿️ Parada para descanso (pomodoro)</summary>
+          <p>Durante as sessões de estudo, um cronômetro no alto mostra quanto falta para a próxima parada. Ele conta só o tempo em que você está estudando de verdade: se largar o celular, ele para. Quando chega a hora, o app espera você terminar o card e mostra a <strong>parada para descanso</strong>, com a contagem da pausa. Estique as pernas, beba água e volte para a estrada. Dá para voltar antes com "Voltar para a estrada agora".</p>
+          <p>É o pomodoro tradicional: 25 minutos de estudo e 5 de pausa, com uma pausa longa de 15 minutos a cada 4 trechos. Ele vem ligado só para quem escolhe uma meta de mais de 30 minutos por dia, porque em sessões curtas as pausas mais atrapalham do que ajudam. Em Ajustes você muda a meta diária, liga ou desliga as pausas e muda os tempos. A meta também aparece no Plano de hoje ("12 de 30 min").</p>
         </details>
         <details>
           <summary>📓 Diário de bordo</summary>
@@ -173,20 +185,23 @@ export default function Manual() {
           <p>Estudar junto anima muito mais. O app cria imagens prontas para mandar no WhatsApp ou postar no Instagram, com o link do WordTrip: o <strong>cartão-postal</strong> de cada chefão vencido, o <strong>resumo da semana</strong> (no Dashboard) e as <strong>conquistas</strong> (CNH, fim de trecho e Ouvido afiado). Que tal montar um grupo com amigos que também estudam inglês e postar o resumo todo domingo para ver quem rodou mais km?</p>
         </details>
         <details>
-          <summary>☁️ Sincronizar com o Google Drive</summary>
-          <p>A sincronização abre depois do chefão da sua cidade (antes disso ela aparece com 🔒). Em Ajustes → 🛡️ Seguro e sincronização, toque em <strong>Conectar ao Google Drive</strong> e entre com a sua conta Google. A viagem fica guardada no seu próprio Drive, numa pasta escondida que só o WordTrip enxerga: o app não vê os seus outros arquivos.</p>
-          <p>Depois disso o app sincroniza sozinho ao abrir e ao sair. O login do Google vale por cerca de uma hora; quando ele expira, aparece no Início o cartão "Sincronizar com o Google Drive" e basta um toque. Num aparelho novo, toque em "Já viajo em outro aparelho" logo na primeira tela, e a viagem vem inteira.</p>
-          <p>Se você estudou nos dois aparelhos sem sincronizar no meio, o app pergunta qual viagem fica: a deste aparelho ou a do Drive. A outra é substituída, por isso vale sincronizar antes de trocar de aparelho. Cada sincronização também conta como seguro em dia.</p>
-        </details>
-        <details>
-          <summary>🛡️ Seguro do motorhome (backup)</summary>
-          <p>Tudo fica guardado só neste aparelho. Em Ajustes → 🛡️ Seguro e sincronização você salva um arquivo com toda a sua viagem e pode carregá-lo depois, no mesmo celular ou em outro. O app lembra de renovar o seguro (semanal por padrão; dá para mudar ou desligar).</p>
-          <p>As atualizações do app não apagam o seu progresso: só o app muda, a sua viagem continua guardada. O que pode apagar os dados é limpar os dados do navegador, desinstalar o app ou, no iPhone, deixar o site 7 dias sem abrir sem ele estar instalado na tela inicial. Por isso vale instalar o WordTrip na tela inicial e manter o seguro em dia.</p>
+          <summary>🚐 Caravana e duelo por link</summary>
+          <p>A <strong>Caravana</strong> (no Início) é para estudar com os amigos, mesmo sem internet no app:</p>
+          <ul>
+            <li><strong>Monte sua caravana:</strong> uma mensagem pronta para criar um grupo no WhatsApp, com o link do app e as regras (resumo da semana no domingo, desafio da semana e duelo na sexta).</li>
+            <li><strong>Desafio da semana:</strong> uma meta igual para todo mundo (km, dias, minutos ou cards), de segunda a domingo. A barra mostra quanto falta.</li>
+            <li><strong>Duelo por link:</strong> você responde a 10 perguntas de múltipla escolha com palavras que já estudou e manda o link com o seu placar. Quem abrir o link responde às mesmas perguntas e recebe o placar ("Ana 8 × 7 João") para mandar de volta, com botão de revanche. Se a pessoa ainda não usa o WordTrip, ela monta o motorhome primeiro e o desafio fica esperando no Início.</li>
+            <li>Duelo é só diversão: não mexe nas revisões e não dá km.</li>
+          </ul>
         </details>
         <details>
           <summary>📤 Exportar dados (planilha e SQL)</summary>
           <p>A exportação aparece com 🔒 depois do chefão da sua cidade e abre depois do chefão do Rio de Janeiro, quando já há dados para analisar. Em Ajustes → Exportar dados você leva seus dados para fora do app. A <strong>planilha (CSV)</strong> tem uma linha por palavra que você estuda: a palavra, a tradução, o nível, a cor do semáforo, quantas revisões e esquecimentos, o intervalo e a próxima revisão. Ela abre no Excel ou no Google Planilhas.</p>
           <p>O arquivo <strong>SQL</strong> traz todas as tabelas do app (cards, revisões, dias de estudo, chefões, compras, duelos e o resto), mais a tabela <strong>words</strong> com a palavra de cada senseId. Abra no DB Browser for SQLite e pratique consultas, por exemplo quais palavras você mais erra ou em que hora do dia acerta mais. A exportação não substitui o seguro: para guardar o progresso, use o 🛡️ Seguro do motorhome.</p>
+        </details>
+        <details>
+          <summary>💡 Sugestões</summary>
+          <p>Em Ajustes → Sugestões há um formulário rápido para contar um erro, uma tradução estranha ou uma ideia. O WordTrip é de código aberto e está em versão Beta: todas as sugestões são lidas e analisadas quando possível, e os ajustes podem levar algum tempo.</p>
         </details>
       </div>
       <div className="row">

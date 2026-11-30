@@ -1,11 +1,9 @@
 import type { Pack } from '../content/types.ts'
 import { DICTATION_PACK_PRICE, type DictationPack } from '../dictation/packs.ts'
 import { db, type Purchase } from '../db/db.ts'
-import { placementBonus } from '../game/placement.ts'
-import { streak } from '../game/stats.ts'
-import { CAMP_STOP, campRange, checkCamp, type CampCheck } from '../game/vacation.ts'
+import { checkHotel, HOTEL, hotelLedger, hotelRange, type HotelCheck } from '../game/vacation.ts'
 import { localDate } from '../study/session.ts'
-import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
+import { fuelBonus, coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 
 // The shop's writes to the database: buying with ⛽ and using spare tires.
 
@@ -18,7 +16,7 @@ async function buy(itemId: string, price: number, allowed: (purchases: Purchase[
     const [purchases, days, attempts] = await Promise.all([db.purchases.toArray(), db.days.toArray(), db.bossAttempts.toArray()])
     const check = allowed(purchases)
     if (check !== 'ok') return check
-    if (fuelLeft(days, purchases, placementBonus(attempts)) < cost) return 'no-fuel'
+    if (fuelLeft(days, purchases, fuelBonus(days, purchases, attempts)) < cost) return 'no-fuel'
     await db.purchases.add({ itemId, cost, at: new Date() })
     return 'ok'
   })
@@ -30,15 +28,20 @@ export const buySpareTire = (free = false) =>
   buy(SPARE_TIRE.id, SPARE_TIRE.price, (purchases) => (sparesLeft(purchases) >= SPARE_TIRE.max ? 'full' : 'ok'), free)
 
 /**
- * Uses spare tires on the days missed since the last study day, so the streak survives.
- * Runs when the app opens. Returns the days it covered.
+ * Saves the streak on the days missed since the last study day: spare tires first, then days off
+ * from the hotel (Descanso no hotel). Runs when the app opens. Returns the days it covered.
  */
 export async function applySpareTires(now = new Date()): Promise<string[]> {
   return db.transaction('rw', db.purchases, db.days, async () => {
     const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
     const spares = purchases.filter((p) => p.itemId === SPARE_TIRE.id && !p.usedFor)
-    const dates = daysToCover(days, coveredDates(purchases), spares.length, now)
-    for (const [i, date] of dates.entries()) await db.purchases.update(spares[i].id as number, { usedFor: date })
+    const covered = coveredDates(purchases)
+    const hotel = hotelLedger(days, purchases, covered, now).balance
+    const dates = daysToCover(days, covered, spares.length + hotel, now)
+    for (const [i, date] of dates.entries()) {
+      if (i < spares.length) await db.purchases.update(spares[i].id as number, { usedFor: date })
+      else await db.purchases.add({ itemId: HOTEL.id, cost: 0, at: now, usedFor: date })
+    }
     return dates
   })
 }
@@ -46,20 +49,20 @@ export async function applySpareTires(now = new Date()): Promise<string[]> {
 export const buyDictationPack = (pack: DictationPack, free = false) =>
   buy(pack.id, DICTATION_PACK_PRICE, (purchases) => (ownsPack(pack.id, purchases) ? 'owned' : 'ok'), free)
 
-/** Schedules days off (Parada para acampar) after checking the rules again inside the transaction. */
-export async function scheduleCamp(start: string, count: number, now = new Date()): Promise<CampCheck> {
+/** Books days off at the hotel, checking the rules again inside the transaction. */
+export async function bookHotel(start: string, count: number, now = new Date()): Promise<HotelCheck> {
   return db.transaction('rw', db.purchases, db.days, async () => {
     const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
-    const check = checkCamp(start, count, streak(days, now, coveredDates(purchases)), purchases, now)
+    const check = checkHotel(start, count, hotelLedger(days, purchases, coveredDates(purchases), now).balance, purchases, now)
     if (check !== 'ok') return check
-    await db.purchases.bulkAdd(campRange(start, count).map((date) => ({ itemId: CAMP_STOP.id, cost: 0, at: now, usedFor: date })))
+    await db.purchases.bulkAdd(hotelRange(start, count).map((date) => ({ itemId: HOTEL.id, cost: 0, at: now, usedFor: date })))
     return 'ok'
   })
 }
 
-/** Cancels the days off still ahead; days already lived stay. */
-export async function cancelCamp(now = new Date()) {
+/** Cancels the days off still ahead (they go back to the balance); days already lived stay. */
+export async function cancelHotel(now = new Date()) {
   const today = localDate(now)
-  const ahead = (await db.purchases.where('itemId').equals(CAMP_STOP.id).toArray()).filter((p) => (p.usedFor ?? '') > today)
+  const ahead = (await db.purchases.where('itemId').equals(HOTEL.id).toArray()).filter((p) => (p.usedFor ?? '') > today)
   await db.purchases.bulkDelete(ahead.map((p) => p.id as number))
 }

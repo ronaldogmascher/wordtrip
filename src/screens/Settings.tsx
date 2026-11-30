@@ -32,6 +32,9 @@ function Segmented<T extends string>({ value, options, onChange, label }: {
   )
 }
 
+/** Google Form where testers send bugs and ideas. */
+const SUGGESTIONS_FORM = 'https://forms.gle/ozPqL1DLLANdmAUy8'
+
 export default function Settings() {
   const settings = useLiveQuery(getSettings)
   const [theme, setThemeState] = useState<ThemeChoice>(getTheme)
@@ -162,6 +165,12 @@ export default function Settings() {
           <Link className="button" to="/manual">📘 Manual</Link>
           <Link className="button" to="/dicas">🧭 Como estudar melhor</Link>
         </div>
+      </Block>
+
+      <Block title="💡 Sugestões">
+        <p>Achou um erro, uma tradução estranha ou teve uma ideia? Conte pelo formulário: leva um minuto e não precisa de login.</p>
+        <a className="button" href={SUGGESTIONS_FORM} target="_blank" rel="noreferrer">💡 Enviar uma sugestão</a>
+        <p className="muted small-print">O WordTrip é um projeto de código aberto e está em versão Beta. Todas as sugestões são lidas e analisadas quando possível, e os ajustes podem levar algum tempo.</p>
       </Block>
 
       <Block title="🧨 Zerar tudo" danger>

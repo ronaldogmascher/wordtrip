@@ -3,7 +3,9 @@ import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/
 import { localDate } from '../study/session.ts'
 import { lightOf } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
-import { CAMP_STOP } from './vacation.ts'
+import { HOTEL, hotelFuel, hotelLedger } from './vacation.ts'
+import { placementBonus } from './placement.ts'
+import type { BossAttempt } from '../db/db.ts'
 
 // "Parada no posto": the shop where ⛽ is spent on themed packs and spare tires. The route itself
 // is always free; the shop only sells what is outside it. Kept free of the database so it is easy to test.
@@ -52,6 +54,10 @@ export const shelfOpen = (shelf: Shelf, currentLeg: Cefr) => LEVELS.indexOf(shel
 
 export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => sum + p.cost, 0)
 
+/** Extra ⛽ beyond the km driven: placement bonuses and hotel days that expired unused. */
+export const fuelBonus = (days: StudyDay[], purchases: Purchase[], attempts: BossAttempt[], now = new Date()) =>
+  placementBonus(attempts) + hotelFuel(hotelLedger(days, purchases, coveredDates(purchases), now))
+
 /** ⛽ left to spend: every km driven (bonus included) minus what was bought. */
 export const fuelLeft = (days: StudyDay[], purchases: Purchase[], bonus = 0) => fuel(totalKm(days, bonus), spentFuel(purchases))
 
@@ -61,9 +67,9 @@ export const ownsPack = (packId: string, purchases: Purchase[]) => purchases.som
 export const sparesLeft = (purchases: Purchase[]) => purchases.filter((p) => p.itemId === SPARE_TIRE.id && !p.usedFor).length
 
 /** The missed days that spare tires already covered. */
-/** Days that keep the streak without study: spare tires used and days off (Parada para acampar). */
+/** Days that keep the streak without study: spare tires used and days off (Descanso no hotel). */
 export const coveredDates = (purchases: Purchase[]) =>
-  new Set(purchases.filter((p) => (p.itemId === SPARE_TIRE.id || p.itemId === CAMP_STOP.id) && p.usedFor).map((p) => p.usedFor as string))
+  new Set(purchases.filter((p) => (p.itemId === SPARE_TIRE.id || p.itemId === HOTEL.id) && p.usedFor).map((p) => p.usedFor as string))
 
 /** Spare tires already used on a missed day. */
 export const sparesUsed = (purchases: Purchase[]) => purchases.filter((p) => p.itemId === SPARE_TIRE.id && p.usedFor).length
