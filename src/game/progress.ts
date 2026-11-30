@@ -1,5 +1,5 @@
 import type { City, Phase } from '../content/types.ts'
-import type { BossAttempt, StudyCard, StudyDay } from '../db/db.ts'
+import type { BossAttempt, EnglishLevel, StudyCard, StudyDay } from '../db/db.ts'
 import { lightOf } from '../study/scheduler.ts'
 
 // The road trip: how far the learner has driven (Km), the fuel they have (⛽) and where each
@@ -30,7 +30,8 @@ export function levelOf(km: number): { level: number; kmIntoLevel: number; kmFor
   return { level, kmIntoLevel: left, kmForNext: need }
 }
 
-export type CityStatus = 'done' | 'current' | 'ahead'
+/** `open`: a city ahead that intermediate and advanced travelers can already study (the whole A1 leg). */
+export type CityStatus = 'done' | 'current' | 'open' | 'ahead'
 
 export interface CityProgress {
   city: City
@@ -45,7 +46,8 @@ export interface CityProgress {
 }
 
 /** Where every city stands: words by traffic-light color, boss readiness and route status. */
-export function routeProgress(cities: City[], phases: Phase[], cards: StudyCard[], bosses: BossAttempt[]): CityProgress[] {
+export function routeProgress(cities: City[], phases: Phase[], cards: StudyCard[], bosses: BossAttempt[], level?: EnglishLevel): CityProgress[] {
+  const openFromStart = openAtStart(cities, level)
   const bySense = new Map(cards.map((c) => [c.senseId, c]))
   const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
   let currentFound = false
@@ -63,7 +65,7 @@ export function routeProgress(cities: City[], phases: Phase[], cards: StudyCard[
     else if (!currentFound) {
       status = 'current'
       currentFound = true
-    }
+    } else if (openFromStart.has(city.phaseId)) status = 'open'
     return { city, total, ...counts, share, bossReady: share >= BOSS_READY_SHARE, status }
   })
 }
@@ -72,12 +74,20 @@ export function routeProgress(cities: City[], phases: Phase[], cards: StudyCard[
  * Phases whose new words can be studied: every city up to the current one. The next city opens
  * when its previous city's boss is beaten.
  */
-export function unlockedPhaseIds(cities: City[], bosses: BossAttempt[]): Set<string> {
+export function unlockedPhaseIds(cities: City[], bosses: BossAttempt[], level?: EnglishLevel): Set<string> {
   const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
-  const open = new Set<string>()
+  const open = openAtStart(cities, level)
   for (const city of cities) {
     open.add(city.phaseId)
     if (!beaten.has(city.phaseId)) break
   }
   return open
+}
+
+/** Levels that start with the whole A1 leg open: they can study any city of Brazil from day one. */
+export const OPENS_A1: EnglishLevel[] = ['intermediate', 'advanced']
+
+/** Cities open from the start for this level (the A1 leg for intermediate and advanced travelers). */
+export function openAtStart(cities: City[], level?: EnglishLevel): Set<string> {
+  return new Set(level && OPENS_A1.includes(level) ? cities.filter((c) => c.cefr === 'A1').map((c) => c.phaseId) : [])
 }

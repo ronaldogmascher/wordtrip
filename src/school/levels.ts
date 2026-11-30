@@ -17,11 +17,11 @@ export const LEVELS: { value: EnglishLevel; icon: string; label: string; text: s
   },
   {
     value: 'intermediate', icon: '🛣️', label: 'Intermediário', text: 'Leio textos simples e acompanho séries com legenda.',
-    plan: '📝 Você pode fazer a prova de nivelamento: passando, o trecho do Brasil (A1) fica concluído.',
+    plan: '🗺️ Todas as cidades do Brasil (A1) já começam abertas. Faça alguns exercícios para pegar o jeito do app e, quando quiser, tente a prova de nivelamento: ela pula o A1 e, depois, o A2.',
   },
   {
     value: 'advanced', icon: '🗽', label: 'Avançado', text: 'Converso e entendo quase tudo sem legenda.',
-    plan: '📝 Você pode fazer a prova de nivelamento: passando, o trecho do Brasil (A1) fica concluído.',
+    plan: '🗺️ Todas as cidades do Brasil (A1) já começam abertas. Faça alguns exercícios para pegar o jeito do app e, quando quiser, tente a prova de nivelamento: ela pula o A1 e, depois, o A2.',
   },
 ]
 
