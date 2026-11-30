@@ -418,7 +418,7 @@ export const phase15: Phase = {
       definition: 'after a long time or a lot of waiting',
       definitionPt: 'depois de muito tempo ou de muita espera',
       translationPt: 'finalmente, enfim',
-      examples: [{ tense: 'past simple', text: 'After eight hours, we arrived at the lake ____.', answer: 'at last', pt: 'Depois de oito horas, enfim chegamos ao lago.' }],
+      examples: [{ tense: 'past simple', text: 'After eight hours, we arrived at the lake ____.', answer: 'at last', accepted: ['finally'], pt: 'Depois de oito horas, enfim chegamos ao lago.' }],
       synonyms: ['finally'],
       topics: ['time'],
     }),

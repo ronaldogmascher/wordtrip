@@ -27,6 +27,8 @@ export interface BossQuestion {
   /** The example sentence with its blank (`____`). */
   sentence: string
   answer: string
+  /** Other answers that also fit the blank. */
+  accepted: string[]
   /** Portuguese translation of the full sentence, shown after answering. */
   pt?: string
 }
@@ -62,7 +64,7 @@ export function makeBossQuestions(pool: Sense[], count: number, rng: () => numbe
     .slice(0, count)
     .map((sense) => {
       const example = sense.examples[Math.floor(rng() * sense.examples.length)]
-      return { sense, sentence: example.text, answer: example.answer, pt: example.pt }
+      return { sense, sentence: example.text, answer: example.answer, accepted: example.accepted ?? [], pt: example.pt }
     })
 }
 

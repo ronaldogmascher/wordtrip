@@ -429,7 +429,7 @@ export const phase07: Phase = {
       definition: "used to ask if someone is well",
       definitionPt: "usado para perguntar se alguém está bem",
       translationPt: "como vai você?, tudo bem?",
-      examples: [{ text: "Hi, Ana! ____ today? Better?", answer: "How are you", pt: "Oi, Ana! Como você está hoje? Melhor?" }],
+      examples: [{ text: "Hi, Ana! ____ today? Better?", answer: "How are you", accepted: ["How are you doing", "How are you feeling"], pt: "Oi, Ana! Como você está hoje? Melhor?" }],
       synonyms: [],
       topics: ["greetings", "health"],
     }),

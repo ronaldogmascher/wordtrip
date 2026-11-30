@@ -18,7 +18,7 @@ import { BOSS_PASS_SHARE, bossPool, hasPassed, isBorder, makeBossQuestions, MOTO
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import { routeProgress } from '../game/progress.ts'
-import { checkAnswer, type AnswerCheck } from '../study/answer.ts'
+import { checkAnswer, checkBest, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
 import { useDevMode } from '../dev.ts'
 import ExamGate from '../components/ExamGate.tsx'
@@ -207,7 +207,7 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
   const [before, after] = question.sentence.split('____')
 
   const submit = async () => {
-    const result = checkAnswer(typed, question.answer)
+    const result = checkBest(typed, [question.answer, ...question.accepted])
     setCheck(result)
     if ((await getSettings()).soundEffects) (result === 'wrong' ? playWrong : playCorrect)()
   }
@@ -236,6 +236,7 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
             <p className={`verdict ${check === 'wrong' ? 'wrong' : 'ok'}`}>
               {check === 'correct' && '✔ Correto!'}
               {check === 'typo' && `✔ Quase! Você escreveu "${typed}"`}
+              {check !== 'wrong' && checkAnswer(typed, question.answer) === 'wrong' && ` Também vale! A palavra do card é "${question.answer}".`}
               {check === 'wrong' && (typed.trim() ? `✘ Você respondeu "${typed}". A resposta era "${question.answer}"` : `✘ A resposta era "${question.answer}"`)}
             </p>
             {question.sense.translationPt && <p><Flag country="BR" /> <strong>{question.sense.translationPt}</strong></p>}
