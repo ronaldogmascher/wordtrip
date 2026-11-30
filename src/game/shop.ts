@@ -3,6 +3,7 @@ import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/
 import { localDate } from '../study/session.ts'
 import { lightOf } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
+import { CAMP_STOP } from './vacation.ts'
 
 // "Parada no posto": the shop where ⛽ is spent on themed packs and spare tires. The route itself
 // is always free; the shop only sells what is outside it. Kept free of the database so it is easy to test.
@@ -60,8 +61,12 @@ export const ownsPack = (packId: string, purchases: Purchase[]) => purchases.som
 export const sparesLeft = (purchases: Purchase[]) => purchases.filter((p) => p.itemId === SPARE_TIRE.id && !p.usedFor).length
 
 /** The missed days that spare tires already covered. */
+/** Days that keep the streak without study: spare tires used and days off (Parada para acampar). */
 export const coveredDates = (purchases: Purchase[]) =>
-  new Set(purchases.filter((p) => p.itemId === SPARE_TIRE.id && p.usedFor).map((p) => p.usedFor as string))
+  new Set(purchases.filter((p) => (p.itemId === SPARE_TIRE.id || p.itemId === CAMP_STOP.id) && p.usedFor).map((p) => p.usedFor as string))
+
+/** Spare tires already used on a missed day. */
+export const sparesUsed = (purchases: Purchase[]) => purchases.filter((p) => p.itemId === SPARE_TIRE.id && p.usedFor).length
 
 /**
  * The missed days spare tires should cover now: the days between the last day with study and
