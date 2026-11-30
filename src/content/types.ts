@@ -114,7 +114,7 @@ export interface Sense {
    * 'dialogue' = a mini-dialogue: a short scene practiced as one card (see `dialogue`).
    */
   kind?: 'phrase' | 'dialogue'
-  /** How the phrase is used, shown after answering. */
+  /** A short tip (how a phrase is used, a common trap), shown after answering. */
   note?: string
   /** Only for mini-dialogues. */
   dialogue?: Dialogue

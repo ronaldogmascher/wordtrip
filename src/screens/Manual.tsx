@@ -29,7 +29,7 @@ export default function Manual() {
             </li>
           ))}
         </ol>
-        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, e, no México, Cancún, Tulum e a Cidade do México; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
+        <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, Cancún, Tulum, a Cidade do México e Acapulco, no México, e Houston e San Antonio, já no Texas; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
       </div>
 
       <div className="card manual">
