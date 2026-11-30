@@ -18,6 +18,7 @@ import Home from './screens/Home.tsx'
 import Ipa from './screens/Ipa.tsx'
 import Grammar from './screens/Grammar.tsx'
 import Workshop from './screens/Workshop.tsx'
+import Hotel from './screens/Hotel.tsx'
 import Dictation from './screens/Dictation.tsx'
 import Journal from './screens/Journal.tsx'
 import Numbers from './screens/Numbers.tsx'
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="/gramatica" element={<FeatureGate id="grammar"><Grammar /></FeatureGate>} />
           <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
+          <Route path="/hotel" element={<Hotel />} />
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/manual" element={<Manual />} />
           <Route path="/dicas" element={<Tips />} />

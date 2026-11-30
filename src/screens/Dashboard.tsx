@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
 import ShareButton from '../components/ShareButton.tsx'
-import HotelStay from '../components/HotelStay.tsx'
+import Fold from '../components/Fold.tsx'
 import MonthlyReports from '../components/MonthlyReports.tsx'
 import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
@@ -68,8 +68,7 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <div className="card">
-            <h2>🚦 Suas palavras</h2>
+          <Fold title="🚦 Suas palavras" open>
             <div className="stat-tiles">
               {ORDER.map((light) => (
                 <div key={light} className={`stat-tile state-${light}`}>
@@ -80,10 +79,9 @@ export default function Dashboard() {
             </div>
             <StackedBar counts={counts} total={cards.length} />
             <p className="muted">{cards.length} palavras estudadas até agora.</p>
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>🔥 Constância</h2>
+          <Fold title="🔥 Constância">
             <div className="stat-tiles">
               <div className="stat-tile"><span className="stat-number">{inARow}</span><span>dias seguidos</span></div>
               <div className="stat-tile"><span className="stat-number">{studiedDays}</span><span>dias de estudo</span></div>
@@ -94,25 +92,19 @@ export default function Dashboard() {
               card={weeklyCard({ city: city.name, streak: inARow, learned: counts.learned, ...lastWeek(days, now) })}
               label="📤 Compartilhar o resumo da semana"
             />
-          </div>
+          </Fold>
 
-          <HotelStay />
-          <MonthlyReports />
-
-          <div className="card">
-            <h2>⏱️ Tempo de estudo</h2>
+          <Fold title="⏱️ Tempo de estudo">
             <p className="muted">Minutos estudados nos últimos 7 dias.</p>
             <Bars bars={minutesPerDay(days, now)} unit="min" />
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>📅 Revisões dos próximos dias</h2>
+          <Fold title="📅 Revisões dos próximos dias">
             <p className="muted">Quantas palavras voltam em cada dia. Hoje inclui as atrasadas.</p>
             <Bars bars={forecast(cards, now)} unit="revisões" />
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>🎯 Acertos</h2>
+          <Fold title="🎯 Acertos">
             {acc.answers === 0 ? (
               <p className="muted">Nenhuma resposta nos últimos 30 dias.</p>
             ) : (
@@ -125,10 +117,9 @@ export default function Dashboard() {
                 <p className="muted">Nos últimos 30 dias. Usar a tradução não é problema: ela serve para o app saber quando mostrar a palavra de novo.</p>
               </>
             )}
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>🧗 Palavras mais difíceis</h2>
+          <Fold title="🧗 Palavras mais difíceis">
             {hard.length === 0 ? (
               <p className="muted">Nenhuma palavra difícil por enquanto. Quando você errar ou esquecer alguma, ela aparece aqui.</p>
             ) : (
@@ -150,10 +141,9 @@ export default function Dashboard() {
                 <Link className="button" to="/oficina">🔧 Reforçar na Oficina</Link>
               </>
             )}
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>🏷️ Por tema</h2>
+          <Fold title="🏷️ Por tema">
             <ul className="topic-stats">
               {topics.map((t) => (
                 <li key={t.topic}>
@@ -165,17 +155,17 @@ export default function Dashboard() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Fold>
 
-          <div className="card">
-            <h2>🏕️ Trilha de IPA</h2>
+          <Fold title="🏕️ Trilha de IPA">
             <p>{ipaReady} de {SOUNDS.length} sons em 🟡 Aprendendo ou 🟢 Aprendido.</p>
             <div className="progress" aria-hidden="true"><div style={{ width: `${pct(ipaReady, SOUNDS.length)}%` }} /></div>
             <Link className="button" to="/ipa">Ir para a Trilha de IPA</Link>
-          </div>
+          </Fold>
         </>
       )}
       {tests.length > 0 && <TestsCard tests={tests} route={route} />}
+      <MonthlyReports />
     </section>
   )
 }
@@ -194,8 +184,7 @@ function testName(id: string, route: City[]): string {
 /** Every test taken: tries, best and average score and the evolution, try by try. */
 function TestsCard({ tests, route }: { tests: TestStats[]; route: City[] }) {
   return (
-    <div className="card">
-      <h2>📝 Provas</h2>
+    <Fold title="📝 Provas">
       <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
       <ul className="test-stats">
         {tests.map((t) => (
@@ -212,7 +201,7 @@ function TestsCard({ tests, route }: { tests: TestStats[]; route: City[] }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Fold>
   )
 }
 

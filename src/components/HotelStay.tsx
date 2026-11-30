@@ -6,7 +6,7 @@ import { HOTEL, hotelLedger, upcomingHotel, type HotelCheck } from '../game/vaca
 import { bookHotel, cancelHotel } from '../shop/store.ts'
 import { localDate } from '../study/session.ts'
 
-// "Descanso no hotel": days off earned with the streak, booked from the Dashboard.
+// "Descanso no hotel": days off earned with the streak, booked on the "Reserva no hotel" screen.
 
 const MESSAGES: Record<Exclude<HotelCheck, 'ok'>, string> = {
   none: 'Você ainda não tem dias de hotel.',

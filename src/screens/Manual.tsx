@@ -69,7 +69,7 @@ export default function Manual() {
           <summary>🏨 Descanso no hotel (férias)</summary>
           <p>Folgas ganhas com a constância. A cada {HOTEL.earnEveryDays / 7} semanas seguidas de estudo você ganha 1 dia de hotel, e pode guardar até {HOTEL.maxDays}. No dia de hotel você não precisa estudar e a sequência continua, com o 🏨 no calendário.</p>
           <ul>
-            <li><strong>Reservar:</strong> no Dashboard, com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
+            <li><strong>Reservar:</strong> na tela inicial, no cartão da Autoescola → Prática livre → 🏨 Descanso, com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
             <li><strong>Automático:</strong> se faltar um dia sem estudo e não houver estepe, o app usa um dia de hotel sozinho para salvar a sequência.</li>
             <li><strong>Validade:</strong> cada dia vale por 6 meses. Se não for usado, vira {HOTEL.fuelPerExpiredDay} ⛽ para gastar na lojinha.</li>
           </ul>
@@ -176,8 +176,8 @@ export default function Manual() {
         </details>
         <details>
           <summary>📊 Dashboard</summary>
-          <p>O <strong>Dashboard</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. No fim fica o cartão 📝 <strong>Provas</strong>, com cada prova que você fez (chefões, mini-chefões, CNH e nivelamento): quantas tentativas, a melhor nota, a média e a evolução tentativa por tentativa, marcando as aprovadas, as reprovadas e as que você deixou no meio. Tudo é calculado no próprio aparelho.</p>
-          <p>Também no Dashboard ficam os <strong>🗓️ Relatórios do mês</strong>: para cada mês em que você estudou, os dias de estudo, a maior sequência, o tempo, os km, as palavras novas, os acertos e as provas, comparados com o mês anterior. No começo de cada mês, o app avisa que o relatório do mês que passou está pronto.</p>
+          <p>O <strong>Dashboard</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Depois vem o cartão 📝 <strong>Provas</strong>, com cada prova que você fez (chefões, mini-chefões, CNH e nivelamento): quantas tentativas, a melhor nota, a média e a evolução tentativa por tentativa, marcando as aprovadas, as reprovadas e as que você deixou no meio. Tudo é calculado no próprio aparelho. Cada cartão abre e fecha com um toque no título; ao entrar no Dashboard, só o primeiro (Suas palavras) vem aberto.</p>
+          <p>No fim do Dashboard ficam os <strong>🗓️ Relatórios do mês</strong>: para cada mês em que você estudou, os dias de estudo, a maior sequência, o tempo, os km, as palavras novas, os acertos e as provas, comparados com o mês anterior. No começo de cada mês, o app avisa que o relatório do mês que passou está pronto.</p>
           <p><strong>🎉 Recados de incentivo:</strong> no fim de uma sessão pode aparecer um recado quando acontece algo novo: uma sequência de dias (3, 7, 14, 30…), palavras aprendidas (10, 50, 100…), palavras na bagagem, km rodados, uma semana melhor que a anterior ou o relatório do mês. No máximo um por sessão, e cada recado aparece uma vez só.</p>
         </details>
         <details>
