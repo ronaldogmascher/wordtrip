@@ -27,7 +27,7 @@ const TIPS = [
   {
     icon: '👂',
     title: 'Aprenda a ouvir os sons do inglês',
-    text: 'O inglês tem sons que não existem no português, e quem não os ouve também não consegue falá-los. Faça a Trilha de IPA no camping, na Autoescola: são poucos minutos por dia, e depois disso você vai entender o IPA de cada card (as letras entre barras, como /ʃɪp/) e perceber a diferença entre "ship" e "sheep".',
+    text: 'O inglês tem sons que não existem no português, e quem não os ouve também não consegue falá-los. Faça a Trilha de IPA (Alfabeto Fonético Internacional) no camping, na Autoescola: são poucos minutos por dia, e depois disso você vai entender o IPA de cada card (as letras entre barras, como /ʃɪp/) e perceber a diferença entre "ship" e "sheep".',
   },
   {
     icon: '🤝',
@@ -52,7 +52,7 @@ const TIPS = [
   {
     icon: '🛡️',
     title: 'Renove o seguro do motorhome',
-    text: 'Salve um backup de vez em quando em Ajustes. Seu progresso fica só no aparelho, e o seguro garante que nada se perde se o celular quebrar ou for trocado.',
+    text: 'Salve um backup de vez em quando em Ajustes. Seu progresso fica no aparelho, e o seguro garante que nada se perde se o celular quebrar ou for trocado. Depois do chefão da sua cidade, dá para ligar também a sincronização com o Google Drive: a viagem fica guardada na sua conta e segue com você no celular e no computador.',
   },
 ]
 
