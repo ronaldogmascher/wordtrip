@@ -142,7 +142,7 @@ export function lastWeek(days: StudyDay[], now: Date): { km: number; minutes: nu
   }
 }
 
-export type CalendarStatus = 'done' | 'spare' | 'missed' | 'today' | 'future' | 'before'
+export type CalendarStatus = 'done' | 'spare' | 'camp' | 'missed' | 'today' | 'future' | 'before'
 
 export interface CalendarDay {
   date: string
@@ -150,12 +150,13 @@ export interface CalendarDay {
   status: CalendarStatus
 }
 
-function dayStatuses(days: StudyDay[], covered: Set<string>, now: Date) {
+function dayStatuses(days: StudyDay[], covered: Set<string>, now: Date, camp: Set<string> = new Set()) {
   const studied = new Set(days.filter(isStudyDay).map((d) => d.date))
   const first = [...studied].sort()[0]
   const today = localDate(now)
   return (date: string): CalendarStatus => {
     if (studied.has(date)) return 'done'
+    if (camp.has(date)) return 'camp'
     if (covered.has(date)) return 'spare'
     if (date === today) return 'today'
     if (date > today) return 'future'
@@ -169,8 +170,8 @@ function dayStatuses(days: StudyDay[], covered: Set<string>, now: Date) {
  * Sunday (null = padding). Days before the first study day are 'before', so a new traveler sees
  * no red flags.
  */
-export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date, offset = 0): (CalendarDay | null)[][] {
-  const statusOf = dayStatuses(days, covered, now)
+export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date, offset = 0, camp?: Set<string>): (CalendarDay | null)[][] {
+  const statusOf = dayStatuses(days, covered, now, camp)
   const year = now.getFullYear()
   const month = now.getMonth() + offset
   const length = new Date(year, month + 1, 0).getDate()
@@ -184,8 +185,8 @@ export function monthCalendar(days: StudyDay[], covered: Set<string>, now: Date,
 }
 
 /** This week, Sunday to Saturday (it may cross into another month). */
-export function weekCalendar(days: StudyDay[], covered: Set<string>, now: Date): CalendarDay[] {
-  const statusOf = dayStatuses(days, covered, now)
+export function weekCalendar(days: StudyDay[], covered: Set<string>, now: Date, camp?: Set<string>): CalendarDay[] {
+  const statusOf = dayStatuses(days, covered, now, camp)
   const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i)

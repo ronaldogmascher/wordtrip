@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
 import ShareButton from '../components/ShareButton.tsx'
+import CampStop from '../components/CampStop.tsx'
+import MonthlyReports from '../components/MonthlyReports.tsx'
 import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
@@ -13,7 +15,7 @@ import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
 import { placementBonus } from '../game/placement.ts'
-import { coveredDates, sparesLeft } from '../game/shop.ts'
+import { coveredDates, sparesLeft, sparesUsed } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
 import { LIGHTS } from '../study/lights.ts'
@@ -39,10 +41,10 @@ export default function Dashboard() {
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), bonus: placementBonus(bosses), covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), bonus: placementBonus(bosses), covered: coveredDates(purchases), usedSpares: sparesUsed(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, city, route, tests, bonus, covered, spares, now } = data
+  const { cards, reviews, days, ipaCards, city, route, tests, bonus, covered, usedSpares, spares, now } = data
   const inARow = streak(days, now, covered)
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
@@ -87,12 +89,15 @@ export default function Dashboard() {
               <div className="stat-tile"><span className="stat-number">{studiedDays}</span><span>dias de estudo</span></div>
               <div className="stat-tile"><span className="stat-number">{duration(totalSeconds)}</span><span>no total</span></div>
             </div>
-            <p className="muted">🛣️ {km} km rodados · nível {level} · 🛞 {spares} {spares === 1 ? 'estepe' : 'estepes'} no motorhome{covered.size > 0 && ` (${covered.size} já ${covered.size === 1 ? 'usado' : 'usados'})`}</p>
+            <p className="muted">🛣️ {km} km rodados · nível {level} · 🛞 {spares} {spares === 1 ? 'estepe' : 'estepes'} no motorhome{usedSpares > 0 && ` (${usedSpares} já ${usedSpares === 1 ? 'usado' : 'usados'})`}</p>
             <ShareButton
               card={weeklyCard({ city: city.name, streak: inARow, learned: counts.learned, ...lastWeek(days, now) })}
               label="📤 Compartilhar o resumo da semana"
             />
           </div>
+
+          <CampStop />
+          <MonthlyReports />
 
           <div className="card">
             <h2>⏱️ Tempo de estudo</h2>

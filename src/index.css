@@ -602,3 +602,13 @@ button.recording { border-color: var(--red); color: var(--red); }
    caption spreads its few words across the line. */
 .trail-stop, .trail-landmark { text-align: left; hyphens: manual; }
 .dictation-label { margin: 8px 0 0; font-size: 0.85rem; text-align: left; }
+.day-camp { border-color: var(--green); }
+.camp-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; } .camp-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.cheer { text-align: center; }
+.cheer .cheer-icon { font-size: 3rem; margin: 0; text-align: center; }
+.cheer .row { justify-content: center; }
+.report-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.report-list li { text-align: left; }
+.delta { font-size: 0.85rem; }
+.delta.up { color: var(--green); }
+.delta.down { color: var(--muted); }

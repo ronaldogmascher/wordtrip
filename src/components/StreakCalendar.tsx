@@ -3,14 +3,15 @@ import { useState } from 'react'
 import { db, isStudyDay, STREAK_MIN_SECONDS, STREAK_RULE_FROM } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
 import { coveredDates, sparesLeft } from '../game/shop.ts'
+import { campDates } from '../game/vacation.ts'
 import { monthCalendar, streak, weekCalendar, type CalendarDay, type CalendarStatus } from '../game/stats.ts'
 
 // The streak calendar on the home screen: this week's days with a flag each. Tapping it opens
 // the whole month, with arrows to look at earlier months.
 
-const ICON: Record<CalendarStatus, string> = { done: '🏁', spare: '🛞', missed: '🚩', today: '', future: '', before: '' }
+const ICON: Record<CalendarStatus, string> = { done: '🏁', spare: '🛞', camp: '⛺', missed: '🚩', today: '', future: '', before: '' }
 const LABEL: Record<CalendarStatus, string> = {
-  done: 'estudou', spare: 'salvo pelo estepe', missed: 'sem estudo', today: 'hoje', future: '', before: '',
+  done: 'estudou', spare: 'salvo pelo estepe', camp: 'parada para acampar', missed: 'sem estudo', today: 'hoje', future: '', before: '',
 }
 const WEEK = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 
@@ -29,10 +30,10 @@ export default function StreakCalendar() {
   const [offset, setOffset] = useState(0)
   const data = useLiveQuery(async () => {
     const [days, purchases] = await Promise.all([db.days.toArray(), db.purchases.toArray()])
-    return { days, covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { days, covered: coveredDates(purchases), camp: campDates(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return null
-  const { days, covered, spares, now } = data
+  const { days, covered, camp, spares, now } = data
   const inARow = streak(days, now, covered)
   const shown = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const longMonth = shown.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
@@ -41,7 +42,7 @@ export default function StreakCalendar() {
   const todayRecord = days.find((d) => d.date === today) ?? { date: today, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
   const todayCounts = isStudyDay(todayRecord)
   const minutesLeft = Math.max(1, Math.ceil((STREAK_MIN_SECONDS - todayRecord.activeSeconds) / 60))
-  const cells: (CalendarDay | null)[] = open ? monthCalendar(days, covered, now, offset).flat() : weekCalendar(days, covered, now)
+  const cells: (CalendarDay | null)[] = open ? monthCalendar(days, covered, now, offset, camp).flat() : weekCalendar(days, covered, now, camp)
 
   return (
     <div className="card streak-calendar">
@@ -63,7 +64,7 @@ export default function StreakCalendar() {
       {today >= STREAK_RULE_FROM && (todayCounts
         ? <p className="streak-today ok">✅ Ofensiva de hoje garantida!</p>
         : <p className="streak-today">⏳ Para garantir a ofensiva de hoje: termine a Sessão do dia ou estude mais <strong>{minutesLeft} min</strong>.</p>)}
-      {open && <p className="muted calendar-legend">🏁 estudou · 🛞 salvo pelo estepe · 🚩 sem estudo. Estepes guardados: {spares}. O dia vale quando você termina a Sessão do dia ou soma {STREAK_MIN_SECONDS / 60} minutos de estudo ativo (cards, Autoescola, IPA, gramática, ditado, Oficina e chefões).</p>}
+      {open && <p className="muted calendar-legend">🏁 estudou · 🛞 salvo pelo estepe · ⛺ parada para acampar · 🚩 sem estudo. Estepes guardados: {spares}. O dia vale quando você termina a Sessão do dia ou soma {STREAK_MIN_SECONDS / 60} minutos de estudo ativo (cards, Autoescola, IPA, gramática, ditado, Oficina e chefões).</p>}
     </div>
   )
 }

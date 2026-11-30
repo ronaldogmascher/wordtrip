@@ -9,6 +9,7 @@ import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
 import { markSessionDone } from '../study/practice.ts'
+import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
@@ -99,6 +100,7 @@ export default function Study() {
     return (
       <section className="screen">
         <h1>Sessão concluída! 🚐</h1>
+        <CheerPopup />
         <div className="card">
           <p><strong>{queue.length}</strong> cards estudados</p>
           <p><strong>+{xp} km</strong> rodados nesta sessão 🚐</p>

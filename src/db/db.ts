@@ -45,6 +45,8 @@ export interface Settings {
   backupReminderDays: number
   /** When the last backup file was saved (or restored). */
   lastBackupAt?: Date
+  /** Motivational pop-ups already shown (ids like `streak:7`), so each one appears once. */
+  cheersShown?: string[]
   /** Modo iniciante: the definition's translation comes open on every card, with no penalty. */
   beginnerMode: boolean
 }
