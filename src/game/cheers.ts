@@ -1,6 +1,6 @@
 import type { StudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
-import { CAMP_STOP } from './vacation.ts'
+import { HOTEL } from './vacation.ts'
 
 // Motivational pop-ups: at most one, at the end of a study session, and only for something new —
 // a milestone reached, a better week than the last one, or last month's report being ready. Each
@@ -64,9 +64,7 @@ export function pickCheer(s: CheerStats, shown: Set<string>): Cheer | null {
   if (streak) {
     candidates.push({
       id: `streak:${streak}`, icon: '🔥', title: `${streak} dias seguidos!`,
-      text: streak === CAMP_STOP.unlockStreak
-        ? `Um mês inteiro na estrada sem parar. Você ganhou a ${CAMP_STOP.icon} ${CAMP_STOP.name}: ${CAMP_STOP.daysPerSemester} dias de férias por semestre que não quebram a sequência. Agende no Dashboard.`
-        : `A constância é o que faz as palavras ficarem. Continue assim: um pouco todo dia vale mais que muito de vez em quando.`,
+      text: `A constância é o que faz as palavras ficarem. Continue assim: um pouco todo dia vale mais que muito de vez em quando. E a cada ${HOTEL.earnEveryDays / 7} semanas seguidas você ganha um dia de folga no ${HOTEL.icon} hotel.`,
     })
   }
   const learned = reached(s.learned, LEARNED)

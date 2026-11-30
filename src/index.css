@@ -471,6 +471,8 @@ details.leg[open] > summary { margin-bottom: 12px; }
   border-radius: 12px; padding: 12px; margin: 8px 0 12px; }
 .calendar-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px;
   background: none; border: 0; padding: 0 0 10px; color: var(--text); font-size: 1.05rem; cursor: pointer; text-align: left; }
+.calendar-top { display: flex; align-items: flex-start; gap: 4px; }
+.calendar-top .calendar-toggle { flex: 1; }
 .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .calendar-nav button { padding: 4px 14px; }
 .calendar-nav .calendar-month { margin: 0; font-weight: 600; }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { InfoIcon } from './Info.tsx'
 import { savedToken, syncAvailable } from '../sync/drive.ts'
 import { disconnect, syncNow, syncResultText } from '../sync/sync.ts'
 import { useSyncState } from '../sync/useSync.ts'
@@ -35,7 +36,7 @@ export default function SyncCard({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="card settings-group sync-card">
-      <h2>☁️ Sincronizar com o Google Drive</h2>
+      <h2>☁️ Sincronizar com o Google Drive{compact && <> <InfoIcon>Este aviso aparece quando o Google pede um toque para continuar sincronizando, ou quando este aparelho e o Drive mudaram ao mesmo tempo e você precisa escolher qual viagem fica.</InfoIcon></>}</h2>
       {!compact && (
         <p className="muted">Guarda a sua viagem no seu próprio Google Drive, numa pasta escondida que só o WordTrip enxerga, e deixa o celular e o computador iguais. O app sincroniza sozinho ao abrir e ao sair; de vez em quando o Google pede para você tocar em sincronizar de novo.</p>
       )}

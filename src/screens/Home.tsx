@@ -13,13 +13,13 @@ import { phases } from '../content/index.ts'
 import { db, getSettings, type BossAttempt, type EnglishLevel } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
 import { routeCities } from '../game/route.ts'
-import { currentPlacementLeg, placementBonus, placementId, placementState } from '../game/placement.ts'
+import { currentPlacementLeg, PLACEMENT_BONUS, PLACEMENT_TRIES, placementBonus, placementId, placementState } from '../game/placement.ts'
 import { citiesA1, citiesA2 } from '../content/en/journey.ts'
 import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
 import { backupDue } from '../db/backup.ts'
 import { levelOf, routeProgress, totalKm } from '../game/progress.ts'
-import { fmt, fuelLeft, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
+import { fmt, fuelBonus, fuelLeft, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 import { pickWeakWords, workshopReason, type WorkshopReason } from '../workshop/workshop.ts'
 import { dayPlan, localDate } from '../study/session.ts'
 
@@ -46,7 +46,7 @@ export default function Home() {
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases, bonus), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses, now)), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: placementOffer(profile?.level, bosses),
       insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now),
@@ -66,6 +66,11 @@ export default function Home() {
         </p>
         {trip && (
           <div className="trip-stats">
+            <Info label={<>🎓 {trip.needsLicense ? 'Autoescola' : trip.current?.city.cefr ?? 'B2'}</>}>
+              <strong>Em que nível você está.</strong> {trip.needsLicense
+                ? 'Você ainda está na Autoescola: passe na prova da CNH para pegar a estrada no trecho A1.'
+                : `Você está no trecho ${trip.current?.city.cefr ?? 'B2'} da viagem. A1 e A2 são o básico (Brasil e América do Sul), B1 é o intermediário e B2 a meta final, já perto de Nova York.`}
+            </Info>
             <Info label={<>🛣️ {trip.km} km</>}>
               <strong>Quilômetros rodados.</strong> Cada card respondido faz o motorhome andar: quanto melhor a resposta, mais km. Os km nunca diminuem e definem o seu nível.
             </Info>
@@ -86,7 +91,7 @@ export default function Home() {
 
       {pendingDuel() && (
         <div className="card boss-invite">
-          <h2>⚔️ Tem um duelo esperando por você!</h2>
+          <h2>⚔️ Tem um duelo esperando por você! <InfoIcon>Um amigo mandou um desafio por link. Você responde às mesmas palavras e o app compara os resultados.</InfoIcon></h2>
           <p>Você abriu o link de um desafio antes de montar o seu motorhome. Agora é a sua vez de responder.</p>
           <Link className="button primary" to={pendingDuel() ?? '/caravana'} onClick={clearPendingDuel}>Ver o desafio</Link>
         </div>
@@ -96,21 +101,12 @@ export default function Home() {
 
       {trip?.needsLicense && (
         <div className="card school-gate">
-          <h2>🚗 Primeiro, a Autoescola</h2>
+          <h2>🚗 Primeiro, a Autoescola <InfoIcon>Todo viajante começa aqui. A prova da CNH confirma que você tem o básico para entender os cards; passando, o mapa e as cidades abrem.</InfoIcon></h2>
           <p>Antes de pegar a estrada, tire a sua carteira de motorista: faça as aulas iniciais (alfabeto, cumprimentos, números…) e passe na prova da CNH. Aí o mapa e a primeira cidade abrem.</p>
           <Link className="button primary" to="/autoescola">Ir para a Autoescola</Link>
         </div>
       )}
 
-      {trip?.offerPlacement && (
-        <div className="card school-gate">
-          <h2>📝 Prova de nivelamento</h2>
-          <p>{trip.offerPlacement === 'A1'
-            ? 'Já sabe o básico? Passe na prova do trecho A1 e as cidades do Brasil ficam concluídas. São 2 tentativas. Antes, vale fazer alguns exercícios das cidades do Brasil para pegar o jeito do app.'
-            : 'Vai bem no A2? Passe na prova do trecho A2 e as cidades da América do Sul ficam concluídas, abrindo o B1. São 2 tentativas.'}</p>
-          <Link className="button primary" to="/nivelamento">Fazer a prova</Link>
-        </div>
-      )}
 
       {!trip?.needsLicense && <div className="card">
         <h2>Plano de hoje <InfoIcon>As <strong>revisões</strong> são palavras que já viu e que o app calculou que está na hora de relembrar, antes de esquecer. As <strong>novas</strong> são as próximas palavras da cidade atual, até o limite diário dos Ajustes. A "Sessão do dia" mistura as duas: uma nova a cada quatro revisões.</InfoIcon></h2>
@@ -162,7 +158,7 @@ export default function Home() {
 
       {trip?.bossNow && trip.current && (
         <div className="card boss-invite">
-          <h2>⚔️ O chefão de {trip.current.city.name} apareceu!</h2>
+          <h2>⚔️ O chefão de {trip.current.city.name} apareceu! <InfoIcon>Cada cidade termina num chefão: uma prova com as palavras dela. Passa com 70% e o placar só aparece no fim. Começou, valeu: sair conta como tentativa.</InfoIcon></h2>
           <p>Você já domina {Math.round(trip.current.share * 100)}% das palavras da cidade. Vença o chefão para seguir viagem.</p>
           {featuresOpenedBy(trip.current.city.phaseId).length > 0 && (
             <p>🎁 Vencendo, o motorhome ganha: {featuresOpenedBy(trip.current.city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}.</p>
@@ -171,12 +167,22 @@ export default function Home() {
         </div>
       )}
 
+      {trip?.offerPlacement && (
+        <div className="card school-gate">
+          <h2>📝 Prova de nivelamento <InfoIcon>Uma prova para quem já sabe inglês pular trechos. Começou, valeu: sair conta como tentativa. São {PLACEMENT_TRIES} tentativas, com espera crescente entre elas. Passando, as cidades do trecho ficam concluídas e você ganha km e ⛽ de bônus.</InfoIcon></h2>
+          <p>{trip.offerPlacement === 'A1'
+            ? `Já sabe o básico? Passe na prova do trecho A1, as cidades do Brasil ficam concluídas e você ganha ${fmt(PLACEMENT_BONUS.A1)} km e ⛽ de bônus. Antes, vale fazer alguns exercícios das cidades do Brasil para pegar o jeito do app.`
+            : `Vai bem no A2? Passe na prova do trecho A2, as cidades da América do Sul ficam concluídas, o B1 abre e você ganha ${fmt(PLACEMENT_BONUS.A2)} km e ⛽ de bônus.`}</p>
+          <Link className="button primary" to="/nivelamento">Fazer a prova</Link>
+        </div>
+      )}
+
       <SyncCard compact />
       <InstallTip />
 
       {trip?.insuranceDue && (
         <div className="card insurance-invite">
-          <h2>🛡️ Hora de renovar o seguro do motorhome</h2>
+          <h2>🛡️ Hora de renovar o seguro do motorhome <InfoIcon>O seguro é um arquivo de backup com todo o seu progresso. Guarde-o fora do celular (Drive, e-mail) para recuperar a viagem se trocar ou perder o aparelho.</InfoIcon></h2>
           <p>Salve um arquivo com o seu progresso para não perder nada se algo acontecer com o celular.</p>
           <Link className="button primary" to="/ajustes">Ir para o seguro</Link>
         </div>
@@ -186,7 +192,7 @@ export default function Home() {
 
       {trip && featureStatus('shop', trip.panel, dev) !== 'hidden' && (
         <div className={`card ${featureStatus('shop', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>
-          <h2>🏪 Parada no posto</h2>
+          <h2>🏪 Parada no posto <InfoIcon>A lojinha onde o combustível ganho estudando vira pacotes de palavras de outros temas e estepes. Dicas e tradução nunca custam combustível.</InfoIcon></h2>
           <p className="muted">Gaste o seu combustível em pacotes de palavras de outros temas (esportes, música, roupas…) e em estepes para a sequência. Você tem ⛽ {fmt(trip.fuel)}.</p>
           <FeatureLink id="shop" label="🏪 Entrar na lojinha" />
         </div>
@@ -194,14 +200,14 @@ export default function Home() {
 
       {trip && featureStatus('caravan', trip.panel, dev) !== 'hidden' && (
         <div className={`card ${featureStatus('caravan', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>
-          <h2>🚐 Caravana</h2>
+          <h2>🚐 Caravana <InfoIcon>A parte social: desafio da semana, duelo por link e convite para os amigos. Nada sai do seu celular sem você tocar em compartilhar.</InfoIcon></h2>
           <p className="muted">Estude com os amigos: desafio da semana, duelo por link e um convite pronto para o grupo do WhatsApp.</p>
           <FeatureLink id="caravan" label="🚐 Ir para a caravana" />
         </div>
       )}
 
       <div className="card">
-        <h2>🚦 Como ler o semáforo</h2>
+        <h2>🚦 Como ler o semáforo <InfoIcon>Cada palavra tem uma cor: vermelho é descobrindo (nova ou esquecida), amarelo é aprendendo (revisões de 1 a 20 dias) e verde é aprendida (21 dias ou mais).</InfoIcon></h2>
         <TrafficLight />
         <p><Link to="/manual">📘 Como funciona o WordTrip</Link></p>
       </div>
@@ -218,7 +224,7 @@ const INVITE: Record<WorkshopReason, string> = {
 function WorkshopInvite({ reason }: { reason: WorkshopReason }) {
   return (
     <div className="card workshop-invite">
-      <h2>🔧 Parada na Oficina</h2>
+      <h2>🔧 Parada na Oficina <InfoIcon>A Oficina junta as palavras que você mais erra e faz um treino rápido só com elas, sem mexer no calendário de revisões.</InfoIcon></h2>
       <p>{INVITE[reason]}</p>
       <Link className="button primary" to="/oficina">Ir para a Oficina</Link>
     </div>

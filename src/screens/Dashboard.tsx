@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
 import ShareButton from '../components/ShareButton.tsx'
-import CampStop from '../components/CampStop.tsx'
+import HotelStay from '../components/HotelStay.tsx'
 import MonthlyReports from '../components/MonthlyReports.tsx'
 import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
@@ -96,7 +96,7 @@ export default function Dashboard() {
             />
           </div>
 
-          <CampStop />
+          <HotelStay />
           <MonthlyReports />
 
           <div className="card">

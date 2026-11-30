@@ -1,30 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { campDaysLeft, campRange, checkCamp, semesterOf, upcomingCamp } from './vacation.ts'
+import { checkHotel, HOTEL, hotelFuel, hotelLedger, hotelRange } from './vacation.ts'
+import { localDate } from '../study/session.ts'
 
-const now = new Date(2026, 10, 30, 10)
-const camp = (date: string) => ({ itemId: 'camp-stop', cost: 0, at: now, usedFor: date })
+const start = new Date(2026, 0, 1, 10)
+const dateAt = (i: number) => localDate(new Date(2026, 0, 1 + i))
+const studyDays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => ({ date: dateAt(from + i), activeSeconds: 900, cardsReviewed: 20, newCards: 5, xp: 50, sessionDone: true }))
+const use = (i: number, on: number) => ({ itemId: HOTEL.id, cost: 0, at: new Date(2026, 0, 1 + i, 9), usedFor: dateAt(on) })
 
-describe('camp stop (vacation)', () => {
-  it('splits the year in two semesters', () => {
-    expect(semesterOf('2026-06-30')).toBe('2026-1')
-    expect(semesterOf('2026-07-01')).toBe('2026-2')
+describe('Descanso no hotel', () => {
+  it('earns one day every 28 days in a row', () => {
+    const at = (i: number) => new Date(2026, 0, 1 + i, 20)
+    expect(hotelLedger(studyDays(0, 27), [], new Set(), at(26))).toMatchObject({ balance: 0, nextIn: 1 })
+    expect(hotelLedger(studyDays(0, 28), [], new Set(), at(27))).toMatchObject({ balance: 1, nextIn: 28 })
+    expect(hotelLedger(studyDays(0, 56), [], new Set(), at(55)).balance).toBe(2)
   })
-  it('lists days in a row across months', () => {
-    expect(campRange('2026-11-29', 3)).toEqual(['2026-11-29', '2026-11-30', '2026-12-01'])
+  it('starts the count again after a missed day', () => {
+    const days = [...studyDays(0, 20), ...studyDays(21, 49)]
+    expect(hotelLedger(days, [], new Set(), new Date(2026, 0, 49, 20)).balance).toBe(1)
   })
-  it('needs a 30-day streak and a start from tomorrow on', () => {
-    expect(checkCamp('2026-12-05', 3, 29, [], now)).toBe('locked')
-    expect(checkCamp('2026-11-30', 3, 30, [], now)).toBe('too-soon')
-    expect(checkCamp('2026-12-01', 3, 30, [], now)).toBe('ok')
+  it('holds at most 7 days', () => {
+    expect(hotelLedger(studyDays(0, 28 * 9), [], new Set(), new Date(2026, 0, 28 * 9, 20)).balance).toBe(7)
   })
-  it('gives 7 days per semester and no day twice', () => {
-    const used = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'].map(camp)
-    expect(campDaysLeft(used, '2026-12-20')).toBe(2)
-    expect(checkCamp('2026-12-10', 3, 40, used, now)).toBe('too-many')
-    expect(checkCamp('2026-12-10', 2, 40, used, now)).toBe('ok')
-    expect(checkCamp('2026-12-05', 1, 40, used, now)).toBe('taken')
-    // A new semester starts with 7 days again.
-    expect(checkCamp('2026-12-30', 4, 40, used, now)).toBe('ok')
-    expect(upcomingCamp([camp('2026-11-20'), ...used], now)).toHaveLength(5)
+  it('spends a day for each day off', () => {
+    const covered = new Set([dateAt(30)])
+    expect(hotelLedger(studyDays(0, 30), [use(29, 30)], covered, new Date(2026, 0, 30, 20)).balance).toBe(0)
+  })
+  it('turns days not used in 6 months into fuel', () => {
+    const ledger = hotelLedger(studyDays(0, 28), [], new Set(), new Date(2026, 8, 1))
+    expect(ledger).toMatchObject({ balance: 0, expired: 1 })
+    expect(hotelFuel(ledger)).toBe(500)
+  })
+  it('checks a new booking', () => {
+    expect(checkHotel('2026-01-05', 1, 0, [], start)).toBe('none')
+    expect(checkHotel('2026-01-01', 1, 2, [], start)).toBe('too-soon')
+    expect(checkHotel('2026-01-05', 3, 2, [], start)).toBe('too-many')
+    expect(checkHotel('2026-01-05', 2, 2, [use(0, 5)], start)).toBe('taken')
+    expect(checkHotel('2026-01-05', 2, 2, [], start)).toBe('ok')
+    expect(hotelRange('2026-01-31', 2)).toEqual(['2026-01-31', '2026-02-01'])
   })
 })
