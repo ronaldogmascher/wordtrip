@@ -23,7 +23,7 @@ export default function Garage() {
         <p>O motorhome começa com um painel simples e ganha uma peça nova a cada conquista: a CNH e os chefões das cidades. Assim você foca no seu nível agora, sem um monte de botões de uma vez.</p>
         <p><strong>{open} de {FEATURES.length}</strong> peças instaladas.</p>
       </div>
-      <div className="card">
+      <Fold title="🎛️ Peças do painel" open>
         <ul className="garage-list">
           {FEATURES.map((f) => {
             const status = featureStatus(f, trip, dev)
@@ -39,7 +39,7 @@ export default function Garage() {
             )
           })}
         </ul>
-      </div>
+      </Fold>
       <Fold title="🏕️ Etapas da trilha de IPA">
         <p className="muted">A trilha de pronúncia acompanha a viagem, para o aprendizado ficar equilibrado.</p>
         <ul className="garage-list">
