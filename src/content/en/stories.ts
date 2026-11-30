@@ -257,4 +257,25 @@ export const STORIES: Record<string, CityStory> = {
       en: 'The Overseas Highway links Miami to Key West across about 180 kilometers of islands and bridges; the most famous one, the Seven Mile Bridge, runs for almost 11 kilometers over the sea. In Key West, roosters and hens walk freely in the streets, and dozens of cats live in Ernest Hemingway’s house, many of them with six toes on their paws.',
     },
   },
+  'en:b1:12': {
+    boss: { name: 'Gloria, a avó que ama montanha-russa', icon: '👵🏼', about: 'Aos 75 anos, ela tem passe anual de todos os parques e já andou em cada montanha-russa de Orlando dezenas de vezes. Só deixa seguir viagem quem conta para ela, em inglês, sobre os brinquedos, a magia dos parques e a Orlando de verdade, com os lagos e as tempestades de verão.' },
+    curiosity: {
+      pt: 'Antes dos parques temáticos, Orlando era uma cidadezinha cercada de laranjais. Hoje recebe mais de 70 milhões de visitantes por ano, mais do que qualquer outra cidade dos Estados Unidos. No verão, quase toda tarde cai uma tempestade com raios, e os brinquedos ao ar livre fecham até ela passar.',
+      en: 'Before the theme parks, Orlando was a small town surrounded by orange groves. Today it welcomes more than 70 million visitors a year, more than any other city in the United States. In summer, a thunderstorm with lightning comes almost every afternoon, and the outdoor rides close until it passes.',
+    },
+  },
+  'en:b1:13': {
+    boss: { name: 'Ruby Mae, a rainha do country', icon: '👩🏼‍🎤', about: 'Ela chegou a Nashville aos 18 anos com uma mala e um violão, tocou na rua por gorjeta e virou estrela. Só deixa seguir viagem quem conversa com ela em inglês sobre a vida de músico, os instrumentos do country e as roupas de brilho de palco.' },
+    curiosity: {
+      pt: 'Nashville é chamada de Music City: o programa de rádio Grand Ole Opry vai ao ar de lá desde 1925, e nos bares da Broadway tem música ao vivo de graça desde as dez da manhã. A cidade também tem uma réplica em tamanho real do Partenon de Atenas, construída em 1897.',
+      en: 'Nashville is called Music City: the Grand Ole Opry radio show has been on the air from there since 1925, and the bars on Broadway have free live music from ten in the morning. The city also has a full-size replica of the Parthenon in Athens, built in 1897.',
+    },
+  },
+  'en:b1:14': {
+    boss: { name: 'Vince, o sósia do Elvis', icon: '🕺🏻', about: 'De macacão branco, costeletas e óculos escuros, ele imita o Rei do Rock na porta dos estúdios de Memphis há trinta anos. Só deixa seguir viagem quem conversa com ele em inglês sobre o rock, Graceland e a história dos direitos civis.' },
+    curiosity: {
+      pt: 'Memphis é chamada de berço do rock: foi num estudiozinho da cidade que Elvis Presley gravou a primeira música, em 1954. A cidade também guarda o Lorraine Motel, onde Martin Luther King Jr. foi assassinado em 1968, hoje o Museu Nacional dos Direitos Civis. E num hotel do centro, patos descem de elevador todo dia às 11h e andam num tapete vermelho até o chafariz.',
+      en: 'Memphis is called the birthplace of rock and roll: in a tiny studio in the city, Elvis Presley recorded his first song in 1954. The city is also home to the Lorraine Motel, where Martin Luther King Jr. was assassinated in 1968, now the National Civil Rights Museum. And in a downtown hotel, ducks ride the elevator every day at 11 a.m. and walk on a red carpet to the fountain.',
+    },
+  },
 }
