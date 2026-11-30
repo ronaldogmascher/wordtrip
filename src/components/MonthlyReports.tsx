@@ -1,3 +1,4 @@
+import Fold from './Fold.tsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db.ts'
 import { monthName } from '../game/cheers.ts'
@@ -37,8 +38,7 @@ export default function MonthlyReports() {
   })
   if (!data || data.length === 0) return null
   return (
-    <div className="card manual">
-      <h2>🗓️ Relatórios do mês</h2>
+    <Fold title="🗓️ Relatórios do mês" className="manual">
       <p className="muted">Um resumo de cada mês, comparado com o mês anterior (▲ a mais, ▼ a menos).</p>
       {data.map((r, i) => (
         <details key={r.month} open={i === 0}>
@@ -46,6 +46,6 @@ export default function MonthlyReports() {
           <Report r={r} prev={data[i + 1]} />
         </details>
       ))}
-    </div>
+    </Fold>
   )
 }

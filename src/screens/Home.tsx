@@ -152,6 +152,7 @@ export default function Home() {
           <FeatureLink id="grammar" />
           <FeatureLink id="dictation" />
           <FeatureLink id="workshop" />
+          {trip && !trip.needsLicense && <Link className="button" to="/hotel">🏨 Descanso</Link>}
         </div>
         {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>
