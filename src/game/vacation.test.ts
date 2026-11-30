@@ -8,25 +8,26 @@ const studyDays = (from: number, to: number) => Array.from({ length: to - from }
 const use = (i: number, on: number) => ({ itemId: HOTEL.id, cost: 0, at: new Date(2026, 0, 1 + i, 9), usedFor: dateAt(on) })
 
 describe('Descanso no hotel', () => {
-  it('earns one day every 28 days in a row', () => {
+  const E = HOTEL.earnEveryDays
+  it(`earns one day every ${HOTEL.earnEveryDays} days in a row`, () => {
     const at = (i: number) => new Date(2026, 0, 1 + i, 20)
-    expect(hotelLedger(studyDays(0, 27), [], new Set(), at(26))).toMatchObject({ balance: 0, nextIn: 1 })
-    expect(hotelLedger(studyDays(0, 28), [], new Set(), at(27))).toMatchObject({ balance: 1, nextIn: 28 })
-    expect(hotelLedger(studyDays(0, 56), [], new Set(), at(55)).balance).toBe(2)
+    expect(hotelLedger(studyDays(0, E - 1), [], new Set(), at(E - 2))).toMatchObject({ balance: 0, nextIn: 1 })
+    expect(hotelLedger(studyDays(0, E), [], new Set(), at(E - 1))).toMatchObject({ balance: 1, nextIn: E })
+    expect(hotelLedger(studyDays(0, 2 * E), [], new Set(), at(2 * E - 1)).balance).toBe(2)
   })
   it('starts the count again after a missed day', () => {
-    const days = [...studyDays(0, 20), ...studyDays(21, 49)]
-    expect(hotelLedger(days, [], new Set(), new Date(2026, 0, 49, 20)).balance).toBe(1)
+    const days = [...studyDays(0, E + 6), ...studyDays(E + 7, 2 * E + 7)]
+    expect(hotelLedger(days, [], new Set(), new Date(2026, 0, 2 * E + 7, 20)).balance).toBe(2)
   })
   it('holds at most 7 days', () => {
-    expect(hotelLedger(studyDays(0, 28 * 9), [], new Set(), new Date(2026, 0, 28 * 9, 20)).balance).toBe(7)
+    expect(hotelLedger(studyDays(0, E * 9), [], new Set(), new Date(2026, 0, E * 9, 20)).balance).toBe(7)
   })
   it('spends a day for each day off', () => {
-    const covered = new Set([dateAt(30)])
-    expect(hotelLedger(studyDays(0, 30), [use(29, 30)], covered, new Date(2026, 0, 30, 20)).balance).toBe(0)
+    const covered = new Set([dateAt(E + 2)])
+    expect(hotelLedger(studyDays(0, E + 2), [use(E + 1, E + 2)], covered, new Date(2026, 0, E + 2, 20)).balance).toBe(0)
   })
   it('turns days not used in 6 months into fuel', () => {
-    const ledger = hotelLedger(studyDays(0, 28), [], new Set(), new Date(2026, 8, 1))
+    const ledger = hotelLedger(studyDays(0, E), [], new Set(), new Date(2026, 8, 1))
     expect(ledger).toMatchObject({ balance: 0, expired: 1 })
     expect(hotelFuel(ledger)).toBe(500)
   })

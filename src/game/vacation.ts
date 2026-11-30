@@ -11,7 +11,7 @@ export const HOTEL = {
   id: 'hotel-day',
   icon: '🏨',
   name: 'Descanso no hotel',
-  earnEveryDays: 28,
+  earnEveryDays: 14,
   maxDays: 7,
   expiresAfterDays: 182,
   fuelPerExpiredDay: 500,
