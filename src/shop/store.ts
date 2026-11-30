@@ -1,6 +1,7 @@
 import type { Pack } from '../content/types.ts'
 import { DICTATION_PACK_PRICE, type DictationPack } from '../dictation/packs.ts'
 import { db, type Purchase } from '../db/db.ts'
+import { placementBonus } from '../game/placement.ts'
 import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 
 // The shop's writes to the database: buying with ⛽ and using spare tires.
@@ -10,11 +11,11 @@ export type BuyResult = 'ok' | 'no-fuel' | 'owned' | 'full'
 async function buy(itemId: string, price: number, allowed: (purchases: Purchase[]) => BuyResult, free = false): Promise<BuyResult> {
   // Developer mode takes items for free, to test the packs.
   const cost = free ? 0 : price
-  return db.transaction('rw', db.purchases, db.days, async () => {
-    const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
+  return db.transaction('rw', db.purchases, db.days, db.bossAttempts, async () => {
+    const [purchases, days, attempts] = await Promise.all([db.purchases.toArray(), db.days.toArray(), db.bossAttempts.toArray()])
     const check = allowed(purchases)
     if (check !== 'ok') return check
-    if (fuelLeft(days, purchases) < cost) return 'no-fuel'
+    if (fuelLeft(days, purchases, placementBonus(attempts)) < cost) return 'no-fuel'
     await db.purchases.add({ itemId, cost, at: new Date() })
     return 'ok'
   })

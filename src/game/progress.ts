@@ -12,7 +12,8 @@ export const BOSS_READY_SHARE = 0.8
  * Km driven: every answer moves the motorhome (the same points the study screen gives, stored
  * as `xp` on each day). Km never goes down and sets the traveler's level.
  */
-export const totalKm = (days: StudyDay[]) => days.reduce((sum, d) => sum + d.xp, 0)
+/** Km driven: every study day's km plus any bonus (placement tests passed). */
+export const totalKm = (days: StudyDay[], bonus = 0) => days.reduce((sum, d) => sum + d.xp, bonus)
 
 /** Fuel: each km fills 1 ⛽; spending it (bonus trips, looks, streak insurance) comes later. */
 export const fuel = (km: number, spent = 0) => Math.max(0, km - spent)

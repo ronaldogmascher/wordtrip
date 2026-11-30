@@ -51,8 +51,8 @@ export const shelfOpen = (shelf: Shelf, currentLeg: Cefr) => LEVELS.indexOf(shel
 
 export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => sum + p.cost, 0)
 
-/** ⛽ left to spend: every km driven minus what was bought. */
-export const fuelLeft = (days: StudyDay[], purchases: Purchase[]) => fuel(totalKm(days), spentFuel(purchases))
+/** ⛽ left to spend: every km driven (bonus included) minus what was bought. */
+export const fuelLeft = (days: StudyDay[], purchases: Purchase[], bonus = 0) => fuel(totalKm(days, bonus), spentFuel(purchases))
 
 export const ownsPack = (packId: string, purchases: Purchase[]) => purchases.some((p) => p.itemId === packId)
 

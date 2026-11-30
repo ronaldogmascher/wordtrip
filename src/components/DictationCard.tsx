@@ -76,21 +76,26 @@ export default function DictationCard({ item, accent, soundEffects, onDone, slow
           <p className={`verdict ${check.accuracy >= 0.7 ? 'ok' : 'wrong'}`}>
             {check.accuracy === 1 ? '✔ Perfeito!' : `${check.right} de ${check.total} palavras certas`}
           </p>
-          <p className="dictation-words" aria-label="Correção palavra por palavra">
+          <p className="dictation-label muted">✍️ Você escreveu</p>
+          <p className="dictation-words" aria-label="O que você escreveu, palavra por palavra">
             {check.words.map((w, i) => (
-              <span key={i} className={`dict-word dict-${w.status}`}>
-                {w.status === 'wrong' && <s>{w.typed}</s>}
-                {w.status === 'extra' ? <s>{w.typed}</s> : w.expected}
-              </span>
+              w.status === 'missing'
+                ? <span key={i} className="dict-word dict-missing" aria-label="faltou uma palavra">…</span>
+                : <span key={i} className={`dict-word dict-${w.status}`}>{w.status === 'extra' ? <s>{w.typed}</s> : w.typed}</span>
             ))}
           </p>
+          <p className="dictation-label muted">✅ Frase correta</p>
+          <p className="dictation-words" aria-label="Frase correta, palavra por palavra">
+            {check.words.filter((w) => w.status !== 'extra').map((w, i) => (
+              <span key={i} className={`dict-word dict-${w.status}`}>{w.expected}</span>
+            ))}
+          </p>
+          {item.pt && <p><Flag country="BR" /> <span className="muted">{item.pt}</span></p>}
           <p className="muted dictation-legend">
             <span className="dict-word dict-ok">✔ certa</span> <span className="dict-word dict-typo">≈ quase</span>{' '}
             <span className="dict-word dict-wrong">✘ errada</span> <span className="dict-word dict-missing">… faltou</span>{' '}
             <span className="dict-word dict-extra">− <s>a mais</s></span>
           </p>
-          <p className="sentence">{item.text}</p>
-          {item.pt && <p><Flag country="BR" /> <span className="muted">{item.pt}</span></p>}
           <div className="sticky-action">
             <button className="primary" onClick={next}>Continuar</button>
           </div>

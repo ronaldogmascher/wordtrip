@@ -1,25 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import { phases } from '../content/index.ts'
 import { citiesA1 as cities, citiesA2 } from '../content/en/journey.ts'
-import { currentPlacementLeg, PLACEMENT_ID, placementId, placementNextTry, placementState, skippedCards } from './placement.ts'
+import { currentPlacementLeg, PLACEMENT_ID, placementBonus, placementId, placementNextTry, placementState, skippedCards } from './placement.ts'
 
 const now = new Date('2026-11-28T12:00:00Z')
 const attempt = (passed: boolean) => ({ phaseId: PLACEMENT_ID, at: now, correct: passed ? 45 : 20, total: 50, passed })
 
 describe('placement test', () => {
-  it('gives two tries in total', () => {
+  it('gives five tries in total', () => {
     expect(placementState([])).toBe('open')
     expect(placementState([attempt(false)])).toBe('open')
-    expect(placementState([attempt(false), attempt(false)])).toBe('used-up')
+    expect(placementState(Array(4).fill(attempt(false)))).toBe('open')
+    expect(placementState(Array(5).fill(attempt(false)))).toBe('used-up')
     expect(placementState([attempt(false), attempt(true)])).toBe('passed')
   })
-  it('opens the second try 24 hours after the first', () => {
+  it('spreads the tries out: right away, 1 day, 1 week, 1 month', () => {
+    const h = 3600_000
     expect(placementNextTry([], now)).toEqual(now)
-    const later = new Date(now.getTime() + 23 * 3600_000)
-    expect(placementNextTry([attempt(false)], later)!.getTime()).toBe(now.getTime() + 24 * 3600_000)
-    const dayAfter = new Date(now.getTime() + 25 * 3600_000)
-    expect(placementNextTry([attempt(false)], dayAfter)).toEqual(dayAfter)
-    expect(placementNextTry([attempt(false), attempt(false)], dayAfter)).toBeNull()
+    expect(placementNextTry([attempt(false)], now)).toEqual(now)
+    const two = [attempt(false), attempt(false)]
+    expect(placementNextTry(two, now)!.getTime()).toBe(now.getTime() + 24 * h)
+    expect(placementNextTry([...two, attempt(false)], now)!.getTime()).toBe(now.getTime() + 24 * 7 * h)
+    expect(placementNextTry([...two, attempt(false), attempt(false)], now)!.getTime()).toBe(now.getTime() + 24 * 30 * h)
+    const later = new Date(now.getTime() + 25 * h)
+    expect(placementNextTry(two, later)).toEqual(later)
+    expect(placementNextTry(Array(5).fill(attempt(false)), later)).toBeNull()
+  })
+  it('gives a bonus for each step passed, with more for a perfect score', () => {
+    expect(placementBonus([])).toBe(0)
+    expect(placementBonus([attempt(false)])).toBe(0)
+    expect(placementBonus([attempt(true)])).toBe(1500)
+    const perfectA2 = { phaseId: placementId('A2'), at: now, correct: 50, total: 50, passed: true }
+    expect(placementBonus([attempt(true), perfectA2])).toBe(1500 + 4500)
   })
   it('adds the unseen A1 words as known cards with spread-out reviews', () => {
     const cards = skippedCards(cities, phases, [], now, () => 0.5)
@@ -41,7 +53,7 @@ describe('placement steps', () => {
   })
   it('keeps the tries of each step apart', () => {
     const a1 = { phaseId: placementId('A1'), at: now, correct: 20, total: 50, passed: false }
-    expect(placementState([a1, a1], placementId('A1'))).toBe('used-up')
-    expect(placementState([a1, a1], placementId('A2'))).toBe('open')
+    expect(placementState(Array(5).fill(a1), placementId('A1'))).toBe('used-up')
+    expect(placementState(Array(5).fill(a1), placementId('A2'))).toBe('open')
   })
 })

@@ -8,12 +8,13 @@ import { LEGS } from '../content/legs.ts'
 import { db, type BossAttempt } from '../db/db.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 import { makeBossQuestions, passMark, hasPassed, type BossQuestion } from '../game/boss.ts'
-import { currentPlacementLeg, placementId, PLACEMENT_QUESTIONS, PLACEMENT_RETRY_HOURS, PLACEMENT_TRIES, placementNextTry, placementState, skippedCards, type PlacementLeg } from '../game/placement.ts'
+import { fmt } from '../game/shop.ts'
+import { currentPlacementLeg, PERFECT_BONUS_SHARE, PLACEMENT_BONUS, placementBonusFor, placementId, PLACEMENT_QUESTIONS, PLACEMENT_TRIES, PLACEMENT_WAITS_HOURS, placementNextTry, placementState, skippedCards, waitLabel, type PlacementLeg } from '../game/placement.ts'
 import { timeUntil } from '../study/when.ts'
 import { BossQuestionCard, type Answer } from './Boss.tsx'
 
-// Prova de nivelamento, in steps: 50 questions drawn from the whole leg (A1, then A2), two tries per
-// step (the second one 24 hours after the first). Passing finishes every city of the leg.
+// Prova de nivelamento, in steps: 50 questions drawn from the whole leg (A1, then A2), five tries per
+// step, more and more spread out. Passing finishes every city of the leg and gives a ⛽ bonus.
 
 const LEG_CITIES: Record<PlacementLeg, typeof citiesA1> = { A1: citiesA1, A2: citiesA2 }
 
@@ -53,10 +54,13 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
         <h1>{result.passed ? '🏆 Aprovado no nivelamento!' : '📘 Resultado do nivelamento'}</h1>
         <div className="card">
           <p><strong>{result.correct}</strong> de {answers.length} acertos ({share}%). Precisava de {passMark(answers.length)} (70%).</p>
+          {result.passed && (
+            <p className="magnet magnet-big"><span className="magnet-icon" aria-hidden="true">⛽</span><span>Bônus de <strong>+{fmt(placementBonusFor(leg, result.correct, answers.length))} km e ⛽</strong>{result.correct === answers.length ? ', com o extra de quem gabaritou!' : '!'} Já dá para gastar na lojinha do posto.</span></p>
+          )}
           {result.passed ? (
             <p>Todas as cidades do trecho {legName} ({leg}) foram concluídas, e as palavras delas entram como revisões leves, espalhadas pelas próximas semanas. O trecho {nextLeg.cefr} ({nextLeg.name}) já está aberto no mapa.{leg === 'A1' && ' Quando quiser, faça também o nivelamento do A2 para pular direto para o B1.'}</p>
           ) : state === 'open' ? (
-            <p>Não foi dessa vez, mas você ainda tem mais uma tentativa, com perguntas novas, daqui a {PLACEMENT_RETRY_HOURS} horas. Até lá, faça alguns exercícios das cidades do mapa para pegar o jeito do app.</p>
+            <p>Não foi dessa vez, mas você ainda tem mais {PLACEMENT_TRIES - tries} {PLACEMENT_TRIES - tries === 1 ? 'tentativa' : 'tentativas'}. A próxima, com perguntas novas, abre {waitLabel(PLACEMENT_WAITS_HOURS[tries - 1])}. Até lá, faça exercícios das cidades do mapa para pegar o jeito do app.</p>
           ) : (
             <p>Sem problema! Você segue pelo mapa e, no seu ritmo, vai rapidinho pelas palavras que já conhece.</p>
           )}
@@ -113,15 +117,16 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
         <p>{PLACEMENT_QUESTIONS} perguntas escritas, sorteadas entre as {pool.length} palavras do trecho {leg} ({legName}). Sem tradução e sem dica.</p>
         <ul>
           <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (70%): as {cities.length} cidades do trecho ficam concluídas e o trecho {nextLeg.cefr} ({nextLeg.name}) abre.</li>
-          <li>Você tem {PLACEMENT_TRIES} tentativas no total, e a segunda abre {PLACEMENT_RETRY_HOURS} horas depois da primeira. Se não passar, você segue pelo mapa, cidade por cidade.</li>
+          <li>Passou? Ganha um bônus de {fmt(PLACEMENT_BONUS[leg])} km e ⛽ para gastar na lojinha, e {Math.round(PERFECT_BONUS_SHARE * 100)}% a mais se acertar tudo.</li>
+          <li>Você tem {PLACEMENT_TRIES} tentativas no total. A segunda pode ser na hora; depois, cada nova tentativa espera mais: 24 horas, 1 semana e, a última, 1 mês. Assim dá tempo de estudar no mapa entre uma e outra, e muitas vezes você chega lá pelo caminho normal.</li>
           <li>Os acertos ficam escondidos durante a prova. No fim você vê o total, o percentual e se passou.</li>
         </ul>
         <p className="warning">✍️ <strong>A prova só aceita a palavra exata do card.</strong> Uma resposta que estaria certa na vida real, como um sinônimo, "airplane" no lugar de "plane" ou "How are you doing?" no lugar de "How are you?", pode contar como erro. Por isso, recomendamos fazer antes alguns exercícios das cidades {leg === 'A1' ? 'do Brasil' : 'do trecho'}: você pega o jeito do app, conhece o estilo das frases e esquenta os motores.</p>
         {leftLastTry(id, attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como reprovação.</p>}
         {state === 'used-up' && <p className="muted">As {PLACEMENT_TRIES} tentativas já foram usadas. Siga pelo mapa, cidade por cidade.</p>}
-        {nextTry && nextTry > now && <p className="muted">⏳ A segunda tentativa abre {timeUntil(nextTry, now)}. Enquanto isso, treine nas cidades do mapa.</p>}
+        {nextTry && nextTry > now && <p className="muted">⏳ A próxima tentativa abre {timeUntil(nextTry, now)}. Enquanto isso, treine nas cidades do mapa.</p>}
         {nextTry && nextTry <= now && (
-          <ExamGate label={tries === 0 ? 'Começar a prova' : 'Fazer a segunda tentativa'} minutes={minutesFor(PLACEMENT_QUESTIONS)} onStart={start} />
+          <ExamGate label={tries === 0 ? 'Começar a prova' : `Fazer a ${tries + 1}ª tentativa`} minutes={minutesFor(PLACEMENT_QUESTIONS)} onStart={start} />
         )}
         <Link className="button" to="/">Agora não</Link>
       </div>

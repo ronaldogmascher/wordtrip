@@ -12,6 +12,7 @@ import type { City } from '../content/types.ts'
 import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
+import { placementBonus } from '../game/placement.ts'
 import { coveredDates, sparesLeft } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
@@ -38,14 +39,14 @@ export default function Dashboard() {
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), bonus: placementBonus(bosses), covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, city, route, tests, covered, spares, now } = data
+  const { cards, reviews, days, ipaCards, city, route, tests, bonus, covered, spares, now } = data
   const inARow = streak(days, now, covered)
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
-  const km = totalKm(days)
+  const km = totalKm(days, bonus)
   const { level } = levelOf(km)
   const studiedDays = days.filter(isStudyDay).length
   const totalSeconds = days.reduce((sum, d) => sum + d.activeSeconds, 0)

@@ -597,3 +597,8 @@ button.recording { border-color: var(--red); color: var(--red); }
 .test-try { font-size: 0.85rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
 .test-try.ok { border-color: var(--green); }
 .test-try.wrong { border-color: var(--red); }
+
+/* Short map captions (city name, region, landmark) read better left-aligned: justifying a two-line
+   caption spreads its few words across the line. */
+.trail-stop, .trail-landmark { text-align: left; hyphens: manual; }
+.dictation-label { margin: 8px 0 0; font-size: 0.85rem; text-align: left; }

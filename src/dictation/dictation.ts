@@ -58,7 +58,7 @@ export type WordStatus = 'ok' | 'typo' | 'wrong' | 'missing' | 'extra'
 export interface WordCheck {
   /** The word of the sentence ('' for an extra word the learner typed). */
   expected: string
-  /** What the learner typed for it ('' when missing). */
+  /** What the learner typed for it, exactly as typed ('' when missing). */
   typed: string
   status: WordStatus
 }
@@ -79,7 +79,9 @@ const isTypo = (typed: string, expected: string) =>
 export function checkDictation(typedText: string, expectedText: string): DictationCheck {
   const shown = expectedText.split(/\s+/).filter((w) => words(w).length > 0)
   const e = shown.map((w) => words(w).join(' '))
-  const t = words(typedText)
+  // Typed words are kept as typed (to show them back) and compared in the same normalized way.
+  const typedShown = typedText.split(/\s+/).filter((w) => words(w).length > 0)
+  const t = typedShown.map((w) => words(w).join(' '))
   const sub = (i: number, j: number) => (t[j] === e[i] ? 0 : isTypo(t[j], e[i]) ? 0.5 : 1)
   // cost[i][j]: aligning the first i sentence words with the first j typed words.
   const cost = Array.from({ length: e.length + 1 }, (_, i) => Array.from({ length: t.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)))
@@ -92,14 +94,14 @@ export function checkDictation(typedText: string, expectedText: string): Dictati
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && cost[i][j] === cost[i - 1][j - 1] + sub(i - 1, j - 1)) {
       const s = sub(i - 1, j - 1)
-      out.push({ expected: shown[i - 1], typed: t[j - 1], status: s === 0 ? 'ok' : s === 0.5 ? 'typo' : 'wrong' })
+      out.push({ expected: shown[i - 1], typed: typedShown[j - 1], status: s === 0 ? 'ok' : s === 0.5 ? 'typo' : 'wrong' })
       i--
       j--
     } else if (i > 0 && cost[i][j] === cost[i - 1][j] + 1) {
       out.push({ expected: shown[i - 1], typed: '', status: 'missing' })
       i--
     } else {
-      out.push({ expected: '', typed: t[j - 1], status: 'extra' })
+      out.push({ expected: '', typed: typedShown[j - 1], status: 'extra' })
       j--
     }
   }

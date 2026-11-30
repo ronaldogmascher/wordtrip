@@ -12,9 +12,29 @@ export const PLACEMENT_LEGS: PlacementLeg[] = ['A1', 'A2']
 export const placementId = (leg: PlacementLeg) => `placement:${leg}`
 export const PLACEMENT_ID = placementId('A1')
 export const PLACEMENT_QUESTIONS = 50
-export const PLACEMENT_TRIES = 2
-/** The second try opens this many hours after the first, so there is time to warm up on the map. */
-export const PLACEMENT_RETRY_HOURS = 24
+/**
+ * Hours to wait before each try after the first: the second comes right away, then the tries
+ * spread out (1 day, 1 week, 1 month), so there is time to study on the map in between.
+ */
+export const PLACEMENT_WAITS_HOURS = [0, 24, 24 * 7, 24 * 30]
+export const PLACEMENT_TRIES = PLACEMENT_WAITS_HOURS.length + 1
+
+/** ⛽ and km won by passing each step; a perfect score adds half again. */
+export const PLACEMENT_BONUS: Record<PlacementLeg, number> = { A1: 1500, A2: 3000 }
+export const PERFECT_BONUS_SHARE = 0.5
+
+export function placementBonusFor(leg: PlacementLeg, correct: number, total: number) {
+  const base = PLACEMENT_BONUS[leg]
+  return correct === total ? Math.round(base * (1 + PERFECT_BONUS_SHARE)) : base
+}
+
+/** Bonus km (and ⛽) from every placement step passed so far. */
+export function placementBonus(attempts: BossAttempt[]) {
+  return PLACEMENT_LEGS.reduce((sum, leg) => {
+    const pass = attempts.find((a) => a.phaseId === placementId(leg) && a.passed)
+    return pass ? sum + placementBonusFor(leg, pass.correct, pass.total) : sum
+  }, 0)
+}
 
 export function placementState(attempts: BossAttempt[], id = PLACEMENT_ID): 'open' | 'passed' | 'used-up' {
   const mine = attempts.filter((a) => a.phaseId === id)
@@ -28,8 +48,16 @@ export function placementNextTry(attempts: BossAttempt[], now: Date, id = PLACEM
   const mine = attempts.filter((a) => a.phaseId === id)
   if (mine.length === 0) return now
   const last = Math.max(...mine.map((a) => a.at.getTime()))
-  const at = new Date(last + PLACEMENT_RETRY_HOURS * 3600_000)
+  const at = new Date(last + PLACEMENT_WAITS_HOURS[mine.length - 1] * 3600_000)
   return at > now ? at : now
+}
+
+/** Plain words for a wait: "na hora", "daqui a 24 horas", "daqui a 1 semana", "daqui a 1 mês". */
+export function waitLabel(hours: number) {
+  if (hours === 0) return 'na hora'
+  if (hours < 24 * 7) return `daqui a ${hours} horas`
+  if (hours < 24 * 30) return `daqui a ${hours / 24 / 7} semana`
+  return `daqui a ${hours / 24 / 30} mês`
 }
 
 /**

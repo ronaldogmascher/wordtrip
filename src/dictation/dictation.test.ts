@@ -56,3 +56,12 @@ describe('dictation', () => {
       .toEqual(['en:dense:adj:1', 'en:quietly:adv:1'])
   })
 })
+
+describe('dictation check shows what was typed', () => {
+  it('keeps the typed words as typed, next to the right ones', () => {
+    const check = checkDictation('Take a bottle of water wit You', 'Take a bottle of water with you.')
+    const wit = check.words.find((w) => w.expected === 'with')!
+    expect(wit).toMatchObject({ typed: 'wit', status: 'typo' })
+    expect(check.words.at(-1)).toMatchObject({ typed: 'You', expected: 'you.', status: 'ok' })
+  })
+})
