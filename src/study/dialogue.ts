@@ -1,5 +1,5 @@
 import type { Dialogue, DialogueTurn } from '../content/types.ts'
-import { checkAnswer, type AnswerCheck } from './answer.ts'
+import { checkBest, type AnswerCheck } from './answer.ts'
 
 // Mini-dialogues and boss conversations: how each of the traveler's lines is answered and checked.
 // Kept free of React so it is easy to test.
@@ -36,8 +36,7 @@ export function checkTurn(t: DialogueTurn, given: string, typed: boolean): Answe
   if (!hasGap(t)) return given === t.text ? 'correct' : 'wrong'
   const answers = [t.answer ?? '', ...(t.accepted ?? [])]
   if (!typed) return given === t.answer ? 'correct' : 'wrong'
-  const order: AnswerCheck[] = ['correct', 'typo', 'wrong']
-  return answers.map((a) => checkAnswer(given, a)).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0]
+  return checkBest(given, answers)
 }
 
 /** Right lines (typos count as right) out of all the traveler's lines. */

@@ -429,7 +429,7 @@ export const phase08: Phase = {
       definition: "said when you meet someone for the first time",
       definitionPt: "dito quando se conhece alguém pela primeira vez",
       translationPt: "prazer em conhecer",
-      examples: [{ text: "“I’m Lucas, the guide.” “____, Lucas!”", answer: "Nice to meet you", pt: "“Sou o Lucas, o guia.” “Prazer, Lucas!”" }],
+      examples: [{ text: "“I’m Lucas, the guide.” “____, Lucas!”", answer: "Nice to meet you", accepted: ["Pleased to meet you", "Good to meet you"], pt: "“Sou o Lucas, o guia.” “Prazer, Lucas!”" }],
       synonyms: ["pleased to meet you"],
       topics: ["greetings"],
     }),

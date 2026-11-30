@@ -426,7 +426,7 @@ export const phase06: Phase = {
       definition: "used to tell someone to pay attention because of danger",
       definitionPt: "usado para pedir atenção a alguém por causa de perigo",
       translationPt: "tome cuidado",
-      examples: [{ text: "____! The water is deep here.", answer: "Be careful", pt: "Cuidado! A água é funda aqui." }],
+      examples: [{ text: "____! The water is deep here.", answer: "Be careful", accepted: ["Watch out", "Look out"], pt: "Cuidado! A água é funda aqui." }],
       synonyms: ["watch out"],
       topics: ["communication"],
     }),

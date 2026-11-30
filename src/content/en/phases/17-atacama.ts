@@ -313,7 +313,7 @@ export const phase17: Phase = {
       definition: 'the act of traveling from one place to another, often a long way',
       definitionPt: 'o ato de viajar de um lugar a outro, muitas vezes por um caminho longo',
       translationPt: 'viagem, jornada',
-      examples: [{ tense: 'past simple', text: 'The ____ from Santiago took two days.', answer: 'journey', pt: 'A viagem desde Santiago levou dois dias.' }],
+      examples: [{ tense: 'past simple', text: 'The ____ from Santiago took two days.', answer: 'journey', accepted: ['trip'], pt: 'A viagem desde Santiago levou dois dias.' }],
       synonyms: ['trip'],
       topics: ['transport'],
     }),

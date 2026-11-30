@@ -433,7 +433,7 @@ export const phase04: Phase = {
       definition: 'a large number or amount of something',
       definitionPt: 'uma grande quantidade de algo',
       translationPt: 'muito(s), muita(s)',
-      examples: [{ tense: 'present simple', text: 'There are ____ tourists here at Easter.', answer: 'a lot of', pt: 'Tem muitos turistas aqui na Páscoa.' }],
+      examples: [{ tense: 'present simple', text: 'There are ____ tourists here at Easter.', answer: 'a lot of', accepted: ['lots of', 'many'], pt: 'Tem muitos turistas aqui na Páscoa.' }],
       synonyms: ['lots of', 'many'],
       topics: ['descriptions'],
     }),

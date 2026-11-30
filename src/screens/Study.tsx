@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { Sense } from '../content/types.ts'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { db, getSettings, type Accent, type StudyCard } from '../db/db.ts'
-import { checkAnswer, hintFor, type AnswerCheck } from '../study/answer.ts'
+import { checkBest, hintFor, type AnswerCheck } from '../study/answer.ts'
 import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
@@ -215,11 +215,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   function submit(answer: string) {
     setTyped(answer)
     // The best match among the answer and the other words that fit the blank.
-    const order: AnswerCheck[] = ['correct', 'typo', 'wrong']
     // Choosing has no typos: a near-miss option ("vacations") is simply wrong.
-    const result = mode === 'choice' ? (answer === example.answer ? 'correct' : 'wrong') : [example.answer, ...(example.accepted ?? [])]
-      .map((a) => checkAnswer(answer, a))
-      .sort((a, b) => order.indexOf(a) - order.indexOf(b))[0]
+    const result: AnswerCheck = mode === 'choice' ? (answer === example.answer ? 'correct' : 'wrong') : checkBest(answer, [example.answer, ...(example.accepted ?? [])])
     setCheck(result)
     setAnsweredAt(new Date())
     // A wrong answer is capped at 3 anyway, so start the slider in the "Errei" band.

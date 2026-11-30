@@ -431,7 +431,7 @@ export const phase24: Phase = {
       definition: 'until now',
       definitionPt: 'até agora',
       translationPt: 'até agora, até aqui',
-      examples: [{ tense: 'present simple', text: '____, this is my favorite country on the trip.', answer: 'So far', pt: 'Até agora, este é meu país favorito da viagem.' }],
+      examples: [{ tense: 'present simple', text: '____, this is my favorite country on the trip.', answer: 'So far', accepted: ['Until now', 'Up to now'], pt: 'Até agora, este é meu país favorito da viagem.' }],
       synonyms: ['until now'],
       topics: ['time'],
     }),

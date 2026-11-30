@@ -1,7 +1,7 @@
 import { Rating, State } from 'ts-fsrs'
 import { describe, expect, it } from 'vitest'
 import type { StudyCard } from '../db/db.ts'
-import { checkAnswer, hintFor } from './answer.ts'
+import { checkAnswer, checkBest, hintFor } from './answer.ts'
 import { applyKnownShortcut, applyReview, lightOf, newStudyCard } from './scheduler.ts'
 import { finalScore, toRating } from './scoring.ts'
 
@@ -70,5 +70,19 @@ describe('scheduling', () => {
     const card = applyKnownShortcut(newStudyCard('en:go:v:1', 'route', now), now)
     expect(card.fsrs.state).toBe(State.Review)
     expect(card.fsrs.scheduled_days).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe('fair answer checks', () => {
+  it('accepts contractions spelled out and British spellings', () => {
+    expect(checkAnswer("I am", "I'm")).toBe('correct')
+    expect(checkAnswer('do not', 'don’t')).toBe('correct')
+    expect(checkAnswer('colour', 'color')).toBe('correct')
+    expect(checkAnswer('favourite', 'favorite')).toBe('correct')
+  })
+  it('takes the best match among the accepted answers', () => {
+    expect(checkBest('airplane', ['plane', 'airplane'])).toBe('correct')
+    expect(checkBest('How are you doing', ['How are you', 'How are you doing'])).toBe('correct')
+    expect(checkBest('boat', ['plane', 'airplane'])).toBe('wrong')
   })
 })

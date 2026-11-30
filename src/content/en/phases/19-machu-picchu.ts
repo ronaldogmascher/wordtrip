@@ -416,7 +416,7 @@ export const phase19: Phase = {
       definition: 'many years in the past',
       definitionPt: 'muitos anos atrás',
       translationPt: 'há muito tempo',
-      examples: [{ tense: 'past simple', text: '____, about 750 people lived here.', answer: 'A long time ago', pt: 'Há muito tempo, umas 750 pessoas viviam aqui.' }],
+      examples: [{ tense: 'past simple', text: '____, about 750 people lived here.', answer: 'A long time ago', accepted: ['Long ago'], pt: 'Há muito tempo, umas 750 pessoas viviam aqui.' }],
       synonyms: [],
       topics: ['time'],
     }),

@@ -422,7 +422,7 @@ export const phase09: Phase = {
       definition: "used to warn someone about danger",
       definitionPt: "usado para avisar alguém de um perigo",
       translationPt: "cuidado!, olha lá!",
-      examples: [{ text: "____! There is an alligator behind you!", answer: "Watch out", pt: "Cuidado! Tem um jacaré atrás de você!" }],
+      examples: [{ text: "____! There is an alligator behind you!", answer: "Watch out", accepted: ["Look out", "Be careful"], pt: "Cuidado! Tem um jacaré atrás de você!" }],
       synonyms: ["look out", "be careful"],
       topics: ["communication"],
     }),

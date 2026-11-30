@@ -424,7 +424,7 @@ export const phase21: Phase = {
       definition: 'from a very short distance',
       definitionPt: 'de uma distância bem curta',
       translationPt: 'de perto',
-      examples: [{ tense: 'past simple', text: 'We saw a giant tortoise ____.', answer: 'up close', pt: 'Vimos uma tartaruga gigante de perto.' }],
+      examples: [{ tense: 'past simple', text: 'We saw a giant tortoise ____.', answer: 'up close', accepted: ['close up'], pt: 'Vimos uma tartaruga gigante de perto.' }],
       synonyms: [],
       topics: ['places'],
     }),
