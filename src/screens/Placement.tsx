@@ -76,7 +76,7 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
         if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed)
         if (passed) {
           // Every city of the leg counts as done, and its unseen words become known cards.
-          await db.bossAttempts.bulkAdd(cities.map((c) => ({ phaseId: c.phaseId, at: now, correct, total: all.length, passed: true })))
+          await db.bossAttempts.bulkAdd(cities.map((c) => ({ phaseId: c.phaseId, at: now, correct, total: all.length, passed: true, skipped: true })))
           await db.cards.bulkPut(skippedCards(cities, phases, await db.cards.toArray(), now))
         }
       })

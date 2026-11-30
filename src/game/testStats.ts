@@ -1,0 +1,51 @@
+import type { BossAttempt } from '../db/db.ts'
+
+// Numbers for the "Provas" card of the Dashboard: every test taken (city and border bosses, pack
+// mini-bosses, the CNH test and the placement tests), with tries, best and average score and the
+// evolution of the scores. Pure functions, so they are easy to test.
+
+export interface TestTry {
+  at: Date
+  /** Score from 0 to 100. */
+  pct: number
+  passed: boolean
+  /** Left in the middle (counts as a loss). */
+  unfinished: boolean
+}
+
+export interface TestStats {
+  id: string
+  tries: TestTry[]
+  passed: boolean
+  best: number
+  average: number
+  last: Date
+}
+
+const pctOf = (a: BossAttempt) => (a.total ? Math.round((a.correct / a.total) * 100) : 0)
+
+/** Real tries only: cities finished by a placement test are not tries (older ones share its time). */
+export function realTries(attempts: BossAttempt[]): BossAttempt[] {
+  const placements = new Set(attempts.filter((a) => a.phaseId.startsWith('placement:')).map((a) => a.at.getTime()))
+  return attempts.filter((a) => !a.skipped && (a.phaseId.startsWith('placement:') || !placements.has(a.at.getTime())))
+}
+
+/** One entry per test, the most recent first; each test's tries in the order they happened. */
+export function testStats(attempts: BossAttempt[]): TestStats[] {
+  const byTest = new Map<string, BossAttempt[]>()
+  for (const a of realTries(attempts)) byTest.set(a.phaseId, [...(byTest.get(a.phaseId) ?? []), a])
+  return [...byTest.entries()]
+    .map(([id, list]) => {
+      const sorted = [...list].sort((a, b) => a.at.getTime() - b.at.getTime())
+      const tries = sorted.map((a) => ({ at: a.at, pct: pctOf(a), passed: a.passed, unfinished: !!a.unfinished }))
+      return {
+        id,
+        tries,
+        passed: tries.some((t) => t.passed),
+        best: Math.max(...tries.map((t) => t.pct)),
+        average: Math.round(tries.reduce((sum, t) => sum + t.pct, 0) / tries.length),
+        last: sorted[sorted.length - 1].at,
+      }
+    })
+    .sort((a, b) => b.last.getTime() - a.last.getTime())
+}

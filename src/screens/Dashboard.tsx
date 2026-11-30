@@ -5,7 +5,10 @@ import ShareButton from '../components/ShareButton.tsx'
 import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
-import { allSenses } from '../content/index.ts'
+import { allSenses, packs } from '../content/index.ts'
+import { testStats, type TestStats } from '../game/testStats.ts'
+import { isBorder } from '../game/boss.ts'
+import type { City } from '../content/types.ts'
 import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
@@ -35,10 +38,10 @@ export default function Dashboard() {
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), covered: coveredDates(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, city, covered, spares, now } = data
+  const { cards, reviews, days, ipaCards, city, route, tests, covered, spares, now } = data
   const inARow = streak(days, now, covered)
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
@@ -166,7 +169,44 @@ export default function Dashboard() {
           </div>
         </>
       )}
+      {tests.length > 0 && <TestsCard tests={tests} route={route} />}
     </section>
+  )
+}
+
+/** Name of a test from its id: city and border bosses, pack mini-bosses, the CNH and placement tests. */
+function testName(id: string, route: City[]): string {
+  if (id === 'school:cnh') return '🪪 Prova da CNH'
+  if (id.startsWith('placement:')) return `📝 Nivelamento ${id.slice('placement:'.length)}`
+  if (id.startsWith('pack:')) return `🏪 Mini-chefão · ${packs.find((p) => p.id === id.slice('pack:'.length))?.name ?? 'pacote'}`
+  const city = route.find((c) => c.phaseId === id)
+  if (!city) return id
+  const leg = route.filter((c) => c.cefr === city.cefr)
+  return isBorder(city, leg) ? `🛂 Chefão da fronteira · ${city.name}` : `⚔️ Chefão de ${city.name}`
+}
+
+/** Every test taken: tries, best and average score and the evolution, try by try. */
+function TestsCard({ tests, route }: { tests: TestStats[]; route: City[] }) {
+  return (
+    <div className="card">
+      <h2>📝 Provas</h2>
+      <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
+      <ul className="test-stats">
+        {tests.map((t) => (
+          <li key={t.id}>
+            <strong>{testName(t.id, route)}</strong> {t.passed ? '🏁' : ''}
+            <span className="muted"> · {t.tries.length} {t.tries.length === 1 ? 'tentativa' : 'tentativas'} · melhor {t.best}% · média {t.average}%</span>
+            <span className="test-tries" aria-label="Evolução das notas">
+              {t.tries.map((x, i) => (
+                <span key={i} className={`test-try ${x.passed ? 'ok' : 'wrong'}`} title={x.at.toLocaleDateString('pt-BR')}>
+                  {x.unfinished ? '🚪' : x.passed ? '✔' : '✘'} {x.pct}%
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
