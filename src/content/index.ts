@@ -31,10 +31,13 @@ import { phase29 } from './en/phases/29-cidade-do-mexico.ts'
 import { phase30 } from './en/phases/30-acapulco.ts'
 import { phase31 } from './en/phases/31-houston.ts'
 import { phase32 } from './en/phases/32-san-antonio.ts'
+import { phase33 } from './en/phases/33-nova-orleans.ts'
+import { phase34 } from './en/phases/34-miami.ts'
+import { phase35 } from './en/phases/35-key-west.ts'
 import { packs } from './en/packs/index.ts'
 import type { City, Pack, Phase, Sense } from './types.ts'
 
-export const phases: Phase[] = [phase01, phase02, phase03, phase04, phase05, phase06, phase07, phase08, phase09, phase10, phase11, phase12, phase13, phase14, phase15, phase16, phase17, phase18, phase19, phase20, phase21, phase22, phase23, phase24, phase25, phase26, phase27, phase28, phase29, phase30, phase31, phase32]
+export const phases: Phase[] = [phase01, phase02, phase03, phase04, phase05, phase06, phase07, phase08, phase09, phase10, phase11, phase12, phase13, phase14, phase15, phase16, phase17, phase18, phase19, phase20, phase21, phase22, phase23, phase24, phase25, phase26, phase27, phase28, phase29, phase30, phase31, phase32, phase33, phase34, phase35]
 export const cities = allCities
 export { packs }
 
