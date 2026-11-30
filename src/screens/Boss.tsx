@@ -21,6 +21,8 @@ import { routeProgress } from '../game/progress.ts'
 import { checkAnswer, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
 import { useDevMode } from '../dev.ts'
+import ExamGate from '../components/ExamGate.tsx'
+import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // City boss: written questions with no translation and no hint. Win with 70% to unlock the next
 // city and earn its postcard; the border boss (last city of the leg) also upgrades the motorhome.
@@ -45,6 +47,8 @@ export default function Boss() {
   const [chosenTalk, setChosenTalk] = useState<Dialogue | null>(null)
   const [accent, setAccent] = useState<'US' | 'UK'>('US')
   const [soundEffects, setSoundEffects] = useState(true)
+  // The try saved when the test started (leaving in the middle keeps it as a loss).
+  const [attemptId, setAttemptId] = useState<number | null>(null)
   const dev = useDevMode()
 
   const data = useLiveQuery(async () => {
@@ -67,7 +71,7 @@ export default function Boss() {
   if (result) {
     const retryAt = nextTryAt(city.phaseId, data.attempts, data.now)
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
-    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null) }
+    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null); setAttemptId(null) }
     return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} />
   }
 
@@ -76,7 +80,8 @@ export default function Boss() {
     const passed = hasPassed(correct, total)
     const now = new Date()
     await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
-      await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
+      if (attemptId !== null) await finishAttempt(attemptId, correct, total, passed)
+      else await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
       if (passed) await db.rewards.update(city.phaseId, { claimedAt: now })
       for (const card of await db.cards.where('senseId').anyOf(missedIds).toArray()) {
         await db.cards.update(card.id, { 'fsrs.due': now })
@@ -125,7 +130,6 @@ export default function Boss() {
         question={questions[answers.length]}
         number={answers.length + 1}
         total={questions.length}
-        rightSoFar={answers.filter((a) => a.check !== 'wrong').length}
         dev={dev}
         onAnswer={(a) => {
           const all = [...answers, a]
@@ -142,7 +146,8 @@ export default function Boss() {
   // Developer mode asks every word of the city (or leg), studied or not.
   const pool = bossPool(city, leg, phases, dev ? allRouteCards(city, leg) : data.cards)
   const count = bossTalk ? yourTurns(bossTalk).length : Math.min(questionCount(city, leg), pool.length)
-  const start = () => {
+  const start = async () => {
+    setAttemptId(await startAttempt(city.phaseId, count))
     if (!bossTalk || !phase) return setQuestions(makeBossQuestions(pool, count))
     void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
     const studied = new Set(data.cards.map((c) => c.senseId))
@@ -169,9 +174,10 @@ export default function Boss() {
           <li>Se perder, {bossTalk ? 'as palavras das falas' : 'as palavras'} que errar voltam para revisão e você pode tentar de novo na hora. Depois de 2 derrotas seguidas, o chefão espera 24 horas pela revanche.</li>
           {border && <li>Vencendo, o motorhome ganha um upgrade: {MOTORHOME_UPGRADES[legIndex]?.icon} {MOTORHOME_UPGRADES[legIndex]?.name}.</li>}
         </ul>
+        {leftLastTry(city.phaseId, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
         {data.reward && !data.reward.claimedAt && <p>🎁 Sua recompensa ao vencer: <strong>{data.reward.text}</strong></p>}
         {dev ? (
-          <button className="primary" onClick={start}>🛠️ Enfrentar (modo desenvolvedor)</button>
+          <button className="primary" onClick={() => void start()}>🛠️ Enfrentar (modo desenvolvedor)</button>
         ) : tryAt === null ? (
           <p>🏁 Você já venceu este chefão.</p>
         ) : !progress?.bossReady ? (
@@ -179,7 +185,7 @@ export default function Boss() {
         ) : tryAt > now ? (
           <p className="muted">⏳ Revanche liberada {timeUntil(tryAt, now)}. Enquanto isso, revise as palavras que escaparam.</p>
         ) : (
-          <button className="primary" onClick={start}>{bossTalk ? 'Começar a conversa' : 'Enfrentar o chefão'}</button>
+          <ExamGate label={bossTalk ? 'Começar a conversa' : 'Enfrentar o chefão'} minutes={minutesFor(count)} onStart={start} />
         )}
         <Link className="button" to="/mapa">Voltar ao mapa</Link>
       </div>
@@ -193,8 +199,8 @@ function allRouteCards(city: City, leg: City[]) {
   return phases.filter((p) => ids.includes(p.id)).flatMap((p) => p.senses).map((s) => ({ senseId: s.id }) as StudyCard)
 }
 
-export function BossQuestionCard({ title, question, number, total, rightSoFar, dev, onAnswer }: {
-  title: string; question: BossQuestion; number: number; total: number; rightSoFar: number; dev: boolean; onAnswer: (a: Answer) => void
+export function BossQuestionCard({ title, question, number, total, dev, onAnswer }: {
+  title: string; question: BossQuestion; number: number; total: number; dev: boolean; onAnswer: (a: Answer) => void
 }) {
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<AnswerCheck | null>(null)
@@ -209,7 +215,8 @@ export function BossQuestionCard({ title, question, number, total, rightSoFar, d
   return (
     <section className="screen">
       <p className="eyebrow">⚔️ {title}</p>
-      <p className="muted">Pergunta {number} de {total} · {rightSoFar} acertos</p>
+      {/* The score stays hidden until the end, so the traveler keeps going without doing the math. */}
+      <p className="muted">Pergunta {number} de {total}</p>
       <div className="card study">
         <p className="definition">{question.sense.definition}</p>
         <p className="sentence">
@@ -261,7 +268,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
             {STORIES[city.phaseId].boss.icon} {passed ? `Você venceu ${STORIES[city.phaseId].boss.name}!` : `${STORIES[city.phaseId].boss.name} venceu desta vez. Revise e volte para a revanche.`}
           </p>
         )}
-        <p><strong>{correct}</strong> de {total} acertos (precisava de {passMark(total)}).</p>
+        <p><strong>{correct}</strong> de {total} acertos ({Math.round((correct / total) * 100)}%). Precisava de {passMark(total)} (70%).</p>
         {passed ? (
           <>
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />

@@ -183,6 +183,8 @@ export interface BossAttempt {
   correct: number
   total: number
   passed: boolean
+  /** True while the test runs; a test left in the middle keeps it, and counts as a lost try. */
+  unfinished?: boolean
 }
 
 /** Spaced-repetition card for one IPA sound (Trilha de IPA). */

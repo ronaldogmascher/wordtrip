@@ -15,6 +15,8 @@ import { lightOf, type Light } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BossQuestionCard, type Answer } from './Boss.tsx'
 import { BuyButton } from './Shop.tsx'
+import ExamGate from '../components/ExamGate.tsx'
+import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // One shop pack: its words, a study button and the mini-boss. Beating the mini-boss gives the
 // pack's souvenir, a fridge magnet that sticks to the motorhome next to the postcards.
@@ -26,6 +28,7 @@ export default function PackScreen() {
   const pack = packs.find((p) => packSlug(p) === slug)
   const dev = useDevMode()
   const [questions, setQuestions] = useState<BossQuestion[] | null>(null)
+  const [attemptId, setAttemptId] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [result, setResult] = useState<{ passed: boolean; correct: number } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -43,7 +46,7 @@ export default function PackScreen() {
   if (result) {
     const retryAt = nextTryAt(bossId, data.attempts, data.now)
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
-    const tryAgain = () => { setQuestions(null); setAnswers([]); setResult(null) }
+    const tryAgain = () => { setQuestions(null); setAnswers([]); setResult(null); setAttemptId(null) }
     return <PackBossResult pack={pack} answers={answers} passed={result.passed} correct={result.correct} retryNow={retryNow} onRetry={tryAgain} onBack={tryAgain} />
   }
 
@@ -53,7 +56,8 @@ export default function PackScreen() {
       const passed = hasPassed(correct, all.length)
       const now = new Date()
       await db.transaction('rw', db.bossAttempts, db.cards, async () => {
-        await db.bossAttempts.add({ phaseId: bossId, at: now, correct, total: all.length, passed })
+        if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed)
+        else await db.bossAttempts.add({ phaseId: bossId, at: now, correct, total: all.length, passed })
         // The words the mini-boss caught come back for review right away.
         const missed = all.filter((a) => a.check === 'wrong').map((a) => a.question.sense.id)
         for (const card of await db.cards.where('senseId').anyOf(missed).toArray()) await db.cards.update(card.id, { 'fsrs.due': now })
@@ -68,7 +72,6 @@ export default function PackScreen() {
         question={questions[answers.length]}
         number={answers.length + 1}
         total={questions.length}
-        rightSoFar={answers.filter((a) => a.check !== 'wrong').length}
         dev={dev}
         onAnswer={(a) => {
           const all = [...answers, a]
@@ -88,6 +91,10 @@ export default function PackScreen() {
   const pool = pack.senses.filter((s) => dev || bySense.has(s.id))
   const count = Math.min(PACK_BOSS_QUESTIONS, pool.length)
   const shelf = shelfInfo(pack.shelf)
+  const start = async () => {
+    setAttemptId(await startAttempt(bossId, count))
+    setQuestions(makeBossQuestions(pool, count))
+  }
 
   return (
     <section className="screen">
@@ -138,15 +145,16 @@ export default function PackScreen() {
               <p>🏁 Você venceu o mini-chefão em {beaten.at.toLocaleDateString('pt-BR')} e ganhou o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>, que está colado no motorhome.</p>
             ) : (
               <>
+                {leftLastTry(bossId, attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
                 <p>{PACK_BOSS_QUESTIONS} perguntas escritas com as palavras do pacote, sem tradução e sem dica. Acerte {passMark(PACK_BOSS_QUESTIONS)} (70%) e ganhe o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>.</p>
                 {dev ? (
-                  <button className="primary" onClick={() => setQuestions(makeBossQuestions(pool, count))}>🛠️ Enfrentar (modo desenvolvedor)</button>
+                  <button className="primary" onClick={() => void start()}>🛠️ Enfrentar (modo desenvolvedor)</button>
                 ) : !progress.bossReady ? (
                   <p className="muted">O mini-chefão aparece quando 80% das palavras do pacote estiverem amarelas ou verdes. Agora: {Math.round(progress.share * 100)}%.</p>
                 ) : tryAt && tryAt > now ? (
                   <p className="muted">⏳ Revanche liberada {timeUntil(tryAt, now)}.</p>
                 ) : (
-                  <button className="primary" onClick={() => setQuestions(makeBossQuestions(pool, count))}>Enfrentar o mini-chefão</button>
+                  <ExamGate label="Enfrentar o mini-chefão" minutes={minutesFor(count)} onStart={start} />
                 )}
               </>
             )}
@@ -183,7 +191,7 @@ function PackBossResult({ pack, answers, passed, correct, retryNow, onRetry, onB
       <h1>{passed ? '🏆 Mini-chefão vencido!' : '💥 Não foi dessa vez'}</h1>
       <div className="card">
         <p className="muted">{pack.boss.icon} {passed ? `Você venceu ${pack.boss.name}!` : `${pack.boss.name} venceu desta vez. Revise e volte para a revanche.`}</p>
-        <p><strong>{correct}</strong> de {answers.length} acertos (precisava de {passMark(answers.length)}).</p>
+        <p><strong>{correct}</strong> de {answers.length} acertos ({Math.round((correct / answers.length) * 100)}%). Precisava de {passMark(answers.length)} (70%).</p>
         {passed ? (
           <div className="magnet magnet-big">
             <span className="magnet-icon" aria-hidden="true">{pack.souvenir.icon}</span>

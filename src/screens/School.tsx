@@ -12,11 +12,13 @@ import { EXAM_ID, EXAM_PASS_SHARE, EXAM_QUESTIONS, hasLicense, LESSON_PASS_SHARE
 import { canSpeak, speak } from '../study/speech.ts'
 import { schoolIpa } from '../school/ipa.ts'
 import { timeUntil } from '../study/when.ts'
+import ExamGate from '../components/ExamGate.tsx'
+import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // Autoescola: first lessons (alphabet, greetings, numbers…) and the driving test that opens the
 // map for learners starting from zero. Always open afterwards, for a refresher.
 
-type View = { kind: 'list' } | { kind: 'lesson'; lesson: Lesson } | { kind: 'exam' }
+type View = { kind: 'list' } | { kind: 'lesson'; lesson: Lesson } | { kind: 'exam'; attemptId: number }
 
 export default function School() {
   // Practice time counts for the day's streak (10 minutes make the day).
@@ -30,7 +32,7 @@ export default function School() {
 
   const back = () => setView({ kind: 'list' })
   if (view.kind === 'lesson') return <LessonRun lesson={view.lesson} accent={data.accent} soundEffects={data.soundEffects} onExit={back} />
-  if (view.kind === 'exam') return <ExamRun accent={data.accent} soundEffects={data.soundEffects} onExit={back} />
+  if (view.kind === 'exam') return <ExamRun attemptId={view.attemptId} accent={data.accent} soundEffects={data.soundEffects} onExit={back} />
 
   const done = new Map(data.lessons.map((l) => [l.id, l]))
   const license = hasLicense(data.attempts)
@@ -79,7 +81,8 @@ export default function School() {
         ) : (
           <>
             {passedCount < LESSONS.length && <p className="muted">Dica: faça as aulas antes. Mas, se já souber o básico, pode tentar a prova direto.</p>}
-            <button className="button primary" onClick={() => setView({ kind: 'exam' })}>Fazer a prova</button>
+            {leftLastTry(EXAM_ID, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como reprovação.</p>}
+            <ExamGate label="Fazer a prova" minutes={minutesFor(EXAM_QUESTIONS)} onStart={async () => setView({ kind: 'exam', attemptId: await startAttempt(EXAM_ID, EXAM_QUESTIONS) })} />
           </>
         )}
       </div>
@@ -138,17 +141,18 @@ function LessonRun({ lesson, accent, soundEffects, onExit }: { lesson: Lesson; a
   )
 }
 
-function ExamRun({ accent, soundEffects, onExit }: { accent: Accent; soundEffects: boolean; onExit: () => void }) {
+function ExamRun({ attemptId, accent, soundEffects, onExit }: { attemptId: number; accent: Accent; soundEffects: boolean; onExit: () => void }) {
   const [questions] = useState(() => makeExam(Math.random, EXAM_QUESTIONS, canSpeak()))
   return (
     <QuizRun
       title="🪪 Prova da CNH"
+      hideScore
       questions={questions}
       share={EXAM_PASS_SHARE}
       accent={accent}
       soundEffects={soundEffects}
       onFinish={async (correct, total) => {
-        await db.bossAttempts.add({ phaseId: EXAM_ID, at: new Date(), correct, total, passed: passed(correct, total, EXAM_PASS_SHARE) })
+        await finishAttempt(attemptId, correct, total, passed(correct, total, EXAM_PASS_SHARE))
       }}
       passText="Parabéns, você tirou a sua CNH! 🪪 O mapa está liberado: a viagem começa agora."
       failText="Não foi dessa vez. Revise as aulas em que errou mais e tente de novo: a primeira revanche é na hora; depois de 2 tentativas, espere 24 horas."
@@ -159,8 +163,10 @@ function ExamRun({ accent, soundEffects, onExit }: { accent: Accent; soundEffect
   )
 }
 
-function QuizRun({ title, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink, passExtra }: {
+function QuizRun({ title, hideScore, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink, passExtra }: {
   title: string
+  /** Tests keep the score hidden until the end; lessons show it as they go. */
+  hideScore?: boolean
   questions: SchoolQuestion[]
   share: number
   accent: Accent
@@ -189,7 +195,7 @@ function QuizRun({ title, questions, share, accent, soundEffects, onFinish, pass
       <section className="screen">
         <h1>{ok ? '🎉 Aprovado!' : '💪 Continue treinando'}</h1>
         <div className="card">
-          <p><strong>{correct}</strong> de {questions.length} certas.</p>
+          <p><strong>{correct}</strong> de {questions.length} certas ({Math.round((correct / questions.length) * 100)}%).</p>
           <p>{ok ? passText : failText}</p>
           {ok && passExtra}
           {ok && passLink && <Link className="button primary" to={passLink.to}>{passLink.label}</Link>}
@@ -224,7 +230,7 @@ function QuizRun({ title, questions, share, accent, soundEffects, onFinish, pass
   return (
     <section className="screen">
       <p className="eyebrow">🚗 {title}</p>
-      <p className="muted">Pergunta {index + 1} de {questions.length} · {correct} certas</p>
+      <p className="muted">Pergunta {index + 1} de {questions.length}{hideScore ? '' : ` · ${correct} certas`}</p>
       <div className="card study">
         {q.kind === 'see-pt' && (
           <>
