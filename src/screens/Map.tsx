@@ -147,7 +147,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
         {story && (status !== 'ahead' || dev) && (
           <button className="info-button" aria-expanded={showStory} aria-label={`Curiosidade sobre ${city.name}`} onClick={() => setShowStory((v) => !v)}>ⓘ</button>
         )}
-        <p className="muted">{city.landmark}</p>
+        <p className="muted trail-landmark">{city.landmark}</p>
         {showStory && story && <Curiosity text={story.curiosity} />}
         {preview && (
           <p className="preview">

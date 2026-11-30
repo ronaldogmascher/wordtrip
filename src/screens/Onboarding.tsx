@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { db, DEFAULT_SETTINGS, getSettings, POMODORO_GOAL_MINUTES, type EnglishLevel, type Settings, type CharacterChoice, type PetChoice, type Profile } from '../db/db.ts'
+import { db, DEFAULT_SETTINGS, type Accent, getSettings, POMODORO_GOAL_MINUTES, type EnglishLevel, type Settings, type CharacterChoice, type PetChoice, type Profile } from '../db/db.ts'
 import HowItWorks from '../components/HowItWorks.tsx'
 import { syncAvailable } from '../sync/drive.ts'
 import { syncNow, syncResultText } from '../sync/sync.ts'
@@ -8,6 +8,11 @@ import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { LEVELS, STARTS_AS_BEGINNER } from '../school/levels.ts'
 
 // First launch: who is traveling. Everything can be changed later in Ajustes.
+
+const ACCENTS: { value: Accent; icon: string; label: string; text: string }[] = [
+  { value: 'US', icon: '🇺🇸', label: 'Americano (US)', text: 'O dos filmes, das séries e da maior parte da internet.' },
+  { value: 'UK', icon: '🇬🇧', label: 'Britânico (UK)', text: 'O da Inglaterra, comum em escolas e provas internacionais.' },
+]
 
 export default function Onboarding() {
   const [step, setStep] = useState(0)
@@ -19,6 +24,8 @@ export default function Onboarding() {
   const [petName, setPetName] = useState('')
   const [motorhomeName, setMotorhomeName] = useState('')
   const [newPerDay, setNewPerDay] = useState(15)
+  // No default: the learner picks the accent they want to hear first.
+  const [accent, setAccent] = useState<Accent | null>(null)
   const [syncMessage, setSyncMessage] = useState<string | null>(null)
 
   // Already traveling on another device: bring the trip from Google Drive (the app then opens it).
@@ -45,7 +52,7 @@ export default function Onboarding() {
     // Right after the setup, the app opens on the study tips.
     window.location.hash = '#/dicas'
     await db.transaction('rw', db.profile, db.settings, async () => {
-      await db.settings.put({ ...settings, newPerDay, dailyGoalMinutes: goalMinutes, pomodoro: { ...pomodoro, enabled: longGoal && pomodoro.enabled !== false }, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
+      await db.settings.put({ ...settings, accent: accent ?? settings.accent, newPerDay, dailyGoalMinutes: goalMinutes, pomodoro: { ...pomodoro, enabled: longGoal && pomodoro.enabled !== false }, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
       await db.profile.put(profile)
     })
   }
@@ -96,9 +103,19 @@ export default function Onboarding() {
             ))}
           </div>
           <p className="level-plan">{LEVELS.find((l) => l.value === level)?.plan}</p>
+          <h2>Qual sotaque você quer ouvir primeiro?</h2>
+          <p className="muted">É o sotaque do áudio e o primeiro IPA (Alfabeto Fonético Internacional) mostrado. O outro continua disponível em cada card, e dá para trocar depois nos Ajustes.</p>
+          <div className="level-list">
+            {ACCENTS.map((a) => (
+              <button key={a.value} className="choice level-choice" aria-pressed={accent === a.value} onClick={() => setAccent(a.value)}>
+                <strong>{a.icon} {a.label}</strong>
+                <span className="muted">{a.text}</span>
+              </button>
+            ))}
+          </div>
           <div className="row">
             <button className="button" onClick={() => setStep(1)}>Voltar</button>
-            <button className="button primary" onClick={() => setStep(3)}>Continuar</button>
+            <button className="button primary" disabled={!accent} onClick={() => setStep(3)}>Continuar</button>
           </div>
         </div>
       )}

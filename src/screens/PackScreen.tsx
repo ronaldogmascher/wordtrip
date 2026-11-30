@@ -10,6 +10,7 @@ import { useDevMode } from '../dev.ts'
 import { hasPassed, makeBossQuestions, nextTryAt, passMark, type BossQuestion } from '../game/boss.ts'
 import { fmt, fuelLeft, ownsPack, PACK_BOSS_QUESTIONS, packBossId, packPrice, packProgress, packSlug, shelfInfo } from '../game/shop.ts'
 import { buyPack } from '../shop/store.ts'
+import { placementBonus } from '../game/placement.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { lightOf, type Light } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
@@ -35,7 +36,7 @@ export default function PackScreen() {
 
   const data = useLiveQuery(async () => {
     const [days, purchases, cards, attempts] = await Promise.all([db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray()])
-    return { fuel: fuelLeft(days, purchases), owned: !!pack && ownsPack(pack.id, purchases), cards, attempts, now: new Date() }
+    return { fuel: fuelLeft(days, purchases, placementBonus(attempts)), owned: !!pack && ownsPack(pack.id, purchases), cards, attempts, now: new Date() }
   }, [slug])
 
   if (!pack) return <section className="screen"><p>Pacote não encontrado.</p><Link to="/loja">Voltar à lojinha</Link></section>

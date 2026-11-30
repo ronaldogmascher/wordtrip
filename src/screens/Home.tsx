@@ -13,7 +13,7 @@ import { phases } from '../content/index.ts'
 import { db, getSettings, type BossAttempt, type EnglishLevel } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
 import { routeCities } from '../game/route.ts'
-import { currentPlacementLeg, placementId, placementState } from '../game/placement.ts'
+import { currentPlacementLeg, placementBonus, placementId, placementState } from '../game/placement.ts'
 import { citiesA1, citiesA2 } from '../content/en/journey.ts'
 import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
@@ -41,11 +41,12 @@ export default function Home() {
 
   const trip = useLiveQuery(async () => {
     const [days, cards, bosses, profile, settings, purchases] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.purchases.toArray()])
-    const km = totalKm(days)
+    const bonus = placementBonus(bosses)
+    const km = totalKm(days, bonus)
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases, bonus), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: placementOffer(profile?.level, bosses),
       insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now),
