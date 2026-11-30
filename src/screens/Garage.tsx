@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Fold from '../components/Fold.tsx'
 import { FEATURES, featureStatus, ipaStageMilestone, milestoneText, reached } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
 import { useDevMode } from '../dev.ts'
@@ -22,7 +23,7 @@ export default function Garage() {
         <p>O motorhome começa com um painel simples e ganha uma peça nova a cada conquista: a CNH e os chefões das cidades. Assim você foca no seu nível agora, sem um monte de botões de uma vez.</p>
         <p><strong>{open} de {FEATURES.length}</strong> peças instaladas.</p>
       </div>
-      <div className="card">
+      <Fold title="🎛️ Peças do painel" open>
         <ul className="garage-list">
           {FEATURES.map((f) => {
             const status = featureStatus(f, trip, dev)
@@ -38,9 +39,8 @@ export default function Garage() {
             )
           })}
         </ul>
-      </div>
-      <div className="card">
-        <h2>🏕️ Etapas da trilha de IPA</h2>
+      </Fold>
+      <Fold title="🏕️ Etapas da trilha de IPA">
         <p className="muted">A trilha de pronúncia acompanha a viagem, para o aprendizado ficar equilibrado.</p>
         <ul className="garage-list">
           {STAGES.map((stage, i) => {
@@ -54,9 +54,8 @@ export default function Garage() {
             )
           })}
         </ul>
-      </div>
-      <div className="card">
-        <h2>🎧 Etapas da trilha do ditado</h2>
+      </Fold>
+      <Fold title="🎧 Etapas da trilha do ditado">
         <p className="muted">Cada etapa termina num mini chefão e acompanha a viagem: o ditado só usa palavras que você já estudou.</p>
         <ul className="garage-list">
           {DICTATION_STAGES.map((stage, i) => (
@@ -67,7 +66,7 @@ export default function Garage() {
             </li>
           ))}
         </ul>
-      </div>
+      </Fold>
     </section>
   )
 }

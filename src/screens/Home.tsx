@@ -148,11 +148,13 @@ export default function Home() {
         <h3>Prática livre</h3>
         <div className="gym-grid">
           <FeatureLink id="numbers" />
-          <FeatureLink id="ipa" />
           <FeatureLink id="grammar" />
+          <FeatureLink id="ipa" />
+          <FeatureLink id="hotel" />
           <FeatureLink id="dictation" />
+          <FeatureLink id="radio" />
+          <Link className="button" to="/garagem">🎛️ Garagem</Link>
           <FeatureLink id="workshop" />
-          {trip && !trip.needsLicense && <Link className="button" to="/hotel">🏨 Descanso</Link>}
         </div>
         {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>
@@ -232,13 +234,13 @@ function WorkshopInvite({ reason }: { reason: WorkshopReason }) {
   )
 }
 
-/** "Garagem: 4 de 9 peças · Próxima: Oficina, ao vencer o chefão de São Paulo". */
+/** "4 de 11 peças · Próxima: Oficina, ao vencer o chefão de São Paulo". */
 function GarageLine({ panel, homeCity }: { panel: ReturnType<typeof tripState>; homeCity?: string }) {
   const open = FEATURES.filter((f) => featureStatus(f, panel) === 'open').length
   const next = nextFeature(panel)
   return (
     <p className="muted garage-line">
-      <Link to="/garagem">🎛️ Garagem</Link>: {open} de {FEATURES.length} peças instaladas
+      {open} de {FEATURES.length} peças instaladas no painel
       {next && <> · Próxima: {next.icon} {next.name}, ao {milestoneText(next.opens, homeCity)}</>}
     </p>
   )

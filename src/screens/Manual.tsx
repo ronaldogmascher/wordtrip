@@ -69,7 +69,7 @@ export default function Manual() {
           <summary>🏨 Descanso no hotel (férias)</summary>
           <p>Folgas ganhas com a constância. A cada {HOTEL.earnEveryDays / 7} semanas seguidas de estudo você ganha 1 dia de hotel, e pode guardar até {HOTEL.maxDays}. No dia de hotel você não precisa estudar e a sequência continua, com o 🏨 no calendário.</p>
           <ul>
-            <li><strong>Reservar:</strong> na tela inicial, no cartão da Autoescola → Prática livre → 🏨 Descanso, com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
+            <li><strong>Reservar:</strong> na tela inicial, no cartão da Autoescola → Prática livre → 🏨 Hotel (a peça abre ao vencer o primeiro chefão), com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
             <li><strong>Automático:</strong> se faltar um dia sem estudo e não houver estepe, o app usa um dia de hotel sozinho para salvar a sequência.</li>
             <li><strong>Validade:</strong> cada dia vale por 6 meses. Se não for usado, vira {HOTEL.fuelPerExpiredDay} ⛽ para gastar na lojinha.</li>
           </ul>
@@ -162,8 +162,8 @@ export default function Manual() {
         </details>
         <details>
           <summary>🎛️ Garagem: o painel que cresce com a viagem</summary>
-          <p>O motorhome começa com um painel simples e ganha uma <strong>peça nova</strong> a cada conquista. Antes da CNH ficam abertos a Autoescola, os números, horas e cores e a primeira etapa da trilha de IPA. Com a CNH aparecem, ainda com 🔒, a Caravana, o ditado, a gramática, a lojinha e a sincronização; elas abrem nos primeiros chefões. Assim você foca no seu nível e já vê o que vem pela frente, como numa vitrine.</p>
-          <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🎛️ Garagem</strong> (no fim do cartão da Autoescola, na tela inicial).</p>
+          <p>O motorhome começa com um painel simples e ganha uma <strong>peça nova</strong> a cada conquista. Antes da CNH ficam abertos a Autoescola, os números, horas e cores e a primeira etapa da trilha de IPA. Com a CNH aparecem, ainda com 🔒, a Caravana, o ditado, a gramática, a lojinha, o 🏨 Hotel e a sincronização; elas abrem nos primeiros chefões. O 📻 <strong>Rádio</strong>, para aprender com letras de música, aparece no meio do trecho A1 e abre na fronteira de Foz do Iguaçu (ele ainda está em construção). Assim você foca no seu nível e já vê o que vem pela frente, como numa vitrine.</p>
+          <p>Cada botão com 🔒 mostra o que o abre, o convite do chefão mostra o que você ganha ao vencer, e ao vencer aparece o cartão 🆕 Peças novas no painel. Dentro da 📝 Gramática, cada assunto também abre no seu nível. A lista completa fica na <strong>🎛️ Garagem</strong> (um botão da Prática livre, no cartão da Autoescola da tela inicial).</p>
         </details>
         <details>
           <summary>🅿️ Parada para descanso (pomodoro)</summary>
