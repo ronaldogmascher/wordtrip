@@ -8,11 +8,23 @@ import { applyKnownShortcut, newStudyCard } from '../study/scheduler.ts'
 export const PLACEMENT_ID = 'placement:A1'
 export const PLACEMENT_QUESTIONS = 50
 export const PLACEMENT_TRIES = 2
+/** The second try opens this many hours after the first, so there is time to warm up on the map. */
+export const PLACEMENT_RETRY_HOURS = 24
 
 export function placementState(attempts: BossAttempt[]): 'open' | 'passed' | 'used-up' {
   const mine = attempts.filter((a) => a.phaseId === PLACEMENT_ID)
   if (mine.some((a) => a.passed)) return 'passed'
   return mine.length >= PLACEMENT_TRIES ? 'used-up' : 'open'
+}
+
+/** When the next try can start (now for the first one), or null when no try is left. */
+export function placementNextTry(attempts: BossAttempt[], now: Date): Date | null {
+  if (placementState(attempts) !== 'open') return null
+  const mine = attempts.filter((a) => a.phaseId === PLACEMENT_ID)
+  if (mine.length === 0) return now
+  const last = Math.max(...mine.map((a) => a.at.getTime()))
+  const at = new Date(last + PLACEMENT_RETRY_HOURS * 3600_000)
+  return at > now ? at : now
 }
 
 /**

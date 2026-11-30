@@ -92,6 +92,8 @@ export default function Manual() {
             <li>Vencendo: ganha o cartão-postal da cidade, a recompensa pessoal que você definiu (se definiu) e a próxima cidade abre.</li>
             <li>Perdendo: as palavras que você errou voltam para a revisão e você pode tentar de novo na hora, com perguntas novas. Depois de {BOSS_TRIES_IN_A_ROW} derrotas seguidas, a revanche abre em {BOSS_RETRY_HOURS} horas.</li>
             <li>Depois de cada resposta do chefão aparecem a tradução da palavra, da definição e da frase.</li>
+            <li>Os acertos ficam escondidos durante a prova; no fim aparecem o total, o percentual e se você venceu. Isso vale para todas as provas: chefões, mini-chefões dos pacotes, prova da CNH e nivelamento.</li>
+            <li>Antes de começar, o app pede para você reservar alguns minutos num lugar tranquilo. Depois de começar, <strong>sair do app ou desistir no meio conta como tentativa perdida</strong>, com as mesmas regras de espera de uma derrota.</li>
             <li>Do B1 em diante, o chefão vira uma <strong>conversa</strong> com o personagem da cidade, usando as palavras e as frases de lá. O chefão tem várias conversas, e cada tentativa sorteia uma. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta, sem tradução e sem dica. Só se digita palavra que você já estudou e que tem uma resposta clara; as outras são de escolher. As regras de liberar, vencer com {pass}% e tentar de novo são as mesmas.</li>
             <li>Na última cidade de cada trecho fica o chefão da fronteira, com {BORDER_BOSS_QUESTIONS} perguntas de todo o trecho. Vencendo, o motorhome ganha um upgrade.</li>
           </ul>
@@ -180,7 +182,7 @@ export default function Manual() {
           <ul>
             <li><strong>Do zero ou pré-iniciante:</strong> começa na Autoescola; o mapa abre com a CNH.</li>
             <li><strong>Iniciante:</strong> vai direto para o mapa.</li>
-            <li><strong>Intermediário ou avançado:</strong> pode fazer a prova de nivelamento (50 perguntas do trecho A1, 2 tentativas). Passando, as cidades do Brasil ficam concluídas e as palavras delas entram como revisões leves.</li>
+            <li><strong>Intermediário ou avançado:</strong> pode fazer a prova de nivelamento (50 perguntas do trecho A1, 2 tentativas, com a segunda só 24 horas depois da primeira). A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades do Brasil para pegar o jeito do app. Passando, as cidades do Brasil ficam concluídas e as palavras delas entram como revisões leves.</li>
           </ul>
           <p>No <strong>modo iniciante</strong> (ligado para os três primeiros níveis), a tradução da definição já vem aberta em todo card e não desconta na nota. Desligue em Ajustes quando entender a maioria das definições em inglês: aí o botão Traduzir volta a descontar.</p>
         </details>

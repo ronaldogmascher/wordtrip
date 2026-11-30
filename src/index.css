@@ -282,6 +282,8 @@ html, body { overflow-x: clip; } /* clip, not hidden: hidden would break the sti
 /* Bosses, postcards and rewards */
 .boss-invite { border-color: var(--red); }
 .boss-intro ul { padding-left: 20px; }
+.exam-gate { background: color-mix(in srgb, var(--yellow) 18%, transparent); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.exam-gate p { margin: 0 0 8px; }
 .trail-boss-button { margin-top: 8px; }
 .arrival { font-style: italic; }
 .reward { margin-top: 8px; text-align: left; }
