@@ -62,8 +62,9 @@ export async function unseenSenses(): Promise<NewSense[]> {
     .filter(({ entry, sense }) => entry.detourId === undefined && isUnseen(sense))
     .map(({ sense }) => ({ sense, source: 'explorer' }))
   const early = new Set(explorer.map((e) => e.sense.id))
-  // New route words come only from unlocked cities: the next one opens when a boss is beaten.
-  const open = unlockedPhaseIds(cities, await db.bossAttempts.toArray())
+  // New route words come only from unlocked cities: the next one opens when a boss is beaten
+  // (intermediate and advanced travelers have the whole A1 leg open from the start).
+  const open = unlockedPhaseIds(cities, await db.bossAttempts.toArray(), (await db.profile.get('me'))?.level)
   const route: NewSense[] = phases
     .filter((p) => open.has(p.id))
     .flatMap(phaseCards)
@@ -126,14 +127,23 @@ async function buildDetourQueue(detourId: number, now: Date): Promise<QueueItem[
   return [...reviews, ...fresh]
 }
 
-/** Developer mode: the next new words of one city, locked or not, outside the daily limit. */
+/**
+ * The next new words of one city. For a city the traveler has opened (intermediate and advanced
+ * travelers can pick any A1 city), they share the daily limit; developer mode reaches any city,
+ * locked or not, outside the limit.
+ */
 async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<QueueItem[]> {
   const phase = phases.find((p) => p.id === phaseId)
   if (!phase) return []
-  const seen = new Set(await db.cards.toCollection().primaryKeys())
+  const [seen, bosses, profile, settings, today] = await Promise.all([
+    db.cards.toCollection().primaryKeys(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.days.get(localDate(now)),
+  ])
+  const opened = unlockedPhaseIds(cities, bosses, profile?.level).has(phase.id)
+  const room = !opened ? CITY_TEST_SESSION : settings.recoveryActive ? 0 : Math.max(0, settings.newPerDay - (today?.newCards ?? 0))
+  const seenIds = new Set(seen)
   return phaseCards(phase)
-    .filter((s) => !seen.has(`${s.id}#meaning`))
-    .slice(0, CITY_TEST_SESSION)
+    .filter((s) => !seenIds.has(`${s.id}#meaning`))
+    .slice(0, Math.min(CITY_TEST_SESSION, room))
     .map((sense) => ({ card: newStudyCard(sense.id, 'route', now), sense, isNew: true }))
 }
 

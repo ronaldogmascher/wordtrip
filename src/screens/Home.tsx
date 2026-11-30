@@ -10,10 +10,11 @@ import { useDevMode } from '../dev.ts'
 import { FEATURES, featureStatus, featuresOpenedBy, milestoneText, nextFeature, tripState } from '../game/features.ts'
 import { clearPendingDuel, pendingDuel } from '../duel/pending.ts'
 import { phases } from '../content/index.ts'
-import { db, getSettings } from '../db/db.ts'
+import { db, getSettings, type BossAttempt, type EnglishLevel } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
 import { routeCities } from '../game/route.ts'
-import { placementState } from '../game/placement.ts'
+import { currentPlacementLeg, placementId, placementState } from '../game/placement.ts'
+import { citiesA1, citiesA2 } from '../content/en/journey.ts'
 import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
 import { backupDue } from '../db/backup.ts'
@@ -46,8 +47,7 @@ export default function Home() {
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
     return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
-      offerPlacement: !!profile?.level && OFFERS_PLACEMENT.includes(profile.level) && placementState(bosses) === 'open'
-        && !bosses.some((b) => b.passed && b.phaseId.startsWith('en:')),
+      offerPlacement: placementOffer(profile?.level, bosses),
       insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now),
       panel: tripState(bosses, profile?.level) }
   })
@@ -104,7 +104,9 @@ export default function Home() {
       {trip?.offerPlacement && (
         <div className="card school-gate">
           <h2>📝 Prova de nivelamento</h2>
-          <p>Já sabe o básico? Passe na prova do trecho A1 e as cidades do Brasil ficam concluídas. São 2 tentativas.</p>
+          <p>{trip.offerPlacement === 'A1'
+            ? 'Já sabe o básico? Passe na prova do trecho A1 e as cidades do Brasil ficam concluídas. São 2 tentativas. Antes, vale fazer alguns exercícios das cidades do Brasil para pegar o jeito do app.'
+            : 'Vai bem no A2? Passe na prova do trecho A2 e as cidades da América do Sul ficam concluídas, abrindo o B1. São 2 tentativas.'}</p>
           <Link className="button primary" to="/nivelamento">Fazer a prova</Link>
         </div>
       )}
@@ -232,4 +234,11 @@ function GarageLine({ panel, homeCity }: { panel: ReturnType<typeof tripState>; 
       {next && <> · Próxima: {next.icon} {next.name}, ao {milestoneText(next.opens, homeCity)}</>}
     </p>
   )
+}
+
+/** The placement step to offer on the home screen (intermediate and advanced travelers), if any try is left. */
+function placementOffer(level: EnglishLevel | undefined, bosses: BossAttempt[]) {
+  if (!level || !OFFERS_PLACEMENT.includes(level)) return null
+  const leg = currentPlacementLeg({ A1: citiesA1, A2: citiesA2 }, bosses)
+  return leg && placementState(bosses, placementId(leg)) === 'open' ? leg : null
 }

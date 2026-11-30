@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { phases } from '../content/index.ts'
-import { citiesA1 as cities } from '../content/en/journey.ts'
-import { PLACEMENT_ID, placementNextTry, placementState, skippedCards } from './placement.ts'
+import { citiesA1 as cities, citiesA2 } from '../content/en/journey.ts'
+import { currentPlacementLeg, PLACEMENT_ID, placementId, placementNextTry, placementState, skippedCards } from './placement.ts'
 
 const now = new Date('2026-11-28T12:00:00Z')
 const attempt = (passed: boolean) => ({ phaseId: PLACEMENT_ID, at: now, correct: passed ? 45 : 20, total: 50, passed })
@@ -28,5 +28,20 @@ describe('placement test', () => {
       expect(c.source).toBe('side-trip')
       expect(c.fsrs.due.getTime()).toBeGreaterThan(now.getTime() + 13 * 86_400_000)
     }
+  })
+})
+
+describe('placement steps', () => {
+  const legs = { A1: cities, A2: citiesA2 }
+  const beat = (phaseId: string) => ({ phaseId, at: now, correct: 40, total: 50, passed: true })
+  it('starts with A1 and moves to A2 once the A1 border is behind', () => {
+    expect(currentPlacementLeg(legs, [])).toBe('A1')
+    expect(currentPlacementLeg(legs, [beat(cities[cities.length - 1].phaseId)])).toBe('A2')
+    expect(currentPlacementLeg(legs, [beat(cities[cities.length - 1].phaseId), beat(citiesA2[citiesA2.length - 1].phaseId)])).toBeNull()
+  })
+  it('keeps the tries of each step apart', () => {
+    const a1 = { phaseId: placementId('A1'), at: now, correct: 20, total: 50, passed: false }
+    expect(placementState([a1, a1], placementId('A1'))).toBe('used-up')
+    expect(placementState([a1, a1], placementId('A2'))).toBe('open')
   })
 })

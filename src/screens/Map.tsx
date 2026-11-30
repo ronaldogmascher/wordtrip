@@ -30,7 +30,7 @@ export default function JourneyMap() {
   const data = useLiveQuery(async () => {
     const [cards, bosses, profile, rewards] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.rewards.toArray()])
     const route = routeCities(profile?.homeCity)
-    return { route, progress: routeProgress(route, phases, cards, bosses), bosses, profile, rewards, now: new Date() }
+    return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, now: new Date() }
   })
 
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
@@ -131,7 +131,8 @@ export default function JourneyMap() {
 function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProgress; bosses: BossAttempt[]; now: Date; reward?: Reward; traveler: string; motorhome?: string }) {
   const { city, status } = p
   const pct = Math.round(p.share * 100)
-  const tryAt = status === 'current' ? nextTryAt(city.phaseId, bosses, now) : null
+  const reached = status === 'current' || status === 'open'
+  const tryAt = reached ? nextTryAt(city.phaseId, bosses, now) : null
   const phase = phases.find((ph) => ph.id === city.phaseId)
   const arrival = phase?.arrival
   const preview = phase && cityPreview(phase)
@@ -162,7 +163,13 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
             {arrival && <p className="arrival">{arrival}</p>}
           </>
         )}
-        {city.available && (status === 'current' || p.learning + p.learned > 0) && (
+        {status === 'open' && city.available && (
+          <>
+            <p className="muted">🔓 Aberta desde o começo: estude esta cidade quando quiser (as palavras novas contam no limite do dia).</p>
+            <Link className="button" to={`/estudar?tipo=city&cidade=${city.phaseId}`}>📚 Estudar palavras daqui</Link>
+          </>
+        )}
+        {city.available && (reached || p.learning + p.learned > 0) && (
           <>
             <div className="trail-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% amarelas ou verdes`}>
               <span className="learned" style={{ width: `${(p.learned / p.total) * 100}%` }} />
@@ -177,7 +184,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
           </>
         )}
         {status === 'current' && city.available && <RewardField phaseId={city.phaseId} reward={reward} />}
-        {status === 'current' && p.bossReady && tryAt && (
+        {reached && p.bossReady && tryAt && (
           tryAt > now
             ? <p className="trail-boss">⏳ Revanche contra o chefão {timeUntil(tryAt, now)}.</p>
             : <Link className="button primary trail-boss-button" to={`/chefao/${city.phaseId}`}>⚔️ Enfrentar o chefão</Link>

@@ -3,27 +3,48 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExamGate from '../components/ExamGate.tsx'
 import { phases } from '../content/index.ts'
-import { citiesA1 as cities } from '../content/en/journey.ts'
-import { db } from '../db/db.ts'
+import { citiesA1, citiesA2 } from '../content/en/journey.ts'
+import { LEGS } from '../content/legs.ts'
+import { db, type BossAttempt } from '../db/db.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 import { makeBossQuestions, passMark, hasPassed, type BossQuestion } from '../game/boss.ts'
-import { PLACEMENT_ID, PLACEMENT_QUESTIONS, PLACEMENT_RETRY_HOURS, PLACEMENT_TRIES, placementNextTry, placementState, skippedCards } from '../game/placement.ts'
+import { currentPlacementLeg, placementId, PLACEMENT_QUESTIONS, PLACEMENT_RETRY_HOURS, PLACEMENT_TRIES, placementNextTry, placementState, skippedCards, type PlacementLeg } from '../game/placement.ts'
 import { timeUntil } from '../study/when.ts'
 import { BossQuestionCard, type Answer } from './Boss.tsx'
 
-// Prova de nivelamento: 50 questions drawn from the whole A1 leg, two tries in total (the second one
-// 24 hours after the first). Passing finishes every A1 city; failing starts the trip from the first city.
+// Prova de nivelamento, in steps: 50 questions drawn from the whole leg (A1, then A2), two tries per
+// step (the second one 24 hours after the first). Passing finishes every city of the leg.
+
+const LEG_CITIES: Record<PlacementLeg, typeof citiesA1> = { A1: citiesA1, A2: citiesA2 }
 
 export default function Placement() {
   const data = useLiveQuery(async () => ({ attempts: await db.bossAttempts.toArray(), now: new Date() }))
+  if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
+
+  const leg = currentPlacementLeg(LEG_CITIES, data.attempts)
+  if (!leg) {
+    return (
+      <section className="screen">
+        <h1>📝 Prova de nivelamento</h1>
+        <div className="card"><p>✅ Os trechos com prova de nivelamento já ficaram para trás. Siga pelo mapa!</p><Link className="button primary" to="/mapa">Ver o mapa</Link></div>
+      </section>
+    )
+  }
+  return <PlacementStep leg={leg} attempts={data.attempts} now={data.now} />
+}
+
+function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: BossAttempt[]; now: Date }) {
   const [questions, setQuestions] = useState<BossQuestion[] | null>(null)
   const [attemptId, setAttemptId] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [result, setResult] = useState<{ passed: boolean; correct: number } | null>(null)
-  if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-
-  const state = placementState(data.attempts)
-  const tries = data.attempts.filter((a) => a.phaseId === PLACEMENT_ID).length
+  const id = placementId(leg)
+  const cities = LEG_CITIES[leg]
+  const legIndex = LEGS.findIndex((l) => l.cefr === leg)
+  const legName = LEGS[legIndex].name
+  const nextLeg = LEGS[legIndex + 1]
+  const state = placementState(attempts, id)
+  const tries = attempts.filter((a) => a.phaseId === id).length
 
   if (result) {
     const share = Math.round((result.correct / answers.length) * 100)
@@ -33,11 +54,11 @@ export default function Placement() {
         <div className="card">
           <p><strong>{result.correct}</strong> de {answers.length} acertos ({share}%). Precisava de {passMark(answers.length)} (70%).</p>
           {result.passed ? (
-            <p>Você já domina o básico: todas as cidades do Brasil (A1) foram concluídas e as palavras delas entram como revisões leves, espalhadas pelas próximas semanas. O trecho A2 já está aberto no mapa.</p>
+            <p>Todas as cidades do trecho {legName} ({leg}) foram concluídas, e as palavras delas entram como revisões leves, espalhadas pelas próximas semanas. O trecho {nextLeg.cefr} ({nextLeg.name}) já está aberto no mapa.{leg === 'A1' && ' Quando quiser, faça também o nivelamento do A2 para pular direto para o B1.'}</p>
           ) : state === 'open' ? (
-            <p>Não foi dessa vez, mas você ainda tem mais uma tentativa, com perguntas novas, daqui a {PLACEMENT_RETRY_HOURS} horas. Até lá, faça alguns exercícios das cidades do Brasil para pegar o jeito do app.</p>
+            <p>Não foi dessa vez, mas você ainda tem mais uma tentativa, com perguntas novas, daqui a {PLACEMENT_RETRY_HOURS} horas. Até lá, faça alguns exercícios das cidades do mapa para pegar o jeito do app.</p>
           ) : (
-            <p>Sem problema! Você começa pela primeira cidade e, no seu ritmo, vai rapidinho pelas palavras que já conhece.</p>
+            <p>Sem problema! Você segue pelo mapa e, no seu ritmo, vai rapidinho pelas palavras que já conhece.</p>
           )}
           <Link className="button primary" to="/mapa">Ver o mapa</Link>
         </div>
@@ -54,7 +75,7 @@ export default function Placement() {
       await db.transaction('rw', db.bossAttempts, db.cards, async () => {
         if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed)
         if (passed) {
-          // Every A1 city counts as done, and its unseen words become known cards.
+          // Every city of the leg counts as done, and its unseen words become known cards.
           await db.bossAttempts.bulkAdd(cities.map((c) => ({ phaseId: c.phaseId, at: now, correct, total: all.length, passed: true })))
           await db.cards.bulkPut(skippedCards(cities, phases, await db.cards.toArray(), now))
         }
@@ -64,7 +85,7 @@ export default function Placement() {
     return (
       <BossQuestionCard
         key={answers.length}
-        title="Prova de nivelamento · A1"
+        title={`Prova de nivelamento · ${leg}`}
         question={questions[answers.length]}
         number={answers.length + 1}
         total={questions.length}
@@ -79,28 +100,27 @@ export default function Placement() {
   }
 
   const pool = phases.filter((p) => cities.some((c) => c.phaseId === p.id)).flatMap((p) => p.senses)
-  const nextTry = placementNextTry(data.attempts, data.now)
+  const nextTry = placementNextTry(attempts, now, id)
   const start = async () => {
-    setAttemptId(await startAttempt(PLACEMENT_ID, PLACEMENT_QUESTIONS))
+    setAttemptId(await startAttempt(id, PLACEMENT_QUESTIONS))
     setQuestions(makeBossQuestions(pool, PLACEMENT_QUESTIONS))
   }
   return (
     <section className="screen">
       <p className="eyebrow">📝 Prova de nivelamento</p>
-      <h1>Já sabe o básico? Pule o Brasil!</h1>
+      <h1>{leg === 'A1' ? 'Já sabe o básico? Pule o Brasil!' : 'Vai bem no A2? Pule a América do Sul!'}</h1>
       <div className="card boss-intro">
-        <p>{PLACEMENT_QUESTIONS} perguntas escritas, sorteadas entre as 600 palavras do trecho A1 (Brasil). Sem tradução e sem dica.</p>
+        <p>{PLACEMENT_QUESTIONS} perguntas escritas, sorteadas entre as {pool.length} palavras do trecho {leg} ({legName}). Sem tradução e sem dica.</p>
         <ul>
-          <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (70%): as 12 cidades do Brasil ficam concluídas.</li>
-          <li>Você tem {PLACEMENT_TRIES} tentativas no total, e a segunda abre {PLACEMENT_RETRY_HOURS} horas depois da primeira. Se não passar, a viagem começa pela primeira cidade, normalmente.</li>
+          <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (70%): as {cities.length} cidades do trecho ficam concluídas e o trecho {nextLeg.cefr} ({nextLeg.name}) abre.</li>
+          <li>Você tem {PLACEMENT_TRIES} tentativas no total, e a segunda abre {PLACEMENT_RETRY_HOURS} horas depois da primeira. Se não passar, você segue pelo mapa, cidade por cidade.</li>
           <li>Os acertos ficam escondidos durante a prova. No fim você vê o total, o percentual e se passou.</li>
         </ul>
-        <p className="warning">✍️ <strong>A prova só aceita a palavra exata do card.</strong> Uma resposta que estaria certa na vida real, como um sinônimo, "airplane" no lugar de "plane" ou "How are you doing?" no lugar de "How are you?", pode contar como erro. Por isso, recomendamos fazer antes alguns exercícios das cidades do Brasil: você pega o jeito do app, conhece o estilo das frases e esquenta os motores.</p>
-        {leftLastTry(PLACEMENT_ID, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como reprovação.</p>}
-        {state === 'passed' && <p>✅ Você já passou no nivelamento.</p>}
+        <p className="warning">✍️ <strong>A prova só aceita a palavra exata do card.</strong> Uma resposta que estaria certa na vida real, como um sinônimo, "airplane" no lugar de "plane" ou "How are you doing?" no lugar de "How are you?", pode contar como erro. Por isso, recomendamos fazer antes alguns exercícios das cidades {leg === 'A1' ? 'do Brasil' : 'do trecho'}: você pega o jeito do app, conhece o estilo das frases e esquenta os motores.</p>
+        {leftLastTry(id, attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como reprovação.</p>}
         {state === 'used-up' && <p className="muted">As {PLACEMENT_TRIES} tentativas já foram usadas. Siga pelo mapa, cidade por cidade.</p>}
-        {nextTry && nextTry > data.now && <p className="muted">⏳ A segunda tentativa abre {timeUntil(nextTry, data.now)}. Enquanto isso, treine nas cidades do Brasil.</p>}
-        {nextTry && nextTry <= data.now && (
+        {nextTry && nextTry > now && <p className="muted">⏳ A segunda tentativa abre {timeUntil(nextTry, now)}. Enquanto isso, treine nas cidades do mapa.</p>}
+        {nextTry && nextTry <= now && (
           <ExamGate label={tries === 0 ? 'Começar a prova' : 'Fazer a segunda tentativa'} minutes={minutesFor(PLACEMENT_QUESTIONS)} onStart={start} />
         )}
         <Link className="button" to="/">Agora não</Link>

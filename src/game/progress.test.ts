@@ -2,7 +2,7 @@ import { createEmptyCard, State } from 'ts-fsrs'
 import { describe, expect, it } from 'vitest'
 import { cities, phases } from '../content/index.ts'
 import type { StudyCard } from '../db/db.ts'
-import { fuel, levelOf, routeProgress, totalKm } from './progress.ts'
+import { fuel, levelOf, routeProgress, totalKm, unlockedPhaseIds } from './progress.ts'
 
 const now = new Date('2026-11-28T12:00:00Z')
 
@@ -44,5 +44,21 @@ describe('routeProgress', () => {
     const [first, second] = routeProgress(cities, phases, [], [{ phaseId: cities[0].phaseId, at: now, correct: 18, total: 20, passed: true }])
     expect(first.status).toBe('done')
     expect(second.status).toBe('current')
+  })
+})
+
+describe('cities open from the start', () => {
+  it('opens the whole A1 leg for intermediate and advanced travelers', () => {
+    const a1 = cities.filter((c) => c.cefr === 'A1')
+    const open = unlockedPhaseIds(cities, [], 'intermediate')
+    expect(a1.every((c) => open.has(c.phaseId))).toBe(true)
+    expect(open.has(cities.find((c) => c.cefr === 'A2')!.phaseId)).toBe(false)
+    expect(unlockedPhaseIds(cities, [], 'beginner').size).toBe(1)
+  })
+  it('shows the other A1 cities as open, not locked', () => {
+    const progress = routeProgress(cities, phases, [], [], 'advanced')
+    expect(progress[0].status).toBe('current')
+    expect(progress[1].status).toBe('open')
+    expect(progress.find((p) => p.city.cefr === 'A2')!.status).toBe('ahead')
   })
 })

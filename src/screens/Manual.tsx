@@ -182,7 +182,7 @@ export default function Manual() {
           <ul>
             <li><strong>Do zero ou pré-iniciante:</strong> começa na Autoescola; o mapa abre com a CNH.</li>
             <li><strong>Iniciante:</strong> vai direto para o mapa.</li>
-            <li><strong>Intermediário ou avançado:</strong> pode fazer a prova de nivelamento (50 perguntas do trecho A1, 2 tentativas, com a segunda só 24 horas depois da primeira). A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades do Brasil para pegar o jeito do app. Passando, as cidades do Brasil ficam concluídas e as palavras delas entram como revisões leves.</li>
+            <li><strong>Intermediário ou avançado:</strong> todas as cidades do Brasil (A1) já começam abertas, então dá para estudar qualquer uma desde o primeiro dia. Quando quiser, faça a prova de nivelamento, que vem em degraus: a do A1 (50 perguntas do trecho, passando as cidades do Brasil ficam concluídas e o A2 abre) e depois a do A2 (passando, a América do Sul fica concluída e o B1 abre). Cada degrau tem 2 tentativas, com a segunda só 24 horas depois da primeira. A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades para pegar o jeito do app. As palavras dos trechos pulados entram como revisões leves.</li>
           </ul>
           <p>No <strong>modo iniciante</strong> (ligado para os três primeiros níveis), a tradução da definição já vem aberta em todo card e não desconta na nota. Desligue em Ajustes quando entender a maioria das definições em inglês: aí o botão Traduzir volta a descontar.</p>
         </details>
