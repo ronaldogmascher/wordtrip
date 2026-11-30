@@ -140,7 +140,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>📊 Dashboard</summary>
-          <p>O <strong>Dashboard</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. Tudo é calculado no próprio aparelho.</p>
+          <p>O <strong>Dashboard</strong> (na barra de baixo) mostra sua evolução: quantas palavras estão em cada cor do semáforo, os dias seguidos de estudo, o tempo de estudo da última semana e quantas revisões chegam nos próximos 7 dias. Mostra também a porcentagem de acertos dos últimos 30 dias, as palavras que você mais erra (com atalho para a Oficina), o desempenho em cada tema e o progresso na Trilha de IPA. No fim fica o cartão 📝 <strong>Provas</strong>, com cada prova que você fez (chefões, mini-chefões, CNH e nivelamento): quantas tentativas, a melhor nota, a média e a evolução tentativa por tentativa, marcando as aprovadas, as reprovadas e as que você deixou no meio. Tudo é calculado no próprio aparelho.</p>
         </details>
         <details>
           <summary>📤 Compartilhar com os amigos</summary>

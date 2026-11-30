@@ -185,6 +185,8 @@ export interface BossAttempt {
   passed: boolean
   /** True while the test runs; a test left in the middle keeps it, and counts as a lost try. */
   unfinished?: boolean
+  /** A city finished by a placement test, not a real try (left out of the test stats). */
+  skipped?: boolean
 }
 
 /** Spaced-repetition card for one IPA sound (Trilha de IPA). */
