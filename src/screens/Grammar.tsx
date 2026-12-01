@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
-import { recordPractice } from '../study/practice.ts'
+import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
@@ -128,6 +128,7 @@ export default function Grammar() {
         soundEffects={soundEffects}
         onNext={(ok) => {
           if (ok) setScore((s) => s + 1)
+          if (index === session.length - 1) void markExerciseDone()
           setIndex((i) => i + 1)
         }}
       />

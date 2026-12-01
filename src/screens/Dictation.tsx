@@ -14,6 +14,7 @@ import { milestoneText } from '../game/features.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { ownsPack } from '../game/shop.ts'
 import { useTripState } from '../game/useTrip.ts'
+import { markExerciseDone } from '../study/practice.ts'
 
 // 🎧 Ditado: a trail of eight stages with mini bosses that follows the trip (like the IPA trail),
 // free practice that grows with it (mixed, by topic, the hardest ones) and the themed dictation
@@ -150,7 +151,10 @@ function Round({ items, stage, boss, eyebrow, onEnd }: {
           const all = [...checks, check]
           setChecks(all)
           setXp((x) => x + gained)
-          if (index + 1 >= items.length) onEnd(all, xp + gained)
+          if (index + 1 >= items.length) {
+            void markExerciseDone()
+            onEnd(all, xp + gained)
+          }
           else setIndex((i) => i + 1)
         }} />
     </section>

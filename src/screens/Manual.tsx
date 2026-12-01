@@ -45,7 +45,7 @@ export default function Manual() {
           <summary>🔢 A nota de cada card</summary>
           <p>Traduzir e pedir dica fazem parte do aprendizado: use sempre que precisar. A nota só serve para o app decidir quando mostrar cada palavra de novo.</p>
           <ul>
-            <li>Você dá uma nota de 0 a 10 para o quão fácil foi (0 = não lembrei, 10 = muito fácil).</li>
+            <li>Você dá uma nota de 0 a 10 para o quão fácil foi (0 = não lembrei, 10 = muito fácil). A régua começa na nota que você deu no último acerto: numa sequência de palavras fáceis, é só tocar em Continuar.</li>
             <li>O app ajusta essa nota pelo que aconteceu no card: erro pequeno de ortografia −{PENALTY.typo}, tradução −{PENALTY.translation}, dica −{PENALTY.hint}.</li>
             <li>Se a resposta estiver errada, a nota final fica em no máximo {WRONG_ANSWER_CAP}.</li>
             <li>A nota final cai numa faixa: 0–3 Errei, 4–6 Difícil, 7–8 Bom, 9–10 Fácil. Quanto melhor a faixa, mais tempo até a próxima revisão (algoritmo FSRS).</li>
@@ -61,7 +61,7 @@ export default function Manual() {
         <details>
           <summary>🔥 Calendário da sequência</summary>
           <p>No Início, o calendário mostra a semana atual com os seus dias seguidos de estudo. Toque nele para abrir o mês inteiro e use as setas para ver os meses anteriores. Cada dia ganha uma bandeira: 🏁 quando você estudou, 🛞 quando um estepe salvou a sequência e 🚩 quando ficou sem estudo. Hoje fica destacado até o dia valer.</p>
-          <p><strong>O que faz o dia valer:</strong> terminar a <strong>Sessão do dia</strong> ou somar <strong>10 minutos de estudo ativo</strong>, o que vier primeiro. O tempo da prática livre também conta (Autoescola, IPA, gramática, ditado, números, Oficina e chefões). Responder um card só e sair não salva a sequência. Embaixo do calendário, o app mostra quantos minutos faltam e avisa quando a ofensiva do dia está garantida. Um dia com pouco estudo conta como dia sem estudo, e o estepe pode salvá-lo.</p>
+          <p><strong>O que faz o dia valer:</strong> somar <strong>10 minutos de estudo ativo</strong> <strong>e</strong> terminar pelo menos <strong>um exercício inteiro</strong>: uma sessão de cards (a do dia, só revisão, só novas, um tema), uma aula ou prova da Autoescola, uma rodada de números, gramática, IPA, ditado ou Oficina, ou um chefão. Só os minutos não bastam (deixar um baralho aberto não conta), e só um exercício rápido também não. Embaixo do calendário, o app mostra o que falta e avisa quando a ofensiva do dia está garantida. Um dia que não cumpre as duas partes conta como dia sem estudo, e o estepe pode salvá-lo.</p>
           <p>Vale qualquer estudo: os cards da viagem, as aulas e a prática da Autoescola, a Trilha de IPA, a gramática, os números e a Oficina. Abrir o app sem responder nada não conta.</p>
           <p>Depois de responder, o card mostra na mesma tela, sem rolar: a palavra com a pronúncia do seu sotaque e o 🔊, a tradução, a régua da nota e o botão Continuar. Ao lado do Continuar aparecem a nova cor do semáforo e quando a palavra volta. O resto fica recolhido em <strong>➕ Mais sobre a palavra</strong>: a nota de uso, a pronúncia do outro sotaque, a conjugação dos verbos, os sinônimos e o 🎙️ Treinar a pronúncia. Toque para abrir. O app lembra se você prefere deixar aberto.</p>
         </details>
@@ -69,7 +69,7 @@ export default function Manual() {
           <summary>🏨 Descanso no hotel (férias)</summary>
           <p>Folgas ganhas com a constância. A cada {HOTEL.earnEveryDays / 7} semanas seguidas de estudo você ganha 1 dia de hotel, e pode guardar até {HOTEL.maxDays}. No dia de hotel você não precisa estudar e a sequência continua, com o 🏨 no calendário.</p>
           <ul>
-            <li><strong>Reservar:</strong> na tela inicial, no cartão da Autoescola → Prática livre → 🏨 Hotel (a peça abre ao vencer o primeiro chefão), com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
+            <li><strong>Reservar:</strong> na tela inicial, no cartão da Autoescola → Prática livre → 🏨 Hotel (a peça abre ao vencer o chefão dos Lençóis Maranhenses; os dias ganhos antes disso ficam guardados e aparecem quando ela abrir), com pelo menos um dia de antecedência. Dá para cancelar as reservas que ainda não chegaram, e os dias voltam para você.</li>
             <li><strong>Automático:</strong> se faltar um dia sem estudo e não houver estepe, o app usa um dia de hotel sozinho para salvar a sequência.</li>
             <li><strong>Validade:</strong> cada dia vale por 6 meses. Se não for usado, vira {HOTEL.fuelPerExpiredDay} ⛽ para gastar na lojinha.</li>
           </ul>

@@ -8,7 +8,7 @@ import { accuracy, forecast, hardestWords, lightCounts, minutesPerDay, streak, t
 const now = new Date(2026, 11, 5, 12)
 const DAY = 86_400_000
 const day = (offset: number, extra: Partial<StudyDay> = {}): StudyDay => ({
-  date: localDate(new Date(+now + offset * DAY)), activeSeconds: 600, cardsReviewed: 10, newCards: 2, xp: 20, ...extra,
+  date: localDate(new Date(+now + offset * DAY)), activeSeconds: 600, cardsReviewed: 10, newCards: 2, xp: 20, exerciseDone: true, ...extra,
 })
 const card = (id: string, extra: Partial<StudyCard['fsrs']> = {}): StudyCard => ({
   id: `${id}#meaning`, senseId: id, kind: 'meaning', mode: 'choice', choiceStreak: 0, typingFailStreak: 0, source: 'phase',

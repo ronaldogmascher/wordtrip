@@ -8,7 +8,7 @@ import { checkBest, hintFor, type AnswerCheck } from '../study/answer.ts'
 import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
-import { markSessionDone } from '../study/practice.ts'
+import { markExerciseDone, markSessionDone } from '../study/practice.ts'
 import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
@@ -75,7 +75,9 @@ export default function Study() {
   const dailySession = kind === 'mixed' && !detourId && !phaseId && !packId
   useEffect(() => {
     if (done && dailySession) void markSessionDone()
-  }, [done, dailySession])
+    // Any session played to the end (reviews, new words, a theme…) is a finished exercise.
+    if (done && queue.length > 0) void markExerciseDone()
+  }, [done, dailySession, queue])
   // Pomodoro: a break that comes due waits for the current card to be finished.
   const pomodoro = usePomodoro(queue !== null && !done, index)
   const resting = pomodoro.resting
@@ -186,7 +188,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   const [usedHint, setUsedHint] = useState(false)
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<AnswerCheck | null>(null)
-  const [selfScore, setSelfScore] = useState(8)
+  const [selfScore, setSelfScore] = useState(() => lastSelfScore)
   const [startedAt] = useState(() => Date.now())
   const [answeredAt, setAnsweredAt] = useState<Date | null>(null)
   const [lookup, setLookup] = useState<string | null>(null)
@@ -235,6 +237,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
     if (!updated || !answeredAt) return
     const now = answeredAt
     const finalValue = shortcutConfirmed ? 10 : score
+    if (correct && !shortcutConfirmed) lastSelfScore = selfScore
     const gained = xpFor(finalValue)
     await saveAnswer(
       updated,
@@ -410,6 +413,12 @@ function rememberMore(open: boolean) {
   }
 }
 
+/**
+ * The slider starts where the learner left it on the last right answer, so a run of easy words
+ * needs only "Continuar". Wrong answers still start at 2 and don't change it.
+ */
+let lastSelfScore = 8
+
 function ScoreSlider({ selfScore, onChange, score }: { selfScore: number; onChange: (n: number) => void; score: number }) {
   const band = BANDS.find((b) => score >= b.min && score <= b.max)!
   return (
@@ -450,7 +459,7 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
   const [results, setResults] = useState<TurnResult[] | null>(null)
   const [usedTranslation, setUsedTranslation] = useState(false)
   const [usedHint, setUsedHint] = useState(false)
-  const [selfScore, setSelfScore] = useState(8)
+  const [selfScore, setSelfScore] = useState(() => lastSelfScore)
   const [startedAt] = useState(() => Date.now())
   const [answeredAt, setAnsweredAt] = useState<Date | null>(null)
 
@@ -467,6 +476,7 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
   async function next() {
     if (!updated || !answeredAt) return
     const gained = xpFor(score)
+    if (correct) lastSelfScore = selfScore
     await saveAnswer(updated, {
       cardId: card.id, senseId: sense.id, at: answeredAt, mode: card.mode, selfScore, finalScore: score, correct, typo,
       usedTranslation, usedHint, knownShortcut: false, durationMs: Date.now() - startedAt,

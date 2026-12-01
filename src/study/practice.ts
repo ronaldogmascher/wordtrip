@@ -13,6 +13,15 @@ export async function recordPractice(now = new Date()) {
   })
 }
 
+/** Marks that a whole exercise was finished today: half of what makes the day count. */
+export async function markExerciseDone(now = new Date()) {
+  const date = localDate(now)
+  await db.transaction('rw', db.days, async () => {
+    const day = (await db.days.get(date)) ?? { date, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
+    if (!day.exerciseDone) await db.days.put({ ...day, exerciseDone: true })
+  })
+}
+
 /** Marks today's daily session as finished: the day counts for the streak. */
 export async function markSessionDone(now = new Date()) {
   const date = localDate(now)

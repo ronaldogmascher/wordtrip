@@ -1,4 +1,5 @@
 import { db, type BossAttempt } from '../db/db.ts'
+import { markExerciseDone } from '../study/practice.ts'
 
 // Every test (city boss, border boss, CNH, placement, pack mini-boss) is saved as soon as it starts:
 // leaving the app or giving up in the middle counts as a lost try, so nobody can restart a test
@@ -12,6 +13,7 @@ export async function startAttempt(phaseId: string, total: number): Promise<numb
 /** Completes a try started with `startAttempt`. */
 export async function finishAttempt(id: number, correct: number, total: number, passed: boolean): Promise<void> {
   await db.bossAttempts.update(id, { correct, total, passed, unfinished: false })
+  await markExerciseDone()
 }
 
 /** Whether the latest try of this test was left in the middle (shown as a note on the next visit). */
