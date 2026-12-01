@@ -41,10 +41,15 @@ export default function MonthlyReports() {
   return (
     <Fold title="🗓️ Relatórios do mês" className="manual">
       <p className="muted">Um resumo de cada mês, comparado com o mês anterior (▲ a mais, ▼ a menos).</p>
-      {data.map((r, i) => (
-        <details key={r.month} open={i === 0}>
-          <summary>{monthName(r.month)[0].toUpperCase() + monthName(r.month).slice(1)}{r.current && ' (em andamento)'}</summary>
-          <Report r={r} prev={data[i + 1]} />
+      {[...new Set(data.map((r) => r.month.slice(0, 4)))].map((year, y) => (
+        <details key={year} className="month-group" open={y === 0}>
+          <summary>{year} <span className="muted">({data.filter((r) => r.month.startsWith(year)).length} meses)</span></summary>
+          {data.map((r, i) => r.month.startsWith(year) && (
+            <details key={r.month} className="month-group" open={i === 0}>
+              <summary>{monthName(r.month)[0].toUpperCase() + monthName(r.month).slice(1)}{r.current && ' (em andamento)'}</summary>
+              <Report r={r} prev={data[i + 1]} />
+            </details>
+          ))}
         </details>
       ))}
     </Fold>

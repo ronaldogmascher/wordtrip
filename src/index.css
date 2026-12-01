@@ -289,8 +289,7 @@ html, body { overflow-x: clip; } /* clip, not hidden: hidden would break the sti
 .reward { margin-top: 8px; text-align: left; }
 .reward input { margin-bottom: 8px; }
 .postcards { display: grid; gap: 8px; }
-.postcard { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 2px dashed var(--border); background: var(--bg); transform: rotate(-0.6deg); }
-.postcard:nth-child(even) { transform: rotate(0.6deg); }
+.postcard { display: flex; gap: 12px; align-items: center; padding: 10px 12px; margin: 8px 0; border-radius: 10px; border: 2px dashed var(--border); background: var(--bg); }
 .postcard p { margin: 0; }
 .postcard-icon { font-size: 2rem; }
 .achievements, .missed { padding-left: 20px; }
@@ -614,3 +613,10 @@ button.recording { border-color: var(--red); color: var(--red); }
 .delta { font-size: 0.85rem; }
 .delta.up { color: var(--green); }
 .delta.down { color: var(--muted); }
+
+/* Collections folded by month (postcards, mural) */
+.collection > summary, .month-group > summary { cursor: pointer; }
+.collection > summary h3 { display: inline; }
+.month-group { margin: 8px 0; padding-left: 4px; }
+.month-group > summary { font-weight: 600; }
+.achievement { margin: 6px 0; }

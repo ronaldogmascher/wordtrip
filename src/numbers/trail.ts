@@ -1,5 +1,5 @@
 import type { SchoolLesson } from '../db/db.ts'
-import { makeExercise, makeYearExercise, type Category, type Exercise, type Level } from './exercises.ts'
+import { makeExercise, makeFirstNumbersExercise, makeYearExercise, type Category, type Exercise, type Level } from './exercises.ts'
 
 // The numbers trail: seven stages, each closed by a mini boss, and a final boss that puts a badge
 // on the Mural de conquistas. Unlike the IPA and dictation trails it doesn't wait for the trip
@@ -24,8 +24,8 @@ const mix = (category: Category, levels: Level[]): Make => (uk, rng) =>
 const bigOrYear = (levels: Level[]): Make => (uk, rng) => (rng() < 0.4 ? makeYearExercise(uk, rng) : mix('numbers', levels)(uk, rng))
 
 export const NUMBER_STAGES: NumberStage[] = [
-  { id: 'to100', icon: '🔢', name: 'Números até 100', make: mix('numbers', [1]), hard: mix('numbers', [1]),
-    about: 'De zero a cem, ouvindo e lendo. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
+  { id: 'to100', icon: '🔢', name: 'Números até 100 e as centenas', make: makeFirstNumbersExercise, hard: makeFirstNumbersExercise,
+    about: 'De zero a cem, as centenas até mil (one hundred, two hundred… one thousand) e os nomes dos grandes: million, billion e trillion. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
   { id: 'times', icon: '🕒', name: 'Horas', make: mix('times', [1, 2]), hard: mix('times', [2, 3]),
     about: 'Horas cheias, e meia, e quinze e de 5 em 5 minutos, do jeito digital (seven forty-five) e do tradicional (a quarter to eight).' },
   { id: 'dates', icon: '📅', name: 'Datas', make: mix('dates', [1, 2]), hard: mix('dates', [2]),

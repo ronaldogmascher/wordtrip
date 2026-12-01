@@ -31,3 +31,14 @@ describe('wrong options in the same form', () => {
     expect(formSlot('want', 'want')).toBeNull()
   })
 })
+
+describe('sayAs', () => {
+  it('respells heteronyms only when the IPA asks for the other sound', async () => {
+    const { sayAs } = await import('./speech.ts')
+    expect(sayAs('live', 'lɪv')).toBe('liv')
+    expect(sayAs('live', 'laɪv')).toBe('live')
+    expect(sayAs('read', 'red')).toBe('red')
+    expect(sayAs('read', 'riːd')).toBe('read')
+    expect(sayAs('read')).toBe('read')
+  })
+})

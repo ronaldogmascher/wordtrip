@@ -89,6 +89,28 @@ function numberQuestion(rng: Rng, level: Level, uk: boolean): Exercise {
   let n = int(rng, 0, max)
   // Hard level: mostly round-ish big numbers, like prices of cars or populations.
   if (level === 3 && rng() < 0.6) n = int(rng, 1, 999) * pick(rng, [100, 1000])
+  return numberExercise(rng, n, uk)
+}
+
+const BIG_NAMES: [number, string][] = [[1_000, 'one thousand'], [1_000_000, 'one million'], [1_000_000_000, 'one billion'], [1_000_000_000_000, 'one trillion']]
+
+/**
+ * The first numbers stage: 0 to 100 most of the time, the hundreds up to a thousand (100, 200…
+ * 1,000) and the names of the big ones (a million, a billion, a trillion).
+ */
+export function makeFirstNumbersExercise(uk: boolean, rng: Rng = Math.random): Exercise {
+  const roll = rng()
+  if (roll < 0.6) return numberExercise(rng, int(rng, 0, 100), uk)
+  if (roll < 0.88) return numberExercise(rng, int(rng, 1, 10) * 100, uk)
+  const [n, words] = pick(rng, BIG_NAMES.slice(1))
+  return {
+    category: 'numbers', instruction: 'Como se diz este número?', shown: n.toLocaleString('en-US'), mode: 'choice',
+    answer: words, options: choices(rng, words, BIG_NAMES.map(([, w]) => w)), words,
+    tip: 'thousand = mil · million = milhão · billion = bilhão (mil milhões) · trillion = trilhão',
+  }
+}
+
+function numberExercise(rng: Rng, n: number, uk: boolean): Exercise {
   const words = numberToWords(n, uk)
   if (rng() < 0.5) {
     return {

@@ -13,7 +13,8 @@ import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
-import { nextSeen, pickExample } from '../study/examples.ts'
+import { formSlot, nextSeen, pickExample } from '../study/examples.ts'
+import { formIpa } from '../content/pronounce.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
 import { canSpeak, speak, speakAll } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
@@ -183,6 +184,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   // One of the card's sentences, not yet seen in this round (picked once per card on screen).
   const [exampleIndex] = useState(() => pickExample(sense.examples.length, card.seenExamples))
   const example = sense.examples[exampleIndex] ?? sense.examples[0]
+  const lemmaIpa = (a: Accent) => (a === 'US' ? sense.ipaUS : sense.ipaUK)
   // The memory hook written in the Oficina, shown after answering.
   const mnemonic = useLiveQuery(() => db.mnemonics.get(sense.id), [sense.id])
   const [mode, setMode] = useState(card.mode)
@@ -234,7 +236,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
       else playCorrect()
     }
     // Let the effect finish before the word is read aloud.
-    if (canSpeak()) window.setTimeout(() => speak(example.answer, accent), soundEffects ? 450 : 0)
+    if (canSpeak()) window.setTimeout(() => speak(example.answer, accent, false, answerIpa(sense, example.answer, accent)), soundEffects ? 450 : 0)
   }
 
   async function next() {
@@ -348,8 +350,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             {sense.ipaUS && <span className="ipa"><Flag country={accent} /> /{accent === 'US' ? sense.ipaUS : sense.ipaUK}/</span>}
             {canSpeak() && (
               <span className="inline-audio">
-                <button className="icon" onClick={() => speak(sense.lemma, accent)} aria-label="Ouvir a palavra">🔊</button>
-                <button className="icon" onClick={() => speak(sense.lemma, accent, true)} aria-label="Ouvir a palavra devagar">🐢</button>
+                <button className="icon" onClick={() => speak(sense.lemma, accent, false, lemmaIpa(accent))} aria-label="Ouvir a palavra">🔊</button>
+                <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label="Ouvir a palavra devagar">🐢</button>
               </span>
             )}
           </div>
@@ -362,8 +364,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
                 <span className="ipa">/{accent === 'US' ? sense.ipaUK : sense.ipaUS}/</span>
                 {canSpeak() && (
                   <>
-                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US')} aria-label="Ouvir a outra pronúncia">🔊</button>
-                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', true)} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
+                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', false, lemmaIpa(accent === 'US' ? 'UK' : 'US'))} aria-label="Ouvir a outra pronúncia">🔊</button>
+                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', true, lemmaIpa(accent === 'US' ? 'UK' : 'US'))} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
                   </>
                 )}
               </div>
@@ -524,4 +526,11 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
       )}
     </div>
   )
+}
+
+/** The IPA of the answer as written in the sentence (read → /red/ in the past), for the voice. */
+function answerIpa(sense: Sense, answer: string, accent: Accent): string | undefined {
+  if (answer.toLowerCase() === sense.lemma.toLowerCase()) return accent === 'US' ? sense.ipaUS : sense.ipaUK
+  const slot = formSlot(sense.lemma, answer)
+  return slot && slot !== 'plural' ? formIpa(sense.lemma, slot, accent) : undefined
 }

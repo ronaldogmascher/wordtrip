@@ -137,7 +137,7 @@ function WordHeader({ sense, accent }: { sense: Sense; accent: Accent }) {
     <div className="workshop-word">
       <strong className="lemma">{sense.lemma}</strong>
       <span className="ipa">/{accent === 'US' ? sense.ipaUS : sense.ipaUK}/</span>
-      {canSpeak() && <button className="say" onClick={() => speak(sense.lemma, accent)}>🔊</button>}
+      {canSpeak() && <button className="say" onClick={() => speak(sense.lemma, accent, false, accent === 'US' ? sense.ipaUS : sense.ipaUK)}>🔊</button>}
       <p className="translation"><Flag country="BR" /> {sense.translationPt}</p>
     </div>
   )
@@ -189,7 +189,7 @@ function Produce({ sense, accent, onAnswer, onNext }: {
     const ok = checkAnswer(typed, sense.lemma) !== 'wrong'
     setResult(ok)
     onAnswer(ok)
-    if (canSpeak()) window.setTimeout(() => speak(sense.lemma, accent), 450)
+    if (canSpeak()) window.setTimeout(() => speak(sense.lemma, accent, false, accent === 'US' ? sense.ipaUS : sense.ipaUK), 450)
   }
 
   return (

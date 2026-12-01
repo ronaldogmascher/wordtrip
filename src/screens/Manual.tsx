@@ -135,7 +135,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🔢 Trilha dos números</summary>
-          <p>Na prática livre, os números têm uma trilha de 7 etapas: 🔢 Números até 100, 🕒 Horas, 📅 Datas, 💵 Preços, 🏙️ Números grandes e anos, 📏 Medidas e ➗ Contas faladas. Cada etapa tem treinos de 10 perguntas e um <strong>mini chefão</strong> de 10 perguntas, que aparece depois de 10 respostas treinadas na etapa. Vencendo com 70%, a próxima etapa abre. Ela não depende da viagem: dá para fazer tudo antes mesmo da CNH.</p>
+          <p>Na prática livre, os números têm uma trilha de 7 etapas: 🔢 Números até 100 e as centenas (até mil, mais os nomes million, billion e trillion), 🕒 Horas, 📅 Datas, 💵 Preços, 🏙️ Números grandes e anos, 📏 Medidas e ➗ Contas faladas. Cada etapa tem treinos de 10 perguntas e um <strong>mini chefão</strong> de 10 perguntas, que aparece depois de 10 respostas treinadas na etapa. Vencendo com 70%, a próxima etapa abre. Ela não depende da viagem: dá para fazer tudo antes mesmo da CNH.</p>
           <p>Depois das 7 etapas vem o <strong>🏁 Chefão dos números</strong>, com perguntas mais difíceis de todas as etapas. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas, no fim do mapa. Os mini chefões e o chefão final podem ser enfrentados de novo, e os resultados aparecem em Provas, no painel.</p>
           <p>Abaixo da trilha fica o <strong>treino livre</strong>: escolha as categorias (cores também) e o nível. Ele não mexe na trilha.</p>
         </details>

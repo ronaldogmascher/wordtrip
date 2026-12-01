@@ -5,6 +5,7 @@ import { trailBadges } from '../game/trailBosses.ts'
 import { rivalBadges } from '../workshop/rival.ts'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import MonthGroups from '../components/MonthGroups.tsx'
 import Postcard from '../components/Postcard.tsx'
 import { packs, phases } from '../content/index.ts'
 import { packBossId, packSlug } from '../game/shop.ts'
@@ -54,7 +55,7 @@ export default function JourneyMap() {
       <p className="eyebrow">Trecho {LEGS.indexOf(currentLeg) + 1} · {currentLeg.cefr} · {currentLeg.name}</p>
       <h1>🗺️ Mapa da jornada</h1>
       {claimed.length + badges.length > 0 && (
-        <button className="button" onClick={() => document.getElementById('mural')?.scrollIntoView({ behavior: 'smooth' })}>🏆 Ver o mural de conquistas</button>
+        <button className="button" onClick={() => { const m = document.getElementById('mural') as HTMLDetailsElement | null; if (m) { m.open = true; m.scrollIntoView({ behavior: 'smooth' }) } }}>🏆 Ver o mural de conquistas</button>
       )}
       <p className="muted">De {route[0].name === 'Sua cidade' ? 'sua cidade' : route[0].name} até Nova York: {route.length} cidades em 4 trechos, um por nível. Quando {Math.round(BOSS_READY_SHARE * 100)}% das palavras de uma cidade estiverem amarelas ou verdes, o chefão da cidade aparece. Vencendo, a próxima cidade abre.</p>
       {locked && (
@@ -99,9 +100,11 @@ export default function JourneyMap() {
         {postcards.length === 0 ? (
           <p className="muted">Cada chefão vencido dá um cartão-postal, que fica colado aqui no motorhome.</p>
         ) : (
-          <div className="postcards">
-            {postcards.map((c) => <Postcard key={c.phaseId} icon={c.icon} name={c.name} landmark={c.landmark} date={beatenAt.get(c.phaseId)} />)}
-          </div>
+          <details className="collection">
+            <summary><h3>📮 Cartões-postais ({postcards.length})</h3></summary>
+            <MonthGroups items={postcards} dateOf={(c) => beatenAt.get(c.phaseId)}
+              render={(c) => <Postcard key={c.phaseId} icon={c.icon} name={c.name} landmark={c.landmark} date={beatenAt.get(c.phaseId)} />} />
+          </details>
         )}
         {magnets.length > 0 && (
           <>
@@ -120,17 +123,16 @@ export default function JourneyMap() {
       </div>
 
       {claimed.length + badges.length > 0 && (
-        <div className="card" id="mural">
-          <h2>🏆 Mural de conquistas</h2>
-          <ul className="achievements">
-            {badges.map((b) => (
-              <li key={b.id}>🏅 <strong>{b.text}</strong> <span className="muted">· {b.at.toLocaleDateString('pt-BR')}</span></li>
-            ))}
-            {claimed.map((r) => (
-              <li key={r.phaseId}>🎁 <strong>{r.text}</strong> <span className="muted">· {route.find((c) => c.phaseId === r.phaseId)?.name} · {r.claimedAt?.toLocaleDateString('pt-BR')}</span></li>
-            ))}
-          </ul>
-        </div>
+        <details className="card settings-block" id="mural">
+          <summary><h2>🏆 Mural de conquistas ({claimed.length + badges.length})</h2></summary>
+          <MonthGroups
+            items={[
+              ...badges.map((b) => ({ id: b.id, at: b.at, node: <>🏅 <strong>{b.text}</strong> <span className="muted">· {b.at.toLocaleDateString('pt-BR')}</span></> })),
+              ...claimed.map((r) => ({ id: r.phaseId, at: r.claimedAt, node: <>🎁 <strong>{r.text}</strong> <span className="muted">· {route.find((c) => c.phaseId === r.phaseId)?.name} · {r.claimedAt?.toLocaleDateString('pt-BR')}</span></> })),
+            ]}
+            dateOf={(m) => m.at}
+            render={(m) => <p key={m.id} className="achievement">{m.node}</p>} />
+        </details>
       )}
     </section>
   )
@@ -197,7 +199,12 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
             ? <p className="trail-boss">⏳ Revanche contra o chefão {timeUntil(tryAt, now)}.</p>
             : <Link className="button primary trail-boss-button" to={`/chefao/${city.phaseId}`}>⚔️ Enfrentar o chefão</Link>
         )}
-        {status === 'done' && <p className="muted">🏁 Cidade concluída · cartão-postal conquistado</p>}
+        {status === 'done' && (
+          <>
+            <p className="muted">🏁 Cidade concluída · cartão-postal conquistado</p>
+            {city.available && <Link className="button" to={`/chefao/${city.phaseId}`}>🔁 Refazer a prova do chefão</Link>}
+          </>
+        )}
         {dev && city.available && (
           <div className="row dev-row">
             <Link className="button" to={`/estudar?tipo=city&cidade=${city.phaseId}`}>🛠️ 10 novas</Link>

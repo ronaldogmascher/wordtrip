@@ -25,7 +25,7 @@ export default function VerbFormsTable({ lemma, forms, accent }: { lemma: string
             <dt>{label}</dt>
             <dd>
               {voice
-                ? <button className="verb-form-say" onClick={() => speak(spoken(value), accent)} aria-label={`Ouvir ${value}`}>🔊 {value}</button>
+                ? <button className="verb-form-say" onClick={() => speak(spoken(value), accent, false, ipa)} aria-label={`Ouvir ${value}`}>🔊 {value}</button>
                 : value}
               {ipa && <span className="verb-form-ipa">/{ipa}/</span>}
             </dd>
