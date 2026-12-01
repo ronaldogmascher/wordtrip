@@ -13,6 +13,7 @@ import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
+import { nextSeen, pickExample } from '../study/examples.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
 import { canSpeak, speak, speakAll } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
@@ -179,7 +180,9 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   onDone: (xp: number, updated: StudyCard) => void
 }) {
   const { sense, card, isNew } = item
-  const example = sense.examples[0]
+  // One of the card's sentences, not yet seen in this round (picked once per card on screen).
+  const [exampleIndex] = useState(() => pickExample(sense.examples.length, card.seenExamples))
+  const example = sense.examples[exampleIndex] ?? sense.examples[0]
   // The memory hook written in the Oficina, shown after answering.
   const mnemonic = useLiveQuery(() => db.mnemonics.get(sense.id), [sense.id])
   const [mode, setMode] = useState(card.mode)
@@ -197,7 +200,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   // Shuffled once per card (the component is re-mounted for every card).
   const [options] = useState(() => {
     const capital = example.answer[0] !== example.answer[0].toLowerCase()
-    const wrong = distractors(sense).map((w) => (capital ? w[0].toUpperCase() + w.slice(1) : w))
+    const wrong = distractors(sense, undefined, undefined, example).map((w) => (capital ? w[0].toUpperCase() + w.slice(1) : w))
     return [...wrong, example.answer].sort(() => Math.random() - 0.5)
   })
 
@@ -211,10 +214,11 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   // the new traffic-light color and when the word comes back before pressing "Continuar".
   const updated = useMemo(() => {
     if (!answeredAt) return null
-    return shortcutConfirmed
+    const reviewed = shortcutConfirmed
       ? applyKnownShortcut(card, answeredAt)
       : applyReview({ ...card, mode }, toRating(score), score, correct, answeredAt)
-  }, [answeredAt, shortcutConfirmed, card, mode, score, correct])
+    return { ...reviewed, seenExamples: nextSeen(sense.examples.length, card.seenExamples, exampleIndex) }
+  }, [answeredAt, shortcutConfirmed, card, mode, score, correct, sense.examples.length, exampleIndex])
 
   function submit(answer: string) {
     setTyped(answer)
