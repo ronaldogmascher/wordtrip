@@ -6,6 +6,7 @@ import { DETOUR_NEW_PER_SESSION } from '../detour/detour.ts'
 import { explorerSenses } from '../explorer/explorer.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
 import { newStudyCard, retrievability } from './scheduler.ts'
+import { formSlot, inSlot } from './examples.ts'
 
 // Backlog protection: above RECOVERY_ON overdue reviews new cards pause,
 // and they only come back once the backlog drops below RECOVERY_OFF.
@@ -233,17 +234,21 @@ export async function saveAnswer(card: StudyCard, review: Omit<ReviewEntry, 'id'
 }
 
 /** Three wrong options for multiple choice, preferring the same part of speech. */
-export function distractors(sense: Sense, pool: Sense[] = allSenses(), random = Math.random): string[] {
+export function distractors(sense: Sense, pool: Sense[] = allSenses(), random = Math.random, example = sense.examples[0]): string[] {
   // Everyday phrases bring their own wrong options, written for their sentence.
-  const own = sense.examples[0]?.wrong
+  const own = example?.wrong
   if (own?.length) return own.slice(0, 3)
+  // When the sentence asks for a form ("wants", "dogs"), the wrong options come in that form too.
+  const slot = example ? formSlot(sense.lemma, example.answer) : null
   const others = pool.filter((s) => s.lemma !== sense.lemma && s.kind === undefined)
   const samePos = others.filter((s) => s.pos === sense.pos)
   const source = samePos.length >= 3 ? samePos : others
   const picked = new Set<string>()
   const shuffled = [...source].sort(() => random() - 0.5)
   for (const s of shuffled) {
-    picked.add(s.lemma)
+    const form = inSlot(s.lemma, slot)
+    if (!form || form === example?.answer.toLowerCase()) continue
+    picked.add(form)
     if (picked.size === 3) break
   }
   return [...picked]

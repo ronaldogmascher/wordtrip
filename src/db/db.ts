@@ -83,6 +83,8 @@ export interface StudyCard {
   source: CardSource
   fsrs: FsrsCard
   createdAt: Date
+  /** Example sentences already shown in the current round (indexes into the sense's examples). */
+  seenExamples?: number[]
 }
 
 export interface ReviewEntry {
