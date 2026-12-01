@@ -13,7 +13,8 @@ import { phases } from '../content/index.ts'
 import { db, getSettings, type BossAttempt, type EnglishLevel } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
 import { routeCities } from '../game/route.ts'
-import { currentPlacementLeg, PLACEMENT_BONUS, PLACEMENT_TRIES, placementBonus, placementId, placementState } from '../game/placement.ts'
+import { currentPlacementLeg, PLACEMENT_BONUS, PLACEMENT_TRIES, placementId, placementState } from '../game/placement.ts'
+import { bonusKm } from '../game/bossBonus.ts'
 import { citiesA1, citiesA2 } from '../content/en/journey.ts'
 import { hasLicense } from '../school/quiz.ts'
 import { NEEDS_LICENSE, OFFERS_PLACEMENT } from '../school/levels.ts'
@@ -41,7 +42,7 @@ export default function Home() {
 
   const trip = useLiveQuery(async () => {
     const [days, cards, bosses, profile, settings, purchases] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.purchases.toArray()])
-    const bonus = placementBonus(bosses)
+    const bonus = bonusKm(bosses)
     const km = totalKm(days, bonus)
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()

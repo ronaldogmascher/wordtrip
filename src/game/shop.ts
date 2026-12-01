@@ -4,7 +4,7 @@ import { localDate } from '../study/session.ts'
 import { lightOf } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
 import { HOTEL, hotelFuel, hotelLedger } from './vacation.ts'
-import { placementBonus } from './placement.ts'
+import { bonusKm, perfectFuel } from './bossBonus.ts'
 import type { BossAttempt } from '../db/db.ts'
 
 // "Parada no posto": the shop where ⛽ is spent on themed packs and spare tires. The route itself
@@ -56,7 +56,7 @@ export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) =>
 
 /** Extra ⛽ beyond the km driven: placement bonuses and hotel days that expired unused. */
 export const fuelBonus = (days: StudyDay[], purchases: Purchase[], attempts: BossAttempt[], now = new Date()) =>
-  placementBonus(attempts) + hotelFuel(hotelLedger(days, purchases, coveredDates(purchases), now))
+  bonusKm(attempts) + perfectFuel(attempts) + hotelFuel(hotelLedger(days, purchases, coveredDates(purchases), now))
 
 /** ⛽ left to spend: every km driven (bonus included) minus what was bought. */
 export const fuelLeft = (days: StudyDay[], purchases: Purchase[], bonus = 0) => fuel(totalKm(days, bonus), spentFuel(purchases))

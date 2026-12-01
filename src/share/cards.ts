@@ -22,13 +22,15 @@ export interface ShareCard {
 
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
-export function postcardCard(city: { name: string; icon: string; landmark: string; number: number }, bossName?: string): ShareCard {
+/** The postcard of a beaten boss: leaving its city for the next one (or arriving at the end of the trip). */
+export function postcardCard(city: { name: string; icon: string; landmark: string; number: number }, bossName?: string, nextCity?: string): ShareCard {
+  const headline = nextCity ? `Partindo de ${city.name} rumo a ${nextCity}!` : `Cheguei em ${city.name}!`
   return {
     emoji: city.icon,
     eyebrow: `Cartão-postal · cidade ${city.number} de 80`,
-    title: `Cheguei em ${city.name}!`,
+    title: headline,
     lines: [city.landmark, ...(bossName ? [`Venci o chefão: ${bossName} ⚔️`] : [])],
-    text: `📮 Cheguei em ${city.name} na minha viagem de motorhome aprendendo inglês com o WordTrip!${bossName ? ` Venci ${bossName}.` : ''} Bora junto? ${APP_URL}`,
+    text: `📮 ${headline} Sigo na minha viagem de motorhome aprendendo inglês com o WordTrip!${bossName ? ` Venci ${bossName}.` : ''} Bora junto? ${APP_URL}`,
     file: `wordtrip-${slug(city.name)}`,
   }
 }

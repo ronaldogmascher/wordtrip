@@ -24,6 +24,8 @@ import { useDevMode } from '../dev.ts'
 import ExamGate from '../components/ExamGate.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { featuresOpenedBy } from '../game/features.ts'
+import { bossKmFor, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
+import { fmt } from '../game/shop.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // City boss: written questions with no translation and no hint. Win with 70% to unlock the next
@@ -52,6 +54,8 @@ export default function Boss() {
   // The try saved when the test started (leaving in the middle keeps it as a loss).
   const [attemptId, setAttemptId] = useState<number | null>(null)
   useExamGuard(attemptId !== null && result === null)
+  // A try taken after the boss was beaten, only to improve the score (no new rewards, no wait).
+  const [retake, setRetake] = useState(false)
   const dev = useDevMode()
 
   const data = useLiveQuery(async () => {
@@ -74,8 +78,9 @@ export default function Boss() {
   if (result) {
     const retryAt = nextTryAt(city.phaseId, data.attempts, data.now)
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
-    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null); setAttemptId(null) }
-    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} />
+    const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null); setAttemptId(null); setRetake(false) }
+    const firstTry = data.attempts.filter((a) => a.phaseId === city.phaseId).length === 1
+    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} retake={retake} perfectFirst={firstTry && result.correct === result.total} />
   }
 
   /** Saves the attempt and sends the words the boss caught back for review right away. */
@@ -85,7 +90,7 @@ export default function Boss() {
     await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
       if (attemptId !== null) await finishAttempt(attemptId, correct, total, passed)
       else await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
-      if (passed) await db.rewards.update(city.phaseId, { claimedAt: now })
+      if (passed && !retake) await db.rewards.update(city.phaseId, { claimedAt: now })
       for (const card of await db.cards.where('senseId').anyOf(missedIds).toArray()) {
         await db.cards.update(card.id, { 'fsrs.due': now })
       }
@@ -150,6 +155,7 @@ export default function Boss() {
   const pool = bossPool(city, leg, phases, dev ? allRouteCards(city, leg) : data.cards)
   const count = bossTalk ? yourTurns(bossTalk).length : Math.min(questionCount(city, leg), pool.length)
   const start = async () => {
+    setRetake(tryAt === null)
     setAttemptId(await startAttempt(city.phaseId, count))
     if (!bossTalk || !phase) return setQuestions(makeBossQuestions(pool, count))
     void getSettings().then((s) => { setAccent(s.accent); setSoundEffects(s.soundEffects) })
@@ -179,13 +185,17 @@ export default function Boss() {
         </ul>
         {leftLastTry(city.phaseId, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
         {data.reward && !data.reward.claimedAt && <p>🎁 Sua recompensa ao vencer: <strong>{data.reward.text}</strong></p>}
+        {tryAt !== null && <p>🛣️ Vencendo: <strong>+{fmt(bossKmFor(city.phaseId))} km e ⛽</strong>, e mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> se gabaritar logo na primeira tentativa.</p>}
         {featuresOpenedBy(city.phaseId).length > 0 && (
           <p>🎛️ Peças novas para o motorhome ao vencer: <strong>{featuresOpenedBy(city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}</strong>.</p>
         )}
         {dev ? (
           <ExamGate label="🛠️ Enfrentar (modo desenvolvedor)" minutes={minutesFor(count)} onStart={start} />
         ) : tryAt === null ? (
-          <p>🏁 Você já venceu este chefão.</p>
+          <>
+            <p>🏁 Você já venceu este chefão. Se quiser, refaça a prova para melhorar a nota: as refeitas aparecem separadas no Dashboard e não valem prêmio nem espera.</p>
+            <ExamGate label="🔁 Refazer a prova" minutes={minutesFor(count)} onStart={start} />
+          </>
         ) : !progress?.bossReady ? (
           <p className="muted">O chefão aparece quando 80% das palavras da cidade estiverem amarelas ou verdes. Agora: {Math.round((progress?.share ?? 0) * 100)}%.</p>
         ) : tryAt > now ? (
@@ -258,14 +268,34 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
   )
 }
 
-function BossResult({ cities, cityIndex, border, total, missed, passed, correct, reward, retryNow, onRetry }: {
-  retryNow: boolean; onRetry: () => void
+function BossResult({ cities, cityIndex, border, total, missed, passed, correct, reward, retryNow, onRetry, retake, perfectFirst }: {
+  retryNow: boolean; onRetry: () => void; retake: boolean; perfectFirst: boolean
   cities: City[]; cityIndex: number; border: boolean; total: number; missed: Missed[]; passed: boolean; correct: number; reward?: string
 }) {
   const city = cities[cityIndex]
   const next = cities[cityIndex + 1]
   const upgrade = MOTORHOME_UPGRADES[LEGS.findIndex((l) => l.cefr === city.cefr)]
   const nextPhase = next && phases.find((p) => p.id === next.phaseId)
+  if (retake) {
+    return (
+      <section className="screen">
+        <h1>🔁 Prova refeita</h1>
+        <div className="card">
+          <p><strong>{correct}</strong> de {total} acertos ({Math.round((correct / total) * 100)}%).</p>
+          {missed.length > 0 && (
+            <>
+              <p>O que escapou voltou para a sua revisão:</p>
+              <ul className="missed">
+                {missed.map((m) => <li key={m.key}><strong>{m.text}</strong>{m.note && <span className="muted"> · {m.note}</span>}</li>)}
+              </ul>
+            </>
+          )}
+          <button className="button primary" onClick={onRetry}>🔁 Refazer de novo</button>
+          <Link className="button" to="/mapa">Voltar ao mapa</Link>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="screen">
       <h1>{passed ? '🏆 Chefão vencido!' : '💥 Não foi dessa vez'}</h1>
@@ -279,11 +309,12 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
         {passed ? (
           <>
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />
+            <p className="magnet"><span className="magnet-icon" aria-hidden="true">⛽</span><span><strong>+{fmt(bossKmFor(city.phaseId))} km e ⛽</strong>{perfectFirst && <>, mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> por gabaritar na primeira tentativa</>}!</span></p>
             {reward && <p>🎁 Recompensa liberada: <strong>{reward}</strong>. Aproveite, você merece!</p>}
             {border && upgrade && <p>{upgrade.icon} Upgrade no motorhome: <strong>{upgrade.name}</strong>. {upgrade.text}</p>}
             <NewParts milestone={city.phaseId} />
             <div className="row share-row">
-              <ShareButton card={postcardCard(city, STORIES[city.phaseId]?.boss.name)} label="📤 Compartilhar o postal" />
+              <ShareButton card={postcardCard(city, STORIES[city.phaseId]?.boss.name, next?.name)} label="📤 Compartilhar o postal" />
               {border && <ShareButton card={achievementCard('leg', LEGS.find((l) => l.cefr === city.cefr)?.name)} label="🛣️ Compartilhar o trecho" />}
             </div>
             {next && nextPhase ? (

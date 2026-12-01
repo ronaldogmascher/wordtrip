@@ -153,7 +153,7 @@ export interface MinimalPair {
 
 /** Transcriptions of the minimal-pair words: [US, UK]. */
 export const PAIR_IPA: Record<string, [string, string]> = {
-  sheep: ['ʃiːp', 'ʃiːp'], ship: ['ʃɪp', 'ʃɪp'], leave: ['liːv', 'liːv'], live: ['lɪv', 'lɪv'],
+  sheep: ['ʃiːp', 'ʃiːp'], ship: ['ʃɪp', 'ʃɪp'], heel: ['hiːl', 'hiːl'], hill: ['hɪl', 'hɪl'],
   seat: ['siːt', 'siːt'], sit: ['sɪt', 'sɪt'], bad: ['bæd', 'bæd'], bed: ['bed', 'bed'],
   man: ['mæn', 'mæn'], men: ['men', 'men'], cap: ['kæp', 'kæp'], cup: ['kʌp', 'kʌp'],
   cat: ['kæt', 'kæt'], cut: ['kʌt', 'kʌt'], full: ['fʊl', 'fʊl'], fool: ['fuːl', 'fuːl'],
@@ -173,7 +173,7 @@ export const pairIpa = (word: string, accent: 'US' | 'UK') => PAIR_IPA[word]?.[a
 /** Pairs of words that differ by one sound: the core of ear training. */
 export const MINIMAL_PAIRS: MinimalPair[] = [
   { a: 'sheep', b: 'ship', sounds: ['i-long', 'i-short'], ptA: 'ovelha', ptB: 'navio' },
-  { a: 'leave', b: 'live', sounds: ['i-long', 'i-short'], ptA: 'sair', ptB: 'morar' },
+  { a: 'heel', b: 'hill', sounds: ['i-long', 'i-short'], ptA: 'calcanhar', ptB: 'colina' },
   { a: 'seat', b: 'sit', sounds: ['i-long', 'i-short'], ptA: 'assento', ptB: 'sentar' },
   { a: 'bad', b: 'bed', sounds: ['ae', 'e'], ptA: 'ruim', ptB: 'cama' },
   { a: 'man', b: 'men', sounds: ['ae', 'e'], ptA: 'homem', ptB: 'homens' },

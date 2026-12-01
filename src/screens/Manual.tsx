@@ -1,3 +1,4 @@
+import { BOSS_KM, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
 import { Link } from 'react-router-dom'
 import HowItWorks from '../components/HowItWorks.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
@@ -114,6 +115,8 @@ export default function Manual() {
             <li>Os acertos ficam escondidos durante a prova; no fim aparecem o total, o percentual e se você venceu. Isso vale para todas as provas: chefões, mini-chefões dos pacotes, prova da CNH e nivelamento.</li>
             <li>Antes de começar, o app pede para você reservar alguns minutos num lugar tranquilo. Depois de começar, <strong>sair da tela da prova (pela barra de baixo, recarregando ou fechando o app) conta como tentativa perdida</strong>, com as mesmas regras de espera de uma derrota. Se você tocar na barra de baixo no meio da prova, o app avisa e pergunta se quer sair mesmo assim. Dar uma olhada rápida em outro app e voltar não cancela: a prova continua de onde parou.</li>
             <li>Ao entrar no chefão, você vê a sua recompensa e as 🎛️ peças novas que o motorhome ganha ao vencer.</li>
+            <li>Vencer um chefão de cidade rende <strong>+{BOSS_KM.city} km e ⛽</strong> (o da fronteira, <strong>+{BOSS_KM.border}</strong>). Gabaritando logo na primeira tentativa, ganha mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong>.</li>
+            <li>Depois de vencer, dá para <strong>refazer a prova</strong> quando quiser, para melhorar a nota. As refeitas não dão prêmio nem têm espera, e aparecem separadas no Dashboard, para não misturar com as tentativas até passar. Os chefões das etapas da Trilha de IPA também podem ser refeitos.</li>
             <li>Do B1 em diante, o chefão vira uma <strong>conversa</strong> com o personagem da cidade, usando as palavras e as frases de lá. O chefão tem várias conversas, e cada tentativa sorteia uma. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta, sem tradução e sem dica. Só se digita palavra que você já estudou e que tem uma resposta clara; as outras são de escolher. As regras de liberar, vencer com {pass}% e tentar de novo são as mesmas.</li>
             <li>Na última cidade de cada trecho fica o chefão da fronteira, com {BORDER_BOSS_QUESTIONS} perguntas de todo o trecho. Vencendo, o motorhome ganha um upgrade.</li>
           </ul>

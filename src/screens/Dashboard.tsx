@@ -14,7 +14,8 @@ import type { City } from '../content/types.ts'
 import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
-import { placementBonus } from '../game/placement.ts'
+import { bonusKm } from '../game/bossBonus.ts'
+import { trailBossRecords } from '../game/trailBosses.ts'
 import { coveredDates, sparesLeft, sparesUsed } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
@@ -35,16 +36,16 @@ function duration(seconds: number): string {
 
 export default function Dashboard() {
   const data = useLiveQuery(async () => {
-    const [cards, reviews, days, ipaCards, bosses, profile, purchases] = await Promise.all([
-      db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.purchases.toArray(),
+    const [cards, reviews, days, ipaCards, bosses, profile, purchases, lessons] = await Promise.all([
+      db.cards.toArray(), db.reviews.toArray(), db.days.toArray(), db.ipaCards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.purchases.toArray(), db.schoolLessons.toArray(),
     ])
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), bonus: placementBonus(bosses), covered: coveredDates(purchases), usedSpares: sparesUsed(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), trails: trailBossRecords(lessons), bonus: bonusKm(bosses), covered: coveredDates(purchases), usedSpares: sparesUsed(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { cards, reviews, days, ipaCards, city, route, tests, bonus, covered, usedSpares, spares, now } = data
+  const { cards, reviews, days, ipaCards, city, route, tests, trails, bonus, covered, usedSpares, spares, now } = data
   const inARow = streak(days, now, covered)
   const senses = new Map(allSenses().map((s) => [s.id, s]))
   const counts = lightCounts(cards)
@@ -56,6 +57,9 @@ export default function Dashboard() {
   const hard = hardestWords(cards, reviews, senses)
   const topics = topicStats(cards, reviews, senses)
   const ipaReady = ipaCards.filter((c) => lightOf(c.fsrs) !== 'discovering').length
+  // Sounds never trained count as red, like new words.
+  const ipaCounts: Record<Light, number> = { discovering: SOUNDS.length - ipaCards.length, learning: 0, learned: 0 }
+  for (const c of ipaCards) ipaCounts[lightOf(c.fsrs)]++
 
   return (
     <section className="screen">
@@ -158,13 +162,21 @@ export default function Dashboard() {
           </Fold>
 
           <Fold title="🏕️ Trilha de IPA">
+            <div className="stat-tiles">
+              {ORDER.map((light) => (
+                <div key={light} className={`stat-tile state-${light}`}>
+                  <span className="stat-number"><span className="stat-icon" aria-hidden="true">{LIGHTS[light].icon}</span> {ipaCounts[light]}</span>
+                  <span>{LIGHTS[light].label}</span>
+                </div>
+              ))}
+            </div>
             <p>{ipaReady} de {SOUNDS.length} sons em 🟡 Aprendendo ou 🟢 Aprendido.</p>
             <div className="progress" aria-hidden="true"><div style={{ width: `${pct(ipaReady, SOUNDS.length)}%` }} /></div>
             <Link className="button" to="/ipa">Ir para a Trilha de IPA</Link>
           </Fold>
         </>
       )}
-      {tests.length > 0 && <TestsCard tests={tests} route={route} />}
+      {(tests.length > 0 || trails.length > 0) && <TestsCard tests={tests} trails={trails} route={route} />}
       <MonthlyReports />
     </section>
   )
@@ -181,8 +193,22 @@ function testName(id: string, route: City[]): string {
   return isBorder(city, leg) ? `🛂 Chefão da fronteira · ${city.name}` : `⚔️ Chefão de ${city.name}`
 }
 
+/** One line of tries, oldest first: ✔ passed, ✘ failed, 🚪 left in the middle. */
+function TryRow({ label, tries }: { label: string; tries: TestStats['tries'] }) {
+  return (
+    <span className="test-tries" aria-label={label}>
+      <span className="muted">{label}:</span>
+      {tries.map((x, i) => (
+        <span key={i} className={`test-try ${x.passed ? 'ok' : 'wrong'}`} title={x.at.toLocaleDateString('pt-BR')}>
+          {x.unfinished ? '🚪' : x.passed ? '✔' : '✘'} {x.pct}%
+        </span>
+      ))}
+    </span>
+  )
+}
+
 /** Every test taken: tries, best and average score and the evolution, try by try. */
-function TestsCard({ tests, route }: { tests: TestStats[]; route: City[] }) {
+function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: ReturnType<typeof trailBossRecords>; route: City[] }) {
   return (
     <Fold title="📝 Provas">
       <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
@@ -190,17 +216,25 @@ function TestsCard({ tests, route }: { tests: TestStats[]; route: City[] }) {
         {tests.map((t) => (
           <li key={t.id}>
             <strong>{testName(t.id, route)}</strong> {t.passed ? '🏁' : ''}
-            <span className="muted"> · {t.tries.length} {t.tries.length === 1 ? 'tentativa' : 'tentativas'} · melhor {t.best}% · média {t.average}%</span>
-            <span className="test-tries" aria-label="Evolução das notas">
-              {t.tries.map((x, i) => (
-                <span key={i} className={`test-try ${x.passed ? 'ok' : 'wrong'}`} title={x.at.toLocaleDateString('pt-BR')}>
-                  {x.unfinished ? '🚪' : x.passed ? '✔' : '✘'} {x.pct}%
-                </span>
-              ))}
-            </span>
+            <span className="muted"> · {t.passed ? `passou na ${t.tries.length}ª tentativa` : `${t.tries.length} ${t.tries.length === 1 ? 'tentativa' : 'tentativas'}`} · melhor {t.best}% · média {t.average}%</span>
+            <TryRow label={t.passed ? `Até passar (${t.tries.length})` : 'Tentativas'} tries={t.tries} />
+            {t.retakes.length > 0 && <TryRow label={`Refeitas depois de aprovado (${t.retakes.length})`} tries={t.retakes} />}
           </li>
         ))}
       </ul>
+      {trails.length > 0 && (
+        <>
+          <h3>🏕️ Mini chefões das trilhas</h3>
+          <ul className="test-stats">
+            {trails.map((t) => (
+              <li key={t.id}>
+                <strong>{t.trail === 'IPA' ? '🏕️' : '🎧'} {t.trail} · {t.name}</strong> {t.passedAt ? '🏁' : ''}
+                <span className="muted"> · melhor nota {t.best} de {t.total}{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </Fold>
   )
 }

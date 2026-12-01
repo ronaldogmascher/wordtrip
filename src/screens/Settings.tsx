@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
+import { APP_VERSION } from '../version.ts'
 import { Link } from 'react-router-dom'
 import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Settings as AppSettings } from '../db/db.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
@@ -452,7 +453,7 @@ function VersionLine() {
           <button className="button" onClick={() => setDevMode(false)}>Desligar</button>
         </div>
       )}
-      <p className="version muted" onClick={tap}>WordTrip · versão piloto</p>
+      <p className="version muted" onClick={tap}>WordTrip · versão piloto {APP_VERSION}</p>
     </>
   )
 }

@@ -51,6 +51,9 @@ export default function JourneyMap() {
     <section className="screen">
       <p className="eyebrow">Trecho {LEGS.indexOf(currentLeg) + 1} · {currentLeg.cefr} · {currentLeg.name}</p>
       <h1>🗺️ Mapa da jornada</h1>
+      {claimed.length > 0 && (
+        <button className="button" onClick={() => document.getElementById('mural')?.scrollIntoView({ behavior: 'smooth' })}>🏆 Ver o mural de conquistas</button>
+      )}
       <p className="muted">De {route[0].name === 'Sua cidade' ? 'sua cidade' : route[0].name} até Nova York: {route.length} cidades em 4 trechos, um por nível. Quando {Math.round(BOSS_READY_SHARE * 100)}% das palavras de uma cidade estiverem amarelas ou verdes, o chefão da cidade aparece. Vencendo, a próxima cidade abre.</p>
       {locked && (
         <div className="card school-gate">
@@ -115,7 +118,7 @@ export default function JourneyMap() {
       </div>
 
       {claimed.length > 0 && (
-        <div className="card">
+        <div className="card" id="mural">
           <h2>🏆 Mural de conquistas</h2>
           <ul className="achievements">
             {claimed.map((r) => (
