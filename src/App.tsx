@@ -18,6 +18,7 @@ import Home from './screens/Home.tsx'
 import Ipa from './screens/Ipa.tsx'
 import Grammar from './screens/Grammar.tsx'
 import Workshop from './screens/Workshop.tsx'
+import Rival from './screens/Rival.tsx'
 import Hotel from './screens/Hotel.tsx'
 import { mayLeave } from './game/examGuard.ts'
 import { forgiveHungTests } from './game/attempts.ts'
@@ -97,6 +98,7 @@ export default function App() {
           <Route path="/ipa" element={<Ipa />} />
           <Route path="/gramatica" element={<FeatureGate id="grammar"><Grammar /></FeatureGate>} />
           <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
+          <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
           <Route path="/hotel" element={<FeatureGate id="hotel"><Hotel /></FeatureGate>} />
           <Route path="/radio" element={<FeatureGate id="radio"><Radio /></FeatureGate>} />

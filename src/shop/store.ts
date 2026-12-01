@@ -13,11 +13,11 @@ export type BuyResult = 'ok' | 'no-fuel' | 'owned' | 'full'
 async function buy(itemId: string, price: number, allowed: (purchases: Purchase[]) => BuyResult, free = false): Promise<BuyResult> {
   // Developer mode takes items for free, to test the packs.
   const cost = free ? 0 : price
-  return db.transaction('rw', db.purchases, db.days, db.bossAttempts, async () => {
-    const [purchases, days, attempts] = await Promise.all([db.purchases.toArray(), db.days.toArray(), db.bossAttempts.toArray()])
+  return db.transaction('rw', [db.purchases, db.days, db.bossAttempts, db.schoolLessons], async () => {
+    const [purchases, days, attempts, lessons] = await Promise.all([db.purchases.toArray(), db.days.toArray(), db.bossAttempts.toArray(), db.schoolLessons.toArray()])
     const check = allowed(purchases)
     if (check !== 'ok') return check
-    if (fuelLeft(days, purchases, fuelBonus(days, purchases, attempts)) < cost) return 'no-fuel'
+    if (fuelLeft(days, purchases, fuelBonus(days, purchases, attempts, lessons)) < cost) return 'no-fuel'
     await db.purchases.add({ itemId, cost, at: new Date() })
     return 'ok'
   })

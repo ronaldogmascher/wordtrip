@@ -22,6 +22,7 @@ import { backupDue } from '../db/backup.ts'
 import { levelOf, routeProgress, totalKm } from '../game/progress.ts'
 import { fmt, fuelBonus, fuelLeft, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 import { pickWeakWords, workshopReason, type WorkshopReason } from '../workshop/workshop.ts'
+import { RivalBanner } from './Rival.tsx'
 import { dayPlan, localDate } from '../study/session.ts'
 
 export default function Home() {
@@ -41,13 +42,13 @@ export default function Home() {
   })
 
   const trip = useLiveQuery(async () => {
-    const [days, cards, bosses, profile, settings, purchases] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.purchases.toArray()])
+    const [days, cards, bosses, profile, settings, purchases, lessons] = await Promise.all([db.days.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.purchases.toArray(), db.schoolLessons.toArray()])
     const bonus = bonusKm(bosses)
     const km = totalKm(days, bonus)
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
     const now = new Date()
     const tryAt = current?.bossReady ? nextTryAt(current.city.phaseId, bosses, now) : null
-    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses, now)), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
+    return { km, goalMinutes: settings.dailyGoalMinutes, fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses, lessons, now)), spares: sparesLeft(purchases), level: levelOf(km).level, current, profile, bossNow: tryAt !== null && tryAt <= now,
       needsLicense: !!profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses),
       offerPlacement: placementOffer(profile?.level, bosses),
       insuranceDue: cards.length > 0 && backupDue(settings.backupReminderDays, settings.lastBackupAt, profile?.createdAt, now),
@@ -194,6 +195,7 @@ export default function Home() {
       )}
 
       {workshop && trip && featureStatus('workshop', trip.panel, dev) === 'open' && <WorkshopInvite reason={workshop} />}
+      {trip && featureStatus('workshop', trip.panel, dev) === 'open' && <RivalBanner />}
 
       {trip && featureStatus('shop', trip.panel, dev) !== 'hidden' && (
         <div className={`card ${featureStatus('shop', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>

@@ -105,7 +105,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🛣️ Km, combustível e nível</summary>
-          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Passar numa prova de nivelamento dá um bônus de km e ⛽, e cada dia de hotel que vence sem uso vira ⛽. Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
+          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Passar numa prova de nivelamento dá um bônus de km e ⛽, cada dia de hotel que vence sem uso vira ⛽, e vencer o rival da Oficina dá 150 ⛽. Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
         </details>
         <details>
           <summary>⚔️ Chefões e cidades</summary>
@@ -146,6 +146,11 @@ export default function Manual() {
           <p>O ditado da Prática livre tem uma <strong>trilha própria</strong>, como a de IPA (Alfabeto Fonético Internacional): 8 etapas, cada uma com treinos de 10 frases e um <strong>mini chefão</strong> de 8 frases (vence quem acerta 70% das palavras). O mini chefão aparece depois de 10 frases treinadas na etapa. A etapa seguinte abre quando você vence o mini chefão anterior <strong>e</strong> a viagem chega ao ponto dela, então o ditado nunca usa palavras que você ainda não estudou. As etapas: 🚲 Frases curtas (abre ao vencer o primeiro chefão), 🛵 Frases médias (4ª cidade), 🔗 Contrações como I'm e don't (8ª cidade), 🚗 Frases longas (fim do A1), ⏩ Velocidade normal, sem o 🐢 e com no máximo 2 audições por frase (4ª cidade do A2), ❓ Perguntas e respostas (8ª cidade do A2), 💬 Frases do dia a dia (10ª cidade do A2) e 📜 Duas frases seguidas (1ª cidade do B1).</p>
           <p>Abaixo da trilha fica o <strong>treino livre</strong>, que ganha opções com os mini chefões: 🔀 Misturado (depois da etapa 1, com a maioria das frases das últimas 3 cidades), 🗂️ Por assunto (depois da etapa 2) e 🎯 As que mais errei (depois da etapa 3: as frases em que você mais tropeçou, até acertar todas as palavras delas).</p>
           <p>Na lojinha do posto há <strong>ditados temáticos</strong> (2.000 ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
+        </details>
+        <details>
+          <summary>🔧 Oficina e o rival Zé Ferrugem</summary>
+          <p>A <strong>Oficina</strong> junta as 10 palavras que você mais esquece e passa cada uma por quatro estações: ⚓ âncora (uma associação sua), ✍️ produção (do português para o inglês), 🎧 ditado e 💬 uma frase sua. Ela não mexe no calendário de revisões.</p>
+          <p>Quando você juntar <strong>10 palavras difíceis</strong>, aparece o 🧰 <strong>Zé Ferrugem</strong>, um viajante rival que tira sarro delas e te desafia. O desafio é um mini chefão com essas 10 palavras: você lê a frase em português e digita a palavra que falta em inglês. Acertando 70%, ganha <strong>150 ⛽</strong> e uma conquista no Mural. Dá para tentar quantas vezes quiser, sempre com as mesmas palavras até vencer. Depois ele volta com as próximas 10. As palavras continuam nas revisões normais de qualquer jeito.</p>
         </details>
         <details>
           <summary>🎙️ Treinar a pronúncia</summary>

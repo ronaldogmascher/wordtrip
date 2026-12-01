@@ -2,6 +2,7 @@ import ShareButton from '../components/ShareButton.tsx'
 import { achievementCard } from '../share/cards.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { trailBadges } from '../game/trailBosses.ts'
+import { rivalBadges } from '../workshop/rival.ts'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Postcard from '../components/Postcard.tsx'
@@ -31,7 +32,7 @@ export default function JourneyMap() {
   const data = useLiveQuery(async () => {
     const [cards, bosses, profile, rewards, lessons] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.rewards.toArray(), db.schoolLessons.toArray()])
     const route = routeCities(profile?.homeCity)
-    return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, badges: trailBadges(lessons), now: new Date() }
+    return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, badges: [...trailBadges(lessons), ...rivalBadges(lessons)], now: new Date() }
   })
 
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
