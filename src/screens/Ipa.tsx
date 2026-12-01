@@ -148,6 +148,9 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRang
                 )}
               </>
             )}
+            {isOpen && beaten && (
+              <button className="button" onClick={() => onBoss(stage)}>🔁 Refazer o chefão da {stage.name} (melhor nota: {lessons.find((l) => l.id === lessonId(stage.id))?.best ?? 0})</button>
+            )}
             {stageSounds(stage).map((s) => <SoundItem key={s.id} sound={s} accent={accent} card={byId.get(s.id)} />)}
           </details>
         )

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { db, getSettings } from '../db/db.ts'
 import { pickCheer, weekMinutes, type Cheer } from '../game/cheers.ts'
-import { placementBonus } from '../game/placement.ts'
+import { bonusKm } from '../game/bossBonus.ts'
 import { totalKm } from '../game/progress.ts'
 import { lastMonthWithStudy } from '../game/reports.ts'
 import { coveredDates } from '../game/shop.ts'
@@ -21,7 +21,7 @@ export default function CheerPopup() {
       const shown = new Set(settings.cheersShown ?? [])
       const picked = pickCheer({
         streak: streak(days, now, coveredDates(purchases)), learned: lightCounts(cards).learned, words: cards.length,
-        km: totalKm(days, placementBonus(attempts)), weekMinutes: week, lastWeekMinutes: lastWeek, now, lastMonthWithStudy: lastMonthWithStudy(days, now),
+        km: totalKm(days, bonusKm(attempts)), weekMinutes: week, lastWeekMinutes: lastWeek, now, lastMonthWithStudy: lastMonthWithStudy(days, now),
       }, shown)
       if (!picked || !alive) return
       await db.settings.put({ ...settings, cheersShown: [...shown, picked.id] })

@@ -52,7 +52,7 @@ const TIPS = [
   {
     icon: '🛡️',
     title: 'Renove o seguro do motorhome',
-    text: 'Salve um backup de vez em quando em Ajustes. Seu progresso fica no aparelho, e o seguro garante que nada se perde se o celular quebrar ou for trocado. Depois do chefão da sua cidade, dá para ligar também a sincronização com o Google Drive: a viagem fica guardada na sua conta e segue com você no celular e no computador.',
+    text: 'Salve o seguro (backup) em Ajustes sempre que terminar algo importante: uma sessão, uma aula, um chefão. É o mesmo cuidado de salvar um texto no Word: o navegador já guarda tudo, mas um seguro recente garante que nada se perde se o celular travar, quebrar ou for trocado. Depois do chefão do Rio de Janeiro dá para ligar também a sincronização com o Google Drive, que leva a viagem para a sua conta e para o computador; toque em sincronizar nesses mesmos momentos.',
   },
 ]
 

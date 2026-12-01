@@ -15,7 +15,10 @@ export interface TestTry {
 
 export interface TestStats {
   id: string
+  /** Tries until the first pass (all of them while not passed yet). */
   tries: TestTry[]
+  /** Tries taken after passing, to improve the score: kept apart so "how many to pass" stays true. */
+  retakes: TestTry[]
   passed: boolean
   best: number
   average: number
@@ -37,12 +40,16 @@ export function testStats(attempts: BossAttempt[]): TestStats[] {
   return [...byTest.entries()]
     .map(([id, list]) => {
       const sorted = [...list].sort((a, b) => a.at.getTime() - b.at.getTime())
-      const tries = sorted.map((a) => ({ at: a.at, pct: pctOf(a), passed: a.passed, unfinished: !!a.unfinished }))
+      const all = sorted.map((a) => ({ at: a.at, pct: pctOf(a), passed: a.passed, unfinished: !!a.unfinished }))
+      const firstPass = all.findIndex((t) => t.passed)
+      const tries = firstPass < 0 ? all : all.slice(0, firstPass + 1)
+      const retakes = firstPass < 0 ? [] : all.slice(firstPass + 1)
       return {
         id,
         tries,
-        passed: tries.some((t) => t.passed),
-        best: Math.max(...tries.map((t) => t.pct)),
+        retakes,
+        passed: firstPass >= 0,
+        best: Math.max(...all.map((t) => t.pct)),
         average: Math.round(tries.reduce((sum, t) => sum + t.pct, 0) / tries.length),
         last: sorted[sorted.length - 1].at,
       }

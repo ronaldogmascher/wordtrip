@@ -25,16 +25,17 @@ function Report({ r, prev }: { r: MonthReport; prev?: MonthReport }) {
       <li>🆕 <strong>{r.newWords}</strong> palavras novas<Delta now={r.newWords} before={prev?.newWords} /></li>
       <li>🎯 <strong>{r.answers}</strong> respostas, {pct(r.correct, r.answers)}% de acertos</li>
       {r.tests > 0 && <li>📝 {r.tests} {r.tests === 1 ? 'prova' : 'provas'}, {r.testsPassed} {r.testsPassed === 1 ? 'aprovada' : 'aprovadas'}{r.cities > 0 && ` · ${r.cities} ${r.cities === 1 ? 'cidade vencida' : 'cidades vencidas'}`}</li>}
+      {r.trailBosses.length > 0 && <li>🏕️ Trilhas: {r.trailBosses.length} {r.trailBosses.length === 1 ? 'mini chefão vencido' : 'mini chefões vencidos'} <span className="muted">({r.trailBosses.join(', ')})</span></li>}
     </ul>
   )
 }
 
 export default function MonthlyReports() {
   const data = useLiveQuery(async () => {
-    const [days, reviews, attempts, purchases] = await Promise.all([db.days.toArray(), db.reviews.toArray(), db.bossAttempts.toArray(), db.purchases.toArray()])
+    const [days, reviews, attempts, purchases, lessons] = await Promise.all([db.days.toArray(), db.reviews.toArray(), db.bossAttempts.toArray(), db.purchases.toArray(), db.schoolLessons.toArray()])
     const now = new Date()
     const covered = coveredDates(purchases)
-    return reportMonths(days).map((m) => monthReport(m, days, reviews, attempts, covered, now))
+    return reportMonths(days).map((m) => monthReport(m, days, reviews, attempts, covered, now, lessons))
   })
   if (!data || data.length === 0) return null
   return (

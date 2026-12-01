@@ -1,4 +1,5 @@
-import { isStudyDay, type BossAttempt, type ReviewEntry, type StudyDay } from '../db/db.ts'
+import { isStudyDay, type BossAttempt, type ReviewEntry, type SchoolLesson, type StudyDay } from '../db/db.ts'
+import { TRAIL_BOSSES } from './trailBosses.ts'
 import { localDate } from '../study/session.ts'
 import { realTries } from './testStats.ts'
 
@@ -23,6 +24,8 @@ export interface MonthReport {
   cities: number
   tests: number
   testsPassed: number
+  /** Side-trail mini bosses (IPA, dictation) beaten for the first time this month. */
+  trailBosses: string[]
 }
 
 const monthOf = (date: string) => date.slice(0, 7)
@@ -40,7 +43,7 @@ export function lastMonthWithStudy(days: StudyDay[], now: Date): string | undefi
 
 const isCity = (phaseId: string) => /^en:(a1|a2|b1|b2):\d+$/.test(phaseId)
 
-export function monthReport(month: string, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date): MonthReport {
+export function monthReport(month: string, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[] = []): MonthReport {
   const inMonth = days.filter((d) => monthOf(d.date) === month)
   const studied = new Set(inMonth.filter(isStudyDay).map((d) => d.date))
   // Best run of days in the month (studied or covered); covered days keep a run going without adding to it.
@@ -69,5 +72,9 @@ export function monthReport(month: string, days: StudyDay[], reviews: ReviewEntr
     cities: new Set(tries.filter((a) => a.passed && isCity(a.phaseId)).map((a) => a.phaseId)).size,
     tests: tries.length,
     testsPassed: tries.filter((a) => a.passed).length,
+    trailBosses: TRAIL_BOSSES.filter((b) => {
+      const at = lessons.find((l) => l.id === b.id)?.passedAt
+      return at && localDate(at).slice(0, 7) === month
+    }).map((b) => `${b.trail} ${b.name}`),
   }
 }
