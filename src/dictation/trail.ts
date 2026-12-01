@@ -32,10 +32,10 @@ const count = (item: DictationItem) => words(item.text).length
 export const hasContraction = (text: string) => /\b[a-z]+['’](m|s|t|re|ve|ll|d)\b/i.test(text)
 
 export const STAGES: DictationStage[] = [
-  { id: 'short', icon: '🚲', name: 'Frases curtas', opens: 'en:a1:01', slow: true,
+  { id: 'short', icon: '🚲', name: 'Frases curtas', opens: 'en:a1:04', slow: true,
     about: 'Frases de 4 a 6 palavras. Ouça quantas vezes quiser, inclusive devagar 🐢.',
     fits: (d) => count(d) >= 4 && count(d) <= 6 },
-  { id: 'medium', icon: '🛵', name: 'Frases médias', opens: 'en:a1:04', slow: true,
+  { id: 'medium', icon: '🛵', name: 'Frases médias', opens: 'en:a1:06', slow: true,
     about: 'Frases de 7 a 9 palavras: segure a frase inteira na cabeça antes de escrever.',
     fits: (d) => count(d) >= 7 && count(d) <= 9 },
   { id: 'contractions', icon: '🔗', name: 'Contrações', opens: 'en:a1:08', slow: true,

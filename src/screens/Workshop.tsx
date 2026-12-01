@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveTime } from '../study/activeTime.ts'
-import { recordPractice } from '../study/practice.ts'
+import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -62,7 +62,10 @@ export default function Workshop() {
     if (station < STATIONS.length - 1) setStation((s) => s + 1)
     else {
       // The session is saved when the last word is finished, to know when to suggest the next one.
-      if (words && index === words.length - 1) void db.workshops.add({ at: new Date(), senseIds: words.map((w) => w.id), produced })
+      if (words && index === words.length - 1) {
+        void db.workshops.add({ at: new Date(), senseIds: words.map((w) => w.id), produced })
+        void markExerciseDone()
+      }
       setStation(0)
       setIndex((i) => i + 1)
     }

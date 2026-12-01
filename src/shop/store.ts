@@ -3,6 +3,7 @@ import { DICTATION_PACK_PRICE, type DictationPack } from '../dictation/packs.ts'
 import { db, type Purchase } from '../db/db.ts'
 import { checkHotel, HOTEL, hotelLedger, hotelRange, type HotelCheck } from '../game/vacation.ts'
 import { localDate } from '../study/session.ts'
+import { featureStatus, tripState } from '../game/features.ts'
 import { fuelBonus, coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 
 // The shop's writes to the database: buying with ⛽ and using spare tires.
@@ -32,11 +33,13 @@ export const buySpareTire = (free = false) =>
  * from the hotel (Descanso no hotel). Runs when the app opens. Returns the days it covered.
  */
 export async function applySpareTires(now = new Date()): Promise<string[]> {
-  return db.transaction('rw', db.purchases, db.days, async () => {
-    const [purchases, days] = await Promise.all([db.purchases.toArray(), db.days.toArray()])
+  return db.transaction('rw', db.purchases, db.days, db.bossAttempts, async () => {
+    const [purchases, days, bosses] = await Promise.all([db.purchases.toArray(), db.days.toArray(), db.bossAttempts.toArray()])
     const spares = purchases.filter((p) => p.itemId === SPARE_TIRE.id && !p.usedFor)
     const covered = coveredDates(purchases)
-    const hotel = hotelLedger(days, purchases, covered, now).balance
+    // Hotel days pile up from the start, but are only spent once the Hotel is on the panel.
+    const hotelOpen = featureStatus('hotel', tripState(bosses)) === 'open'
+    const hotel = hotelOpen ? hotelLedger(days, purchases, covered, now).balance : 0
     const dates = daysToCover(days, covered, spares.length + hotel, now)
     for (const [i, date] of dates.entries()) {
       if (i < spares.length) await db.purchases.update(spares[i].id as number, { usedFor: date })

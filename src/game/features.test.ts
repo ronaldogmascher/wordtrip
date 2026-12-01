@@ -22,7 +22,7 @@ describe('panel that grows with the trip', () => {
     const saoPaulo = tripState([won('school:cnh'), won('en:a1:01')], 'zero')
     expect(featureStatus('caravan', saoPaulo)).toBe('open')
     expect(featureStatus('export', saoPaulo)).toBe('locked')
-    expect(featureStatus('export', tripState([won('en:a1:01'), won('en:a1:02'), won('en:a1:03')], 'zero'))).toBe('open')
+    expect(featureStatus('export', tripState(['01', '02', '03', '04', '05', '06', '07'].map((n) => won(`en:a1:${n}`)), 'zero'))).toBe('open')
   })
 
   it('developer mode opens everything', () => {
@@ -37,9 +37,9 @@ describe('panel that grows with the trip', () => {
   })
 
   it('grammar topics open by level', () => {
-    const saoPaulo = tripState([won('en:a1:01')], 'beginner')
-    expect(reached(grammarTopicOpens('present-simple'), saoPaulo)).toBe(true)
-    expect(reached(grammarTopicOpens('present-perfect'), saoPaulo)).toBe(false)
+    const rio = tripState([won('en:a1:01'), won('en:a1:02')], 'beginner')
+    expect(reached(grammarTopicOpens('present-simple'), rio)).toBe(true)
+    expect(reached(grammarTopicOpens('present-perfect'), rio)).toBe(false)
   })
 
   it('names milestones with the traveler’s home city and points to the next part', () => {

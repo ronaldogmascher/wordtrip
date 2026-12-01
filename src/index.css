@@ -346,8 +346,8 @@ html, body { overflow-x: clip; } /* clip, not hidden: hidden would break the sti
 .meet-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .meet-list li { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .meet-list li:last-child { border-bottom: 0; }
-.meet-list strong { min-width: 0; }
-.meet-list .muted { flex: 1; }
+.meet-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.meet-text .muted { font-size: 0.9rem; }
 .meet-emoji { font-size: 1.4rem; width: 1.8rem; text-align: center; }
 .school-prompt { font-size: 1.7rem; overflow-wrap: anywhere; }
 .choice-right { border-color: var(--green) !important; background: color-mix(in srgb, var(--green) 15%, transparent) !important; }

@@ -142,7 +142,7 @@ export const LESSONS: Lesson[] = [
       { en: 'door', pt: 'porta', emoji: '🚪' },
       { en: 'window', pt: 'janela', emoji: '🪟' },
       { en: 'bed', pt: 'cama', emoji: '🛏️' },
-      { en: 'table', pt: 'mesa', emoji: '🪑' },
+      { en: 'table', pt: 'mesa', emoji: '🍽️' },
       { en: 'chair', pt: 'cadeira', emoji: '💺' },
       { en: 'phone', pt: 'celular, telefone', emoji: '📱' },
       { en: 'book', pt: 'livro', emoji: '📖' },

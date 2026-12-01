@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveTime } from '../study/activeTime.ts'
-import { recordPractice } from '../study/practice.ts'
+import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import NewParts from '../components/NewParts.tsx'
@@ -105,8 +105,10 @@ function LessonRun({ lesson, accent, soundEffects, onExit }: { lesson: Lesson; a
             {lesson.items.map((item) => (
               <li key={item.en}>
                 <span className="meet-emoji" aria-hidden="true">{item.emoji}</span>
-                <strong>{item.en}</strong>
-                <span className="muted">{item.pt === item.en ? '' : item.pt}</span>
+                <span className="meet-text">
+                  <strong>{item.en}</strong>
+                  {item.pt !== item.en && <span className="muted">{item.pt}</span>}
+                </span>
                 {canSpeak() && <button className="icon" onClick={() => speak(item.en, accent)} aria-label={`Ouvir ${item.en}`}>🔊</button>}
               </li>
             ))}
@@ -219,6 +221,7 @@ function QuizRun({ title, hideScore, questions, share, accent, soundEffects, onF
   }
   const next = async () => {
     if (index + 1 >= questions.length) {
+      await markExerciseDone()
       await onFinish(correct, questions.length)
       setFinished(true)
     } else {

@@ -30,14 +30,14 @@ export const FEATURES: Feature[] = [
   { id: 'numbers', icon: '🔢', name: 'Números, horas e cores', about: 'O básico do básico, para treinar antes mesmo da CNH.', to: '/numeros', visible: 'start', opens: 'start' },
   { id: 'ipa', icon: '🏕️', name: 'Trilha de IPA', about: 'Os sons do inglês comparados com o português. A etapa 1 é livre; as seguintes acompanham a viagem.', to: '/ipa', visible: 'start', opens: 'start' },
   { id: 'caravan', icon: '🚐', name: 'Caravana', about: 'Desafio da semana, duelo por link e convite para os amigos no WhatsApp.', to: '/caravana', visible: 'license', opens: 'en:a1:01' },
-  { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 etapas com mini chefões, que acompanha a viagem, e treino livre por assunto.', to: '/ditado', visible: 'license', opens: 'en:a1:01' },
-  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos. Cada assunto abre no seu nível.', to: '/gramatica', visible: 'license', opens: 'en:a1:01' },
-  { id: 'sync', icon: '☁️', name: 'Sincronizar pelo Google Drive', about: 'Estude no celular e no computador com o mesmo progresso.', to: '/ajustes', visible: 'license', opens: 'en:a1:01' },
+  { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 etapas com mini chefões, que acompanha a viagem, e treino livre por assunto.', to: '/ditado', visible: 'license', opens: 'en:a1:04' },
+  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos. Cada assunto abre no seu nível.', to: '/gramatica', visible: 'license', opens: 'en:a1:02' },
+  { id: 'sync', icon: '☁️', name: 'Sincronizar pelo Google Drive', about: 'Estude no celular e no computador com o mesmo progresso.', to: '/ajustes', visible: 'license', opens: 'en:a1:03' },
   { id: 'workshop', icon: '🔧', name: 'Oficina', about: 'Reforça as palavras que você mais erra, com âncoras, ditado e frases suas.', to: '/oficina', visible: 'en:a1:01', opens: 'en:a1:02' },
   { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'license', opens: 'en:a1:03' },
-  { id: 'hotel', icon: '🏨', name: 'Hotel', about: 'Dias de descanso ganhos com a constância: reserve e a sequência continua sem estudar.', to: '/hotel', visible: 'license', opens: 'en:a1:01' },
+  { id: 'hotel', icon: '🏨', name: 'Hotel', about: 'Dias de descanso ganhos com a constância: reserve e a sequência continua sem estudar.', to: '/hotel', visible: 'license', opens: 'en:a1:06' },
   { id: 'radio', icon: '📻', name: 'Rádio', about: 'Aprenda com as músicas que você gosta: cole a letra e treine as palavras dela. Em construção.', to: '/radio', visible: 'en:a1:06', opens: 'en:a1:12' },
-  { id: 'export', icon: '📤', name: 'Exportar para Excel e SQL', about: 'Os seus dados de estudo em planilha ou banco de dados, para analisar do seu jeito.', to: '/ajustes', visible: 'en:a1:01', opens: 'en:a1:03' },
+  { id: 'export', icon: '📤', name: 'Exportar para Excel e SQL', about: 'Os seus dados de estudo em planilha ou banco de dados, para analisar do seu jeito.', to: '/ajustes', visible: 'en:a1:01', opens: 'en:a1:07' },
 ]
 
 /** What the trip has reached: the driving licence and the beaten bosses. */
@@ -100,8 +100,8 @@ export function ipaStageMilestone(stageIndex: number): Milestone {
  * Topics not listed open with the Gramática itself.
  */
 export const GRAMMAR_TOPIC_OPENS: Record<string, Milestone> = {
-  'present-simple': 'en:a1:01', 'a-an': 'en:a1:01', 'link-basic': 'en:a1:01',
-  'pronunciation': 'en:a1:02', 'false-friends': 'en:a1:02',
+  'present-simple': 'en:a1:02', 'a-an': 'en:a1:02', 'link-basic': 'en:a1:02',
+  'pronunciation': 'en:a1:03', 'false-friends': 'en:a1:03',
   'present-negative': 'en:a1:04', 'prep-time': 'en:a1:04', 'prep-place': 'en:a1:04',
   'present-continuous': 'en:a1:06',
   'past-simple': 'en:a1:12', 'much-many': 'en:a1:12', 'link-sequence': 'en:a1:12',
@@ -111,4 +111,4 @@ export const GRAMMAR_TOPIC_OPENS: Record<string, Milestone> = {
   'link-formal': 'en:b1:12',
 }
 
-export const grammarTopicOpens = (topic: string): Milestone => GRAMMAR_TOPIC_OPENS[topic] ?? 'en:a1:01'
+export const grammarTopicOpens = (topic: string): Milestone => GRAMMAR_TOPIC_OPENS[topic] ?? 'en:a1:02'

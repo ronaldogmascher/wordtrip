@@ -155,22 +155,28 @@ export interface StudyDay {
   practiceAnswers?: number
   /** The daily session ("Sessão do dia") was finished on this day. */
   sessionDone?: boolean
+  /** A whole exercise was finished on this day (a session, a lesson, a test, a practice round). */
+  exerciseDone?: boolean
 }
 
 /** From this day on, a day needs real study to count for the streak (one card is not enough). */
 export const STREAK_RULE_FROM = '2026-11-30'
 /** Active study time (cards and practice) that makes a day count, without finishing the session. */
 export const STREAK_MIN_SECONDS = 10 * 60
+/** From this day on, a day needs both the minutes and a finished exercise (leaving a deck open doesn't count). */
+export const STREAK_BOTH_FROM = '2026-12-01'
 
 /**
- * A day counts for the streak when the daily session was finished or there were
- * STREAK_MIN_SECONDS of active study (practice included). Days before STREAK_RULE_FROM keep the
- * old rule (any study at all), so nobody loses a streak because of the change.
+ * A day counts for the streak with STREAK_MIN_SECONDS of active study (practice included) AND at
+ * least one finished exercise. Older days keep the rule of their time, so nobody loses a streak
+ * because of a change: before STREAK_RULE_FROM any study; until STREAK_BOTH_FROM either one.
  */
-export const isStudyDay = (d: StudyDay) =>
-  d.date < STREAK_RULE_FROM
-    ? d.cardsReviewed > 0 || d.activeSeconds > 0 || (d.practiceAnswers ?? 0) > 0
-    : !!d.sessionDone || d.activeSeconds >= STREAK_MIN_SECONDS
+export const isStudyDay = (d: StudyDay) => {
+  if (d.date < STREAK_RULE_FROM) return d.cardsReviewed > 0 || d.activeSeconds > 0 || (d.practiceAnswers ?? 0) > 0
+  const finished = !!d.sessionDone || !!d.exerciseDone
+  const minutes = d.activeSeconds >= STREAK_MIN_SECONDS
+  return d.date < STREAK_BOTH_FROM ? finished || minutes : finished && minutes
+}
 
 export interface Reward {
   phaseId: string

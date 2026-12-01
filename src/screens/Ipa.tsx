@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
-import { recordPractice } from '../study/practice.ts'
+import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import ShareButton from '../components/ShareButton.tsx'
 import { achievementCard } from '../share/cards.ts'
@@ -327,7 +327,10 @@ function QuizRun({ questions, accent, soundEffects, onAnswer, onFinish, end }: {
     // The word is read after the answer, so symbol and sound stay together.
     if (q.kind === 'symbol') setTimeout(() => speak(q.word, accent), 450)
     await onAnswer?.(q, ok)
-    if (index === questions.length - 1) onFinish?.(newScore)
+    if (index === questions.length - 1) {
+      void markExerciseDone()
+      onFinish?.(newScore)
+    }
   }
 
   const example = q.sound.examples.find((e) => e.word === q.word)

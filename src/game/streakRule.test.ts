@@ -10,9 +10,16 @@ describe('streak rule: a day needs real study', () => {
     expect(isStudyDay(day('2026-12-01', { practiceAnswers: 5, activeSeconds: STREAK_MIN_SECONDS - 1 }))).toBe(false)
   })
 
-  it('finishing the daily session or 10 minutes of study make the day', () => {
-    expect(isStudyDay(day('2026-12-01', { sessionDone: true, cardsReviewed: 3 }))).toBe(true)
-    expect(isStudyDay(day('2026-12-01', { activeSeconds: STREAK_MIN_SECONDS }))).toBe(true)
+  it('needs both 10 minutes of study and a finished exercise', () => {
+    expect(isStudyDay(day('2026-12-01', { sessionDone: true, cardsReviewed: 3 }))).toBe(false)
+    expect(isStudyDay(day('2026-12-01', { activeSeconds: STREAK_MIN_SECONDS }))).toBe(false)
+    expect(isStudyDay(day('2026-12-01', { activeSeconds: STREAK_MIN_SECONDS, exerciseDone: true }))).toBe(true)
+    expect(isStudyDay(day('2026-12-01', { activeSeconds: STREAK_MIN_SECONDS, sessionDone: true }))).toBe(true)
+  })
+
+  it('on 30/11 either one was enough', () => {
+    expect(isStudyDay(day('2026-11-30', { sessionDone: true }))).toBe(true)
+    expect(isStudyDay(day('2026-11-30', { activeSeconds: STREAK_MIN_SECONDS }))).toBe(true)
   })
 
   it('keeps the old rule for the days before the change', () => {
