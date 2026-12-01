@@ -38,6 +38,7 @@ import { phase36 } from './en/phases/36-orlando.ts'
 import { phase37 } from './en/phases/37-nashville.ts'
 import { phase38 } from './en/phases/38-memphis.ts'
 import { packs } from './en/packs/index.ts'
+import { EXTRA_EXAMPLES } from './en/examples/index.ts'
 import type { City, Pack, Phase, Sense } from './types.ts'
 
 export const phases: Phase[] = [phase01, phase02, phase03, phase04, phase05, phase06, phase07, phase08, phase09, phase10, phase11, phase12, phase13, phase14, phase15, phase16, phase17, phase18, phase19, phase20, phase21, phase22, phase23, phase24, phase25, phase26, phase27, phase28, phase29, phase30, phase31, phase32, phase33, phase34, phase35, phase36, phase37, phase38]
@@ -50,6 +51,14 @@ export const legOf = (city: City, route: City[] = cities) => route.filter((c) =>
 /** Every card of a city: its words, then its everyday phrases, then its mini-dialogues. */
 export function phaseCards(phase: Phase): Sense[] {
   return [...phase.senses, ...(phase.phrases ?? []), ...(phase.dialogues ?? [])]
+}
+
+// Each card's extra sentences (it shows a different one each time it comes back).
+for (const phase of phases) {
+  for (const s of phase.senses) {
+    const extra = EXTRA_EXAMPLES[s.id]
+    if (extra) s.examples = [...s.examples, ...extra]
+  }
 }
 
 const senseById = new Map<string, Sense>()

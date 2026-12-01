@@ -1,3 +1,4 @@
+import { formSlot } from '../study/examples.ts'
 import { describe, expect, it } from 'vitest'
 import { allSenses, cities, packs, phaseCards, phases } from './index.ts'
 import { TOPICS } from './types.ts'
@@ -50,7 +51,7 @@ describe('content', () => {
         expect(s.lemma.toLowerCase()).toContain(ex.answer.toLowerCase())
         expect(ex.wrong).toHaveLength(3)
         for (const w of ex.wrong ?? []) expect([ex.answer, ...(ex.accepted ?? [])]).not.toContain(w)
-      } else expect(ex.answer.toLowerCase()).toContain(s.lemma.toLowerCase())
+      } else expect(ex.answer.toLowerCase().includes(s.lemma.toLowerCase()) || formSlot(s.lemma, ex.answer) !== null, ex.text).toBe(true)
     }
     // The answer must not be given away by the definition.
     const answerWord = s.kind === 'phrase' ? s.examples[0].answer : s.lemma
@@ -172,4 +173,20 @@ describe('dialogues echo the lessons', () => {
       }
     })
   }
+})
+
+describe('extra example sentences', () => {
+  it('belong to real cards, have one blank and an answer that fits the word', async () => {
+    const { EXTRA_EXAMPLES } = await import('./en/examples/index.ts')
+    const { allSenses } = await import('./index.ts')
+    const byId = new Map(allSenses().map((s) => [s.id, s]))
+    for (const [id, list] of Object.entries(EXTRA_EXAMPLES)) {
+      expect(byId.has(id), id).toBe(true)
+      for (const e of list) {
+        expect(e.text.split('____'), e.text).toHaveLength(2)
+        expect(e.answer.length).toBeGreaterThan(0)
+        expect(e.pt?.length, e.text).toBeGreaterThan(0)
+      }
+    }
+  })
 })

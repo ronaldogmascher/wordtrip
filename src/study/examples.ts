@@ -22,8 +22,10 @@ type Slot = 'thirdPerson' | 'past' | 'pastParticiple' | 'ing' | 'plural'
 
 const first = (form: string) => form.split(' / ')[0].split(' (')[0]
 
-const plural = (w: string) =>
-  /(s|x|z|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`
+const IRREGULAR_PLURALS: Record<string, string> = { man: 'men', woman: 'women', child: 'children', person: 'people', foot: 'feet', tooth: 'teeth', mouse: 'mice', fish: 'fish', life: 'lives', wife: 'wives', knife: 'knives', leaf: 'leaves', shelf: 'shelves', half: 'halves', wolf: 'wolves', thief: 'thieves', sheep: 'sheep' }
+
+const plural = (w: string) => IRREGULAR_PLURALS[w] ??
+  (/(s|x|z|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`)
 
 /** Which form of the lemma the answer is ("wants" → thirdPerson), if it is not the lemma itself. */
 export function formSlot(lemma: string, answer: string): Slot | null {
