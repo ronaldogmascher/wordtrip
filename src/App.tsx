@@ -19,6 +19,8 @@ import Ipa from './screens/Ipa.tsx'
 import Grammar from './screens/Grammar.tsx'
 import Workshop from './screens/Workshop.tsx'
 import Hotel from './screens/Hotel.tsx'
+import { mayLeave } from './game/examGuard.ts'
+import { forgiveHungTests } from './game/attempts.ts'
 import Radio from './screens/Radio.tsx'
 import Dictation from './screens/Dictation.tsx'
 import Journal from './screens/Journal.tsx'
@@ -49,7 +51,7 @@ export default function App() {
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
-  useEffect(() => { void applySpareTires().then(autoSync) }, [])
+  useEffect(() => { void forgiveHungTests().then(() => applySpareTires()).then(autoSync) }, [])
   // Google Drive sync, when connected: also when the app goes to the background.
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') void autoSync() }
@@ -107,7 +109,7 @@ export default function App() {
       </main>
       <nav className="tabbar" aria-label="Navegação principal">
         {tabs.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.to === '/'} className="tab">
+          <NavLink key={t.to} to={t.to} end={t.to === '/'} className="tab" onClick={(e) => { if (!mayLeave()) e.preventDefault() }}>
             <span aria-hidden="true">{t.icon}</span>
             <span>{t.label}</span>
           </NavLink>

@@ -3,7 +3,7 @@
 // Hand-written sentences with translations, answered by choosing.
 
 export type RuleTopic = 'prep-time' | 'prep-place' | 'a-an' | 'the-places' | 'much-many' | 'for-since' | 'make-do' | 'say-tell'
-  | 'pronunciation' | 'false-friends'
+  | 'pronunciation' | 'false-friends' | 'polite'
   | 'link-basic' | 'link-sequence' | 'link-contrast' | 'link-talk' | 'link-formal'
 
 /** Shown instead of a word when the right answer is "no word at all". */
@@ -60,6 +60,10 @@ export const RULE_TOPICS: RuleInfo[] = [
     rule: 'Palavras parecidas com o português que querem dizer outra coisa. Guarde o par: o que a palavra em inglês quer dizer e qual é a armadilha.',
   },
   {
+    id: 'polite', label: 'Frases proibidas (soam grosseiras)', icon: '🙊', options: [],
+    rule: 'Frases que estão certas na gramática, mas soam mal-educadas para um nativo. O caso clássico é pedir com I want ("eu quero"): com quem você não tem intimidade, peça com Can I have…? ou Could I have…, please?. Escolha a forma educada.',
+  },
+  {
     id: 'link-basic', label: 'Conectivos 1: and, but, or, because, so', icon: '🔗', options: [],
     rule: 'Os conectivos (linking words) ligam ideias. and soma (e), but contrasta (mas), or dá opções (ou), because explica o motivo (porque) e so mostra a consequência (então, por isso).',
   },
@@ -105,6 +109,10 @@ const friend = (text: string, word: string, pt: string, right: string, trap: str
   ({ text, answer: right, pt, options: [right, trap], hint: `O que quer dizer "${word}" nesta frase?`, note })
 
 /** A linking-word sentence with its own three choices (the right one and two that don't fit). */
+/** A request or reply: the polite way and the one that sounds rude, with why. */
+const polite = (text: string, right: string, rude: string, pt: string, note: string): RuleSentence =>
+  ({ text, answer: right, pt, options: [right, rude], hint: 'Qual soa educado?', note })
+
 const link = (text: string, answer: string, wrong: [string, string], pt: string, note?: string): RuleSentence =>
   ({ text, answer, pt, options: [answer, ...wrong], note })
 
@@ -244,6 +252,28 @@ export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
       'beer (cerveja) soa "bír". Com "é", vira bear (urso).'),
     pair('For ____, I want ice cream.', 'De sobremesa, quero sorvete.', 'dessert /dɪˈzɝːt/', 'desert /ˈdezərt/',
       'dessert (sobremesa) tem a força no fim: di-ZÂRT. Com a força no começo, DÉ-zert, é desert (deserto).'),
+  ],
+  polite: [
+    polite('____ a glass of water, please?', 'Could I have', 'I want', 'Pode me dar um copo de água, por favor?',
+      'I want a glass of water soa como uma ordem ("eu quero!"). Para pedir, use Could I have…? ou Can I have…?. I want fica para quem é muito próximo, ou para falar de desejos: I want to visit New York.'),
+    polite('____ the menu, please?', 'Can I see', 'Give me', 'Posso ver o cardápio, por favor?',
+      'Give me soa como uma ordem. Com Can I see…? ou Could I see…? o pedido fica educado.'),
+    polite('____ a coffee, please.', 'I’d like', 'I want', 'Eu gostaria de um café, por favor.',
+      'I’d like (I would like) é o jeito educado de pedir em restaurante e lojas. I want parece criança pedindo.'),
+    polite('Sorry, ____ say that again?', 'could you', 'you must', 'Desculpe, você poderia repetir?',
+      'Could you…? é um pedido gentil. You must… é uma ordem: "você tem que".'),
+    polite('____, where is the station?', 'Excuse me', 'Hey you', 'Com licença, onde fica a estação?',
+      'Para chamar a atenção de um desconhecido, comece com Excuse me. Hey you soa agressivo.'),
+    polite('“Thank you!” “____!”', 'You’re welcome', 'Okay', '"Obrigado!" "De nada!"',
+      'Responder um obrigado só com Okay soa frio. Diga You’re welcome, No problem ou My pleasure.'),
+    polite('“Do you want more cake?” “____.”', 'No, thank you', 'No', '"Quer mais bolo?" "Não, obrigado."',
+      'Um No seco soa rude. Junte o thank you (ou thanks).'),
+    polite('____ open the window?', 'Would you mind if I', 'I will', 'Você se importa se eu abrir a janela?',
+      'Would you mind if I…? pede permissão. I will open the window anuncia, sem perguntar.'),
+    polite('“What?” sounds rude. Say “____?”', 'Sorry', 'Repeat', '"O quê?" soa rude. Diga "Desculpe?"',
+      'Quando não entender, diga Sorry? ou Pardon?. Um What? seco soa grosseiro.'),
+    polite('____ help me with my bag?', 'Could you', 'You need to', 'Você poderia me ajudar com a mala?',
+      'You need to help me soa como cobrança. Could you help me…? é um pedido.'),
   ],
   'false-friends': [
     friend('Actually, I’m from Santos.', 'actually', 'Na verdade, eu sou de Santos.', 'na verdade', 'atualmente',

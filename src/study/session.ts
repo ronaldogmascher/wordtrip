@@ -141,9 +141,9 @@ async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<Q
   const opened = unlockedPhaseIds(cities, bosses, profile?.level).has(phase.id)
   const room = !opened ? CITY_TEST_SESSION : settings.recoveryActive ? 0 : Math.max(0, settings.newPerDay - (today?.newCards ?? 0))
   const seenIds = new Set(seen)
-  return phaseCards(phase)
+  return shuffled(phaseCards(phase)
     .filter((s) => !seenIds.has(`${s.id}#meaning`))
-    .slice(0, Math.min(CITY_TEST_SESSION, room))
+    .slice(0, Math.min(CITY_TEST_SESSION, room)))
     .map((sense) => ({ card: newStudyCard(sense.id, 'route', now), sense, isNew: true }))
 }
 
@@ -169,6 +169,16 @@ async function buildPackQueue(packId: string | undefined, now: Date): Promise<Qu
   return [...reviews, ...fresh]
 }
 
+/** A shuffled copy (Fisher–Yates). */
+function shuffled<T>(items: T[]): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
 /** Builds the queue for a session. Cards for new senses are created only when answered. */
 export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string, packId?: string): Promise<QueueItem[]> {
   if (kind === 'detour') return detourId === undefined ? [] : buildDetourQueue(detourId, now)
@@ -184,7 +194,11 @@ export async function buildQueue(kind: SessionKind, now: Date, detourId?: number
     const sense = senses.get(card.senseId)
     if (sense) reviewItems.push({ card, sense, isNew: false })
   }
-  const newItems: QueueItem[] = newSenses.map(({ sense, source }) => ({
+  // Which words are new today follows the city's order; the order they show up in is shuffled,
+  // so a new profile doesn't meet them in the same sequence every time.
+  // Words the traveler added in the Explorer keep coming first.
+  const explorerFirst = [...newSenses.filter((n) => n.source === 'explorer'), ...shuffled(newSenses.filter((n) => n.source !== 'explorer'))]
+  const newItems: QueueItem[] = explorerFirst.map(({ sense, source }) => ({
     card: newStudyCard(sense.id, source, now),
     sense,
     isNew: true,

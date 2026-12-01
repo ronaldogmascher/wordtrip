@@ -35,3 +35,20 @@ describe('test attempts', () => {
     expect(minutesFor(50)).toBe(25)
   })
 })
+
+describe('finishing a test inside a transaction without the days table', () => {
+  it('saves the try and still marks the exercise of the day', async () => {
+    const { db } = await import('../db/db.ts')
+    const { localDate } = await import('../study/session.ts')
+    await db.delete()
+    await db.open()
+    const id = await startAttempt('en:a1:01', 20)
+    // The boss screen saves the result in a transaction over these tables only.
+    await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
+      await finishAttempt(id, 19, 20, true)
+    })
+    expect(await db.bossAttempts.get(id)).toMatchObject({ correct: 19, passed: true, unfinished: false })
+    await new Promise((r) => setTimeout(r, 50))
+    expect((await db.days.get(localDate(new Date())))?.exerciseDone).toBe(true)
+  })
+})

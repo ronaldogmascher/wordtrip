@@ -6,6 +6,7 @@ import { phases } from '../content/index.ts'
 import { citiesA1, citiesA2 } from '../content/en/journey.ts'
 import { LEGS } from '../content/legs.ts'
 import { db, type BossAttempt } from '../db/db.ts'
+import { useExamGuard } from '../game/examGuard.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 import { makeBossQuestions, passMark, hasPassed, type BossQuestion } from '../game/boss.ts'
 import { fmt } from '../game/shop.ts'
@@ -39,6 +40,7 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
   const [attemptId, setAttemptId] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [result, setResult] = useState<{ passed: boolean; correct: number } | null>(null)
+  useExamGuard(attemptId !== null && result === null)
   const id = placementId(leg)
   const cities = LEG_CITIES[leg]
   const legIndex = LEGS.findIndex((l) => l.cefr === leg)
