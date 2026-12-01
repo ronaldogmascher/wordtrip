@@ -7,7 +7,7 @@ export const a1_02: ExtraExamples = {
   'en:ask:v:1': [x('My son ____ a lot of questions.', 'asks', 'Meu filho faz muitas perguntas.', 'p'), x('____ the driver where to get off.', 'Ask', 'Pergunte ao motorista onde descer.', 'i')],
   'en:try:v:1': [x('Can I ____ on this jacket?', 'try', 'Posso experimentar esta jaqueta?', 'm'), x('She always ____ new food when she travels.', 'tries', 'Ela sempre experimenta comidas novas quando viaja.', 'p')],
   'en:leave:v:1': [x('The train ____ at nine o\'clock.', 'leaves', 'O trem sai às nove horas.', 'p'), x('Please don\'t ____ your bags here.', 'leave', 'Por favor, não deixe suas malas aqui.', 'i')],
-  'en:put:v:1': [x('She ____ sugar in her coffee.', 'puts', 'Ela põe açúcar no café.', 'p'), x('____ the milk in the fridge, please.', 'Put', 'Coloque o leite na geladeira, por favor.', 'i')],
+  'en:put:v:1': [x('She ____ sugar in her coffee.', 'puts', 'Ela põe açúcar no café.', 'p'), x('Where do you ____ your keys at night?', 'put', 'Onde você coloca suas chaves à noite?', 'p')],
   'en:help:v:1': [x('My brother ____ me with math.', 'helps', 'Meu irmão me ajuda com matemática.', 'p'), x('Can I ____ you? Are you lost?', 'help', 'Posso ajudar? Você está perdido?', 'm')],
   'en:talk:v:1': [x('She ____ to her plants every morning.', 'talks', 'Ela conversa com as plantas toda manhã.', 'p'), x('Can we ____ after the meeting?', 'talk', 'Podemos conversar depois da reunião?', 'm')],
   'en:start:v:1': [x('The movie ____ at nine.', 'starts', 'O filme começa às nove.', 'p'), x('Let\'s ____ the lesson.', 'start', 'Vamos começar a aula.', 'i')],

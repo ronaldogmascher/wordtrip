@@ -46,7 +46,7 @@ export default function Manual() {
           <summary>🔄 Frases que mudam</summary>
           <p>Cada card tem pelo menos três frases, em situações diferentes. Cada vez que o card aparece (novo ou revisão), o app sorteia uma frase que você ainda não viu. Quando todas já foram vistas, começa uma nova rodada, sem repetir a última. Assim você aprende a palavra, e não a frase de cor. O chefão também sorteia a frase.</p>
           <p>As frases mostram a palavra em formas diferentes conforme a viagem avança: ele/ela com -s (she <em>runs</em>), plurais (two <em>churches</em>), depois o passado no fim do A1 e outros tempos verbais no A2. As opções erradas sempre vêm na mesma forma da resposta, para a escolha ser pela palavra certa.</p>
-          <p>As cidades do A1 estão ganhando frases novas aos poucos; as que ainda não têm continuam com uma frase só.</p>
+          <p>Todas as cidades do A1 já têm três frases por card. As cidades seguintes vão ganhar frases novas aos poucos; até lá, continuam com uma frase só.</p>
         </details>
         <details>
           <summary>🔢 A nota de cada card</summary>
