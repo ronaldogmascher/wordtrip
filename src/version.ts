@@ -1,4 +1,4 @@
 // The app's version, shown at the end of Ajustes. Bump the minor number with every update that
 // reaches the phone (one merged round of changes), so a report can say which version it was on.
-// History: 1.0 the first pilot … 1.5 Hotel, Rádio and panel pacing · 1.6 bosses retakes, versions · 1.7 rotating example sentences (3 per A1 card).
-export const APP_VERSION = '1.7'
+// History: 1.0 the first pilot … 1.5 Hotel, Rádio and panel pacing · 1.6 bosses retakes, versions · 1.7 rotating example sentences (3 per A1 card) · 1.8 numbers trail.
+export const APP_VERSION = '1.8'

@@ -1,6 +1,7 @@
 import ShareButton from '../components/ShareButton.tsx'
 import { achievementCard } from '../share/cards.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { trailBadges } from '../game/trailBosses.ts'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Postcard from '../components/Postcard.tsx'
@@ -28,13 +29,13 @@ import { STORIES } from '../content/en/stories.ts'
 
 export default function JourneyMap() {
   const data = useLiveQuery(async () => {
-    const [cards, bosses, profile, rewards] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.rewards.toArray()])
+    const [cards, bosses, profile, rewards, lessons] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.rewards.toArray(), db.schoolLessons.toArray()])
     const route = routeCities(profile?.homeCity)
-    return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, now: new Date() }
+    return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, badges: trailBadges(lessons), now: new Date() }
   })
 
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
-  const { route, progress, bosses, profile, rewards, now } = data
+  const { route, progress, bosses, profile, rewards, badges, now } = data
   const locked = Boolean(profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses))
   const license = bosses.find((b) => b.phaseId === EXAM_ID && b.passed)
   const beatenAt = new Map(bosses.filter((b) => b.passed).map((b) => [b.phaseId, b.at]))
@@ -51,7 +52,7 @@ export default function JourneyMap() {
     <section className="screen">
       <p className="eyebrow">Trecho {LEGS.indexOf(currentLeg) + 1} · {currentLeg.cefr} · {currentLeg.name}</p>
       <h1>🗺️ Mapa da jornada</h1>
-      {claimed.length > 0 && (
+      {claimed.length + badges.length > 0 && (
         <button className="button" onClick={() => document.getElementById('mural')?.scrollIntoView({ behavior: 'smooth' })}>🏆 Ver o mural de conquistas</button>
       )}
       <p className="muted">De {route[0].name === 'Sua cidade' ? 'sua cidade' : route[0].name} até Nova York: {route.length} cidades em 4 trechos, um por nível. Quando {Math.round(BOSS_READY_SHARE * 100)}% das palavras de uma cidade estiverem amarelas ou verdes, o chefão da cidade aparece. Vencendo, a próxima cidade abre.</p>
@@ -117,10 +118,13 @@ export default function JourneyMap() {
         <Link className="button" to="/loja">⛽ Parada no posto</Link>
       </div>
 
-      {claimed.length > 0 && (
+      {claimed.length + badges.length > 0 && (
         <div className="card" id="mural">
           <h2>🏆 Mural de conquistas</h2>
           <ul className="achievements">
+            {badges.map((b) => (
+              <li key={b.id}>🏅 <strong>{b.text}</strong> <span className="muted">· {b.at.toLocaleDateString('pt-BR')}</span></li>
+            ))}
             {claimed.map((r) => (
               <li key={r.phaseId}>🎁 <strong>{r.text}</strong> <span className="muted">· {route.find((c) => c.phaseId === r.phaseId)?.name} · {r.claimedAt?.toLocaleDateString('pt-BR')}</span></li>
             ))}
