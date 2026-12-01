@@ -12,6 +12,7 @@ import { db, getSettings, type Accent } from '../db/db.ts'
 import { checkAnswer } from '../study/answer.ts'
 import { canSpeak, speak } from '../study/speech.ts'
 import { pickWeakWords, usesWord, WORKSHOP_SIZE } from '../workshop/workshop.ts'
+import { RivalBanner } from './Rival.tsx'
 
 // "Oficina" 🔧: reinforcement for the words the learner forgets the most. Each word goes through
 // four stations, each a different memory technique:
@@ -77,6 +78,7 @@ export default function Workshop() {
     return (
       <section className="screen">
         <h1>🔧 Oficina</h1>
+      <RivalBanner />
         <div className="card">
           <h2>Nada para consertar 🎉</h2>
           <p>A Oficina reforça as palavras que você mais esquece. Por enquanto nenhuma palavra deu problema. Volte quando errar alguma!</p>
@@ -90,6 +92,7 @@ export default function Workshop() {
     return (
       <section className="screen">
         <h1>🔧 Oficina</h1>
+      <RivalBanner />
         <div className="card">
           <h2>Revisão completa! 🚐✨</h2>
           <p>Você reforçou <strong>{words.length}</strong> palavras e lembrou de <strong>{produced.length}</strong> só pelo português.</p>
@@ -103,6 +106,7 @@ export default function Workshop() {
   return (
     <section className="screen">
       <h1>🔧 Oficina</h1>
+      <RivalBanner />
       <p className="muted">Palavra {index + 1} de {words.length}</p>
       <ol className="stations" aria-label="Estações">
         {STATIONS.map((s, i) => (

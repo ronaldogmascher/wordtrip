@@ -1,6 +1,6 @@
 import {
   dateToWords, formatPrice, formatTime, MONTHS_PT, measureToWords, numberToWords, OPERATIONS, priceToWords,
-  timeToWords, UNITS,
+  timeToWords, UNITS, yearToWords,
 } from './words.ts'
 
 // Random practice questions for numbers, times, prices, dates, measures and spoken math.
@@ -197,6 +197,21 @@ function mathQuestion(rng: Rng, level: Level, uk: boolean): Exercise {
     words: `${numberToWords(a, uk)} ${op.words} ${numberToWords(b, uk)} is ${numberToWords(result, uk)}`,
     tip: 'plus = mais · minus = menos · times = vezes · divided by = dividido por',
   }
+}
+
+/** Years, said in pairs ("nineteen eighty-five"), except 2000–2009 ("two thousand five"). */
+export function makeYearExercise(uk: boolean, rng: Rng = Math.random): Exercise {
+  const year = rng() < 0.3 ? int(rng, 2000, 2030) : int(rng, 1500, 1999)
+  const words = yearToWords(year, uk)
+  const tip = 'Os anos se dizem em pares: 1985 = nineteen eighty-five. De 2000 a 2009: two thousand (and) five.'
+  if (rng() < 0.5) {
+    return {
+      category: 'numbers', instruction: 'Ouça e digite o ano em algarismos.', shown: '', speech: `In ${words}.`,
+      mode: 'type', answer: String(year), check: (t) => digitsOnly(t) === String(year), words, tip,
+    }
+  }
+  const others = [year + 1, year - 10, year + 100, year - 1, year + 20].map((y) => yearToWords(y, uk))
+  return { category: 'numbers', instruction: 'Como se diz este ano?', shown: String(year), mode: 'choice', answer: words, options: choices(rng, words, others), words, tip }
 }
 
 /** Colors: [American spelling, British spelling, Portuguese, CSS color]. Basic ones first. */

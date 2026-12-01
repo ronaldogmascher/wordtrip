@@ -15,7 +15,7 @@ import { db, isStudyDay } from '../db/db.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { levelOf, totalKm } from '../game/progress.ts'
 import { bonusKm } from '../game/bossBonus.ts'
-import { trailBossRecords } from '../game/trailBosses.ts'
+import { TRAIL_ICON, trailBossRecords } from '../game/trailBosses.ts'
 import { coveredDates, sparesLeft, sparesUsed } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
 import { SOUNDS } from '../ipa/sounds.ts'
@@ -228,7 +228,7 @@ function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: Retur
           <ul className="test-stats">
             {trails.map((t) => (
               <li key={t.id}>
-                <strong>{t.trail === 'IPA' ? '🏕️' : '🎧'} {t.trail} · {t.name}</strong> {t.passedAt ? '🏁' : ''}
+                <strong>{TRAIL_ICON[t.trail]} {t.trail} · {t.name}</strong> {t.passedAt ? '🏁' : ''}
                 <span className="muted"> · melhor nota {t.best} de {t.total}{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
               </li>
             ))}

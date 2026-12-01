@@ -21,11 +21,11 @@ export default function Shop() {
   const dev = useDevMode()
   const [message, setMessage] = useState<string | null>(null)
   const data = useLiveQuery(async () => {
-    const [days, purchases, cards, bosses, profile] = await Promise.all([
-      db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'),
+    const [days, purchases, cards, bosses, profile, lessons] = await Promise.all([
+      db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.schoolLessons.toArray(),
     ])
     const current = routeProgress(routeCities(profile?.homeCity), phases, cards, bosses).find((p) => p.status === 'current')
-    return { fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses)), purchases, cards, leg: current?.city.cefr ?? 'B2', dictation: await dictationOpen() }
+    return { fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, bosses, lessons)), purchases, cards, leg: current?.city.cefr ?? 'B2', dictation: await dictationOpen() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
   const { fuel, purchases, cards, leg } = data

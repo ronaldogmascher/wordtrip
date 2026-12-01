@@ -36,8 +36,8 @@ export default function PackScreen() {
   const [message, setMessage] = useState<string | null>(null)
 
   const data = useLiveQuery(async () => {
-    const [days, purchases, cards, attempts] = await Promise.all([db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray()])
-    return { fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, attempts)), owned: !!pack && ownsPack(pack.id, purchases), cards, attempts, now: new Date() }
+    const [days, purchases, cards, attempts, lessons] = await Promise.all([db.days.toArray(), db.purchases.toArray(), db.cards.toArray(), db.bossAttempts.toArray(), db.schoolLessons.toArray()])
+    return { fuel: fuelLeft(days, purchases, fuelBonus(days, purchases, attempts, lessons)), owned: !!pack && ownsPack(pack.id, purchases), cards, attempts, now: new Date() }
   }, [slug])
 
   if (!pack) return <section className="screen"><p>Pacote não encontrado.</p><Link to="/loja">Voltar à lojinha</Link></section>

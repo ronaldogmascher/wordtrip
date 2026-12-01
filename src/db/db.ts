@@ -230,6 +230,10 @@ export interface SchoolLesson {
   best: number
   total: number
   passedAt?: Date
+  /** Numbers trail: practice answers given in the stage (they unlock its mini boss). */
+  trained?: number
+  /** Oficina rival: the ten words of this challenge. */
+  senseIds?: string[]
 }
 
 /** One Oficina (reinforcement workshop) session, kept to know when to suggest the next one. */
