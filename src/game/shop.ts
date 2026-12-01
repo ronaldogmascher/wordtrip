@@ -42,7 +42,7 @@ export const COMING_SOON: Record<Shelf, string[]> = {
 export const SPARE_TIRE = { id: 'spare-tire', icon: '🛞', name: 'Estepe', price: 500, max: 2 }
 
 /** Questions in a pack's mini-boss. */
-export const PACK_BOSS_QUESTIONS = 15
+export const PACK_BOSS_QUESTIONS = 20
 
 const LEVELS: Cefr[] = ['A1', 'A2', 'B1', 'B2']
 
