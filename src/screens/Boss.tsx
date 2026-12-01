@@ -22,6 +22,8 @@ import { checkAnswer, checkBest, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
 import { useDevMode } from '../dev.ts'
 import ExamGate from '../components/ExamGate.tsx'
+import { useExamGuard } from '../game/examGuard.ts'
+import { featuresOpenedBy } from '../game/features.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // City boss: written questions with no translation and no hint. Win with 70% to unlock the next
@@ -49,6 +51,7 @@ export default function Boss() {
   const [soundEffects, setSoundEffects] = useState(true)
   // The try saved when the test started (leaving in the middle keeps it as a loss).
   const [attemptId, setAttemptId] = useState<number | null>(null)
+  useExamGuard(attemptId !== null && result === null)
   const dev = useDevMode()
 
   const data = useLiveQuery(async () => {
@@ -176,8 +179,11 @@ export default function Boss() {
         </ul>
         {leftLastTry(city.phaseId, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
         {data.reward && !data.reward.claimedAt && <p>🎁 Sua recompensa ao vencer: <strong>{data.reward.text}</strong></p>}
+        {featuresOpenedBy(city.phaseId).length > 0 && (
+          <p>🎛️ Peças novas para o motorhome ao vencer: <strong>{featuresOpenedBy(city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}</strong>.</p>
+        )}
         {dev ? (
-          <button className="primary" onClick={() => void start()}>🛠️ Enfrentar (modo desenvolvedor)</button>
+          <ExamGate label="🛠️ Enfrentar (modo desenvolvedor)" minutes={minutesFor(count)} onStart={start} />
         ) : tryAt === null ? (
           <p>🏁 Você já venceu este chefão.</p>
         ) : !progress?.bossReady ? (

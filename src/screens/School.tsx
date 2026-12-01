@@ -13,6 +13,7 @@ import { canSpeak, speak } from '../study/speech.ts'
 import { schoolIpa } from '../school/ipa.ts'
 import { timeUntil } from '../study/when.ts'
 import ExamGate from '../components/ExamGate.tsx'
+import { useExamGuard } from '../game/examGuard.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // Autoescola: first lessons (alphabet, greetings, numbers…) and the driving test that opens the
@@ -149,6 +150,7 @@ function ExamRun({ attemptId, accent, soundEffects, onExit }: { attemptId: numbe
     <QuizRun
       title="🪪 Prova da CNH"
       hideScore
+      guard
       questions={questions}
       share={EXAM_PASS_SHARE}
       accent={accent}
@@ -165,10 +167,12 @@ function ExamRun({ attemptId, accent, soundEffects, onExit }: { attemptId: numbe
   )
 }
 
-function QuizRun({ title, hideScore, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink, passExtra }: {
+function QuizRun({ title, hideScore, guard = false, questions, share, accent, soundEffects, onFinish, passText, failText, onExit, passLink, passExtra }: {
   title: string
   /** Tests keep the score hidden until the end; lessons show it as they go. */
   hideScore?: boolean
+  /** A test: leaving before the end loses the try, so the tab bar asks first. */
+  guard?: boolean
   questions: SchoolQuestion[]
   share: number
   accent: Accent
@@ -184,6 +188,7 @@ function QuizRun({ title, hideScore, questions, share, accent, soundEffects, onF
   const [correct, setCorrect] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [finished, setFinished] = useState(false)
+  useExamGuard(guard && !finished)
   const q = questions[index]
 
   // Listening questions are read aloud as soon as they appear.

@@ -99,6 +99,17 @@ export default function Home() {
 
       <StreakCalendar />
 
+      {trip?.bossNow && trip.current && (
+        <div className="card boss-invite">
+          <h2>⚔️ O chefão de {trip.current.city.name} apareceu! <InfoIcon>Cada cidade termina num chefão: uma prova com as palavras dela. Passa com 70% e o placar só aparece no fim. Começou, valeu: sair conta como tentativa.</InfoIcon></h2>
+          <p>Você já domina {Math.round(trip.current.share * 100)}% das palavras da cidade. Vença o chefão para seguir viagem.</p>
+          {featuresOpenedBy(trip.current.city.phaseId).length > 0 && (
+            <p>🎁 Vencendo, o motorhome ganha: {featuresOpenedBy(trip.current.city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}.</p>
+          )}
+          <Link className="button primary" to={`/chefao/${trip.current.city.phaseId}`}>Enfrentar o chefão</Link>
+        </div>
+      )}
+
       {trip?.needsLicense && (
         <div className="card school-gate">
           <h2>🚗 Primeiro, a Autoescola <InfoIcon>Todo viajante começa aqui. A prova da CNH confirma que você tem o básico para entender os cards; passando, o mapa e as cidades abrem.</InfoIcon></h2>
@@ -159,16 +170,6 @@ export default function Home() {
         {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>
 
-      {trip?.bossNow && trip.current && (
-        <div className="card boss-invite">
-          <h2>⚔️ O chefão de {trip.current.city.name} apareceu! <InfoIcon>Cada cidade termina num chefão: uma prova com as palavras dela. Passa com 70% e o placar só aparece no fim. Começou, valeu: sair conta como tentativa.</InfoIcon></h2>
-          <p>Você já domina {Math.round(trip.current.share * 100)}% das palavras da cidade. Vença o chefão para seguir viagem.</p>
-          {featuresOpenedBy(trip.current.city.phaseId).length > 0 && (
-            <p>🎁 Vencendo, o motorhome ganha: {featuresOpenedBy(trip.current.city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}.</p>
-          )}
-          <Link className="button primary" to={`/chefao/${trip.current.city.phaseId}`}>Enfrentar o chefão</Link>
-        </div>
-      )}
 
       {trip?.offerPlacement && (
         <div className="card school-gate">

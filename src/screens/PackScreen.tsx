@@ -16,6 +16,7 @@ import { timeUntil } from '../study/when.ts'
 import { BossQuestionCard, type Answer } from './Boss.tsx'
 import { BuyButton } from './Shop.tsx'
 import ExamGate from '../components/ExamGate.tsx'
+import { useExamGuard } from '../game/examGuard.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
 // One shop pack: its words, a study button and the mini-boss. Beating the mini-boss gives the
@@ -31,6 +32,7 @@ export default function PackScreen() {
   const [attemptId, setAttemptId] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [result, setResult] = useState<{ passed: boolean; correct: number } | null>(null)
+  useExamGuard(attemptId !== null && result === null)
   const [message, setMessage] = useState<string | null>(null)
 
   const data = useLiveQuery(async () => {

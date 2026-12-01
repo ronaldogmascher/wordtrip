@@ -101,7 +101,7 @@ export function ipaStageMilestone(stageIndex: number): Milestone {
  */
 export const GRAMMAR_TOPIC_OPENS: Record<string, Milestone> = {
   'present-simple': 'en:a1:02', 'a-an': 'en:a1:02', 'link-basic': 'en:a1:02',
-  'pronunciation': 'en:a1:03', 'false-friends': 'en:a1:03',
+  'pronunciation': 'en:a1:03', 'false-friends': 'en:a1:03', 'polite': 'en:a1:03',
   'present-negative': 'en:a1:04', 'prep-time': 'en:a1:04', 'prep-place': 'en:a1:04',
   'present-continuous': 'en:a1:06',
   'past-simple': 'en:a1:12', 'much-many': 'en:a1:12', 'link-sequence': 'en:a1:12',

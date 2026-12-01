@@ -116,7 +116,7 @@ export const phase01: Phase = {
       definition: 'to wish to have or do something',
       definitionPt: 'desejar ter ou fazer algo',
       translationPt: 'querer',
-      examples: [{ tense: 'present simple', text: 'I ____ a glass of water, please.', answer: 'want', pt: 'Eu quero um copo de água, por favor.' }],
+      examples: [{ tense: 'present simple', text: 'I ____ to visit New York one day.', answer: 'want', pt: 'Eu quero visitar Nova York um dia.' }],
       synonyms: ['wish'],
       topics: ['feelings'],
     }),
