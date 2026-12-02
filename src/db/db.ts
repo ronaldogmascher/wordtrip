@@ -29,7 +29,8 @@ export interface Profile {
 
 export interface Settings {
   id: 'app'
-  newPerDay: number
+  /** Daily goal in cards: 70% of it (rounded down) goes to reviews, the rest to new words (see dailySplit). */
+  cardsPerDay: number
   /** How long the learner plans to study per day; above POMODORO_GOAL_MINUTES the pomodoro is offered. */
   dailyGoalMinutes: number
   accent: Accent
@@ -49,11 +50,13 @@ export interface Settings {
   cheersShown?: string[]
   /** Modo iniciante: the definition's translation comes open on every card, with no penalty. */
   beginnerMode: boolean
+  /** Version of the km scale the saved km were computed with (see src/game/kmMigration.ts). */
+  kmScale?: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
-  newPerDay: 15,
+  cardsPerDay: 15,
   dailyGoalMinutes: 30,
   accent: 'US',
   pomodoro: { enabled: false, studyMinutes: 25, breakMinutes: 5, longBreakMinutes: 15, cyclesBeforeLongBreak: 4 },

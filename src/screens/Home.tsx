@@ -74,7 +74,7 @@ export default function Home() {
                 : `Você está no trecho ${trip.current?.city.cefr ?? 'B2'} da viagem. A1 e A2 são o básico (Brasil e América do Sul), B1 é o intermediário e B2 a meta final, já perto de Nova York.`}
             </Info>
             <Info label={<>🛣️ {trip.km} km</>}>
-              <strong>Quilômetros rodados.</strong> Cada card respondido faz o motorhome andar: quanto melhor a resposta, mais km. Os km nunca diminuem e definem o seu nível.
+              <strong>Quilômetros rodados.</strong> Cada resposta faz o motorhome andar: revisões, palavras novas e prática valem km fixos, que aumentam a cada trecho. Os km nunca diminuem e definem o seu nível.
             </Info>
             <Info label={<>⛽ {fmt(trip.fuel)}</>}>
               <strong>Combustível.</strong> Cada km rodado vira 1 ⛽, que você gasta na <Link to="/loja">lojinha do posto</Link>: pacotes de palavras de outros temas e estepes que protegem a sequência de dias. Dicas e tradução nunca custam combustível.
@@ -122,16 +122,19 @@ export default function Home() {
 
 
       {!trip?.needsLicense && <div className="card">
-        <h2>Plano de hoje <InfoIcon>As <strong>revisões</strong> são palavras que já viu e que o app calculou que está na hora de relembrar, antes de esquecer. As <strong>novas</strong> são as próximas palavras da cidade atual, até o limite diário dos Ajustes. A "Sessão do dia" mistura as duas: uma nova a cada quatro revisões.</InfoIcon></h2>
+        <h2>Plano de hoje <InfoIcon>As <strong>revisões</strong> são palavras que já viu e que o app calculou que está na hora de relembrar, antes de esquecer. As <strong>novas</strong> são as próximas palavras da cidade atual. A meta de cards por dia (Ajustes) se divide em 70% de revisões e 30% de novas; as revisões que não couberem ficam para amanhã, as de maior risco primeiro.</InfoIcon></h2>
         {plan ? (
           <>
             <p>
-              <strong>{plan.reviewsDue}</strong> revisões + <strong>{plan.newRemaining}</strong> novas
+              <strong>{plan.reviewsPlanned}</strong> revisões + <strong>{plan.newRemaining}</strong> novas
               {plan.estimatedMinutes > 0 && <> · cerca de {plan.estimatedMinutes} min</>}
             </p>
+            {plan.reviewsDue > plan.reviewsPlanned && !plan.recovery && (
+              <p className="muted">Mais {plan.reviewsDue - plan.reviewsPlanned} revisões ficam para amanhã. Quer adiantar? Use "Só revisão".</p>
+            )}
             {plan.recovery && (
               <p className="warning">
-                Modo recuperação: muitas revisões acumuladas. As palavras novas voltam quando ficarem menos de 50.
+                Modo recuperação: muitas revisões acumuladas. As palavras novas pausam e voltam quando as atrasadas couberem nas revisões do dia.
               </p>
             )}
             {today && (

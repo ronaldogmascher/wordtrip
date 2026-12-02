@@ -29,7 +29,7 @@ describe('Descanso no hotel', () => {
   it('turns days not used in 6 months into fuel', () => {
     const ledger = hotelLedger(studyDays(0, E), [], new Set(), new Date(2026, 8, 1))
     expect(ledger).toMatchObject({ balance: 0, expired: 1 })
-    expect(hotelFuel(ledger)).toBe(500)
+    expect(hotelFuel(ledger)).toBe(100)
   })
   it('checks a new booking', () => {
     expect(checkHotel('2026-01-05', 1, 0, [], start)).toBe('none')

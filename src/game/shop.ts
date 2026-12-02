@@ -1,10 +1,12 @@
 import type { Cefr, Pack, Shelf } from '../content/types.ts'
+import { cities } from '../content/index.ts'
+import { legStartKm } from './km.ts'
 import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
 import { lightOf } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
 import { HOTEL, hotelFuel, hotelLedger } from './vacation.ts'
-import { bonusKm, perfectFuel } from './bossBonus.ts'
+import { bonusKm, testFuel } from './bossBonus.ts'
 import type { BossAttempt, SchoolLesson } from '../db/db.ts'
 import { rivalFuel } from '../workshop/rival.ts'
 
@@ -24,10 +26,10 @@ export interface ShelfInfo {
 }
 
 export const SHELVES: ShelfInfo[] = [
-  { shelf: 'basic', icon: '🧃', name: 'Básicos', opensAt: 'A1', price: 1500 },
-  { shelf: 'daily', icon: '🥨', name: 'Do dia a dia', opensAt: 'A2', price: 3000 },
-  { shelf: 'special', icon: '☕', name: 'Especiais', opensAt: 'B1', price: 5000 },
-  { shelf: 'premium', icon: '🎁', name: 'Premium', opensAt: 'B2', price: 8000 },
+  { shelf: 'basic', icon: '🧃', name: 'Básicos', opensAt: 'A1', price: 600 },
+  { shelf: 'daily', icon: '🥨', name: 'Do dia a dia', opensAt: 'A2', price: 1200 },
+  { shelf: 'special', icon: '☕', name: 'Especiais', opensAt: 'B1', price: 2000 },
+  { shelf: 'premium', icon: '🎁', name: 'Premium', opensAt: 'B2', price: 3000 },
 ]
 
 /** What is coming on the shelves that have no packs yet (shown as "em breve"). */
@@ -39,7 +41,7 @@ export const COMING_SOON: Record<Shelf, string[]> = {
 }
 
 /** The spare tire ("estepe"): covers one missed day so the streak is not lost. */
-export const SPARE_TIRE = { id: 'spare-tire', icon: '🛞', name: 'Estepe', price: 500, max: 2 }
+export const SPARE_TIRE = { id: 'spare-tire', icon: '🛞', name: 'Estepe', price: 150, max: 2 }
 
 /** Questions in a pack's mini-boss. */
 export const PACK_BOSS_QUESTIONS = 20
@@ -50,14 +52,18 @@ export const shelfInfo = (shelf: Shelf) => SHELVES.find((s) => s.shelf === shelf
 
 export const packPrice = (pack: Pack) => shelfInfo(pack.shelf).price
 
-/** A shelf opens when the traveler reaches its leg. */
-export const shelfOpen = (shelf: Shelf, currentLeg: Cefr) => LEVELS.indexOf(shelfInfo(shelf).opensAt) <= LEVELS.indexOf(currentLeg)
+/** A shelf opens when the traveler reaches its leg, or drives the km estimated to get there. */
+export const shelfOpen = (shelf: Shelf, currentLeg: Cefr, km = 0) =>
+  LEVELS.indexOf(shelfInfo(shelf).opensAt) <= LEVELS.indexOf(currentLeg) || km >= shelfKm(shelf)
+
+/** Km that open a shelf before reaching its leg: the estimated km at the start of the leg. */
+export const shelfKm = (shelf: Shelf) => legStartKm(shelfInfo(shelf).opensAt, cities)
 
 export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => sum + p.cost, 0)
 
-/** Extra ⛽ beyond the km driven: boss bonuses, hotel days that expired unused and Oficina rival wins. */
+/** Extra ⛽ beyond the km studied: placement km, test rewards, hotel days that expired unused and Oficina rival wins. */
 export const fuelBonus = (days: StudyDay[], purchases: Purchase[], attempts: BossAttempt[], lessons: SchoolLesson[], now = new Date()) =>
-  bonusKm(attempts) + perfectFuel(attempts) + hotelFuel(hotelLedger(days, purchases, coveredDates(purchases), now)) + rivalFuel(lessons)
+  bonusKm(attempts) + testFuel(attempts) + hotelFuel(hotelLedger(days, purchases, coveredDates(purchases), now)) + rivalFuel(lessons)
 
 /** ⛽ left to spend: every km driven (bonus included) minus what was bought. */
 export const fuelLeft = (days: StudyDay[], purchases: Purchase[], bonus = 0) => fuel(totalKm(days, bonus), spentFuel(purchases))

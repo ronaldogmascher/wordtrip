@@ -10,7 +10,7 @@ import { useExamGuard } from '../game/examGuard.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 import { makeBossQuestions, passMark, hasPassed, type BossQuestion } from '../game/boss.ts'
 import { fmt } from '../game/shop.ts'
-import { currentPlacementLeg, PERFECT_BONUS_SHARE, PLACEMENT_BONUS, placementBonusFor, placementId, PLACEMENT_QUESTIONS, PLACEMENT_TRIES, PLACEMENT_WAITS_HOURS, placementNextTry, placementState, skippedCards, waitLabel, type PlacementLeg } from '../game/placement.ts'
+import { currentPlacementLeg, PLACEMENT_BONUS, placementPerfectFuelFor, placementId, PLACEMENT_QUESTIONS, PLACEMENT_TRIES, PLACEMENT_WAITS_HOURS, placementNextTry, placementState, skippedCards, waitLabel, type PlacementLeg } from '../game/placement.ts'
 import { timeUntil } from '../study/when.ts'
 import { BossQuestionCard, type Answer } from './Boss.tsx'
 
@@ -57,7 +57,7 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
         <div className="card">
           <p><strong>{result.correct}</strong> de {answers.length} acertos ({share}%). Precisava de {passMark(answers.length)} (70%).</p>
           {result.passed && (
-            <p className="magnet magnet-big"><span className="magnet-icon" aria-hidden="true">⛽</span><span>Bônus de <strong>+{fmt(placementBonusFor(leg, result.correct, answers.length))} km e ⛽</strong>{result.correct === answers.length ? ', com o extra de quem gabaritou!' : '!'} Já dá para gastar na lojinha do posto.</span></p>
+            <p className="magnet magnet-big"><span className="magnet-icon" aria-hidden="true">⛽</span><span>Bônus de <strong>+{fmt(PLACEMENT_BONUS[leg])} km e ⛽</strong>{result.correct === answers.length ? <>, mais <strong>{fmt(placementPerfectFuelFor(leg))} ⛽</strong> por gabaritar!</> : '!'} Já dá para gastar na lojinha do posto.</span></p>
           )}
           {result.passed ? (
             <p>Todas as cidades do trecho {legName} ({leg}) foram concluídas, e as palavras delas entram como revisões leves, espalhadas pelas próximas semanas. O trecho {nextLeg.cefr} ({nextLeg.name}) já está aberto no mapa.{leg === 'A1' && ' Quando quiser, faça também o nivelamento do A2 para pular direto para o B1.'}</p>
@@ -119,7 +119,7 @@ function PlacementStep({ leg, attempts, now }: { leg: PlacementLeg; attempts: Bo
         <p>{PLACEMENT_QUESTIONS} perguntas escritas, sorteadas entre as {pool.length} palavras do trecho {leg} ({legName}). Sem tradução e sem dica.</p>
         <ul>
           <li>Acerte {passMark(PLACEMENT_QUESTIONS)} de {PLACEMENT_QUESTIONS} (70%): as {cities.length} cidades do trecho ficam concluídas e o trecho {nextLeg.cefr} ({nextLeg.name}) abre.</li>
-          <li>Passou? Ganha um bônus de {fmt(PLACEMENT_BONUS[leg])} km e ⛽ para gastar na lojinha, e {Math.round(PERFECT_BONUS_SHARE * 100)}% a mais se acertar tudo.</li>
+          <li>Passou? Ganha os km do trecho pulado, {fmt(PLACEMENT_BONUS[leg])} km e ⛽, como se tivesse rodado ele todo, e mais {fmt(placementPerfectFuelFor(leg))} ⛽ se acertar tudo.</li>
           <li>Você tem {PLACEMENT_TRIES} tentativas no total. A segunda pode ser na hora; depois, cada nova tentativa espera mais: 24 horas, 1 semana e, a última, 1 mês. Assim dá tempo de estudar no mapa entre uma e outra, e muitas vezes você chega lá pelo caminho normal.</li>
           <li>Os acertos ficam escondidos durante a prova. No fim você vê o total, o percentual e se passou.</li>
         </ul>

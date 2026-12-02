@@ -15,7 +15,7 @@ describe('fuel and purchases', () => {
   it('spends ⛽ from the km driven', () => {
     const days = [studyDay(1, 1200), studyDay(2, 900)]
     expect(fuelLeft(days, [])).toBe(2100)
-    expect(fuelLeft(days, [{ itemId: packs[0].id, cost: 1500, at: now }, spare()])).toBe(100)
+    expect(fuelLeft(days, [{ itemId: packs[0].id, cost: 1500, at: now }, spare()])).toBe(450)
   })
 
   it('knows owned packs and unused spare tires', () => {
@@ -31,6 +31,8 @@ describe('fuel and purchases', () => {
     expect(shelfOpen('daily', 'A1')).toBe(false)
     expect(shelfOpen('daily', 'A2')).toBe(true)
     expect(shelfOpen('premium', 'B1')).toBe(false)
+    expect(shelfOpen('daily', 'A1', 5999)).toBe(false)
+    expect(shelfOpen('daily', 'A1', 6000)).toBe(true)
   })
 
   it('links packs by a short name', () => {

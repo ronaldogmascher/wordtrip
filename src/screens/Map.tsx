@@ -1,4 +1,5 @@
 import ShareButton from '../components/ShareButton.tsx'
+import { kmToReach } from '../game/km.ts'
 import { achievementCard } from '../share/cards.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { trailBadges } from '../game/trailBosses.ts'
@@ -7,7 +8,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import MonthGroups from '../components/MonthGroups.tsx'
 import Postcard from '../components/Postcard.tsx'
-import { packs, phases } from '../content/index.ts'
+import { cities, packs, phases } from '../content/index.ts'
 import { packBossId, packSlug } from '../game/shop.ts'
 import { db, type BossAttempt, type Reward } from '../db/db.ts'
 import { nextTryAt, upgradesEarned } from '../game/boss.ts'
@@ -158,6 +159,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
           <button className="info-button" aria-expanded={showStory} aria-label={`Curiosidade sobre ${city.name}`} onClick={() => setShowStory((v) => !v)}>ⓘ</button>
         )}
         <p className="muted trail-landmark">{city.landmark}</p>
+        {city.number > 1 && <p className="muted trail-km">🛣️ ≈ {kmToReach(city, cities).toLocaleString('pt-BR')} km para chegar aqui</p>}
         {showStory && story && <Curiosity text={story.curiosity} />}
         {preview && (
           <p className="preview">

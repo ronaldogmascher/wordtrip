@@ -13,7 +13,7 @@ export interface DictationPack {
 }
 
 /** Price of a dictation pack, in ⛽ (cheaper than a word pack: it practices words already known). */
-export const DICTATION_PACK_PRICE = 2000
+export const DICTATION_PACK_PRICE = 800
 /** A sentence counts as mastered from this share of words right. */
 export const MASTERED_ACCURACY = 0.9
 

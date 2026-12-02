@@ -7,13 +7,30 @@ import { explorerSenses } from '../explorer/explorer.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
 import { newStudyCard, retrievability } from './scheduler.ts'
 import { formSlot, inSlot } from './examples.ts'
+import { cardKmKind } from '../game/km.ts'
+import { kmNow } from '../game/kmStore.ts'
 
-// Backlog protection: above RECOVERY_ON overdue reviews new cards pause,
-// and they only come back once the backlog drops below RECOVERY_OFF.
-export const RECOVERY_ON = 100
-export const RECOVERY_OFF = 50
-/** In a mixed session, one new card after every N reviews. */
-export const REVIEWS_PER_NEW = 4
+/** Share of the daily goal that goes to reviews (rounded down); the rest is new words. */
+export const REVIEW_SHARE = 0.7
+
+/** How the daily goal (cards per day) splits: 15 → 10 reviews + 5 new words. */
+export function dailySplit(goal: number): { reviews: number; fresh: number } {
+  const reviews = Math.floor(goal * REVIEW_SHARE)
+  return { reviews, fresh: goal - reviews }
+}
+
+/** When there are not enough reviews, their empty slots go to new words, up to half the goal. */
+export const newCap = (goal: number) => Math.max(dailySplit(goal).fresh, Math.floor(goal / 2))
+
+/**
+ * Backlog protection ("modo recuperação"): new words pause when the overdue reviews are more
+ * than the whole daily goal, and come back once they fit in the day's review slots again.
+ */
+export function nextRecovery(active: boolean, reviewsDue: number, goal: number): boolean {
+  if (!active && reviewsDue > goal) return true
+  if (active && reviewsDue <= dailySplit(goal).reviews) return false
+  return active
+}
 
 export function localDate(d: Date): string {
   const y = d.getFullYear()
@@ -31,8 +48,13 @@ export interface QueueItem {
 }
 
 export interface DayPlan {
+  /** Every review that is due (the "Só revisão" session takes them all). */
   reviewsDue: number
+  /** Reviews the daily session still brings today, most at risk first; the rest wait for tomorrow. */
+  reviewsPlanned: number
   newToday: number
+  /** New words still allowed today (by the goal), before checking how many are left to learn. */
+  newRoom: number
   newRemaining: number
   recovery: boolean
   estimatedMinutes: number
@@ -83,11 +105,20 @@ export async function senseMap(): Promise<Map<string, Sense>> {
 
 async function updateRecovery(reviewsDue: number): Promise<boolean> {
   const settings = await getSettings()
-  let recovery = settings.recoveryActive
-  if (!recovery && reviewsDue > RECOVERY_ON) recovery = true
-  if (recovery && reviewsDue < RECOVERY_OFF) recovery = false
+  const recovery = nextRecovery(settings.recoveryActive, reviewsDue, settings.cardsPerDay)
   if (recovery !== settings.recoveryActive) await db.settings.put({ ...settings, recoveryActive: recovery })
   return recovery
+}
+
+/** Today's numbers for the daily goal, from what is due and what was already done today. */
+export function planToday(goal: number, due: number, reviewsDone: number, newDone: number, recovery: boolean) {
+  const split = dailySplit(goal)
+  // In recovery the whole goal goes to reviews.
+  const reviewSlots = Math.max(0, (recovery ? goal : split.reviews) - reviewsDone)
+  const reviewsPlanned = Math.min(due, reviewSlots)
+  const unusedSlots = Math.max(0, split.reviews - reviewsDone - due)
+  const newRoom = recovery ? 0 : Math.max(0, Math.min(split.fresh + unusedSlots, newCap(goal)) - newDone)
+  return { reviewsPlanned, newRoom }
 }
 
 export async function dayPlan(now: Date): Promise<DayPlan> {
@@ -96,11 +127,13 @@ export async function dayPlan(now: Date): Promise<DayPlan> {
   const recovery = await updateRecovery(reviews.length)
   const today = await db.days.get(localDate(now))
   const newToday = today?.newCards ?? 0
+  const reviewsDone = Math.max(0, (today?.cardsReviewed ?? 0) - newToday)
+  const { reviewsPlanned, newRoom } = planToday(settings.cardsPerDay, reviews.length, reviewsDone, newToday, recovery)
   const unseen = (await unseenSenses()).length
-  const newRemaining = recovery ? 0 : Math.max(0, Math.min(settings.newPerDay - newToday, unseen))
+  const newRemaining = Math.min(newRoom, unseen)
   // Rough estimate: ~12 s per review, ~30 s per new card.
-  const estimatedMinutes = Math.ceil((reviews.length * 12 + newRemaining * 30) / 60)
-  return { reviewsDue: reviews.length, newToday, newRemaining, recovery, estimatedMinutes }
+  const estimatedMinutes = Math.ceil((reviewsPlanned * 12 + newRemaining * 30) / 60)
+  return { reviewsDue: reviews.length, reviewsPlanned, newToday, newRoom, newRemaining, recovery, estimatedMinutes }
 }
 
 export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack'
@@ -136,11 +169,9 @@ async function buildDetourQueue(detourId: number, now: Date): Promise<QueueItem[
 async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<QueueItem[]> {
   const phase = phases.find((p) => p.id === phaseId)
   if (!phase) return []
-  const [seen, bosses, profile, settings, today] = await Promise.all([
-    db.cards.toCollection().primaryKeys(), db.bossAttempts.toArray(), db.profile.get('me'), getSettings(), db.days.get(localDate(now)),
-  ])
+  const [seen, bosses, profile] = await Promise.all([db.cards.toCollection().primaryKeys(), db.bossAttempts.toArray(), db.profile.get('me')])
   const opened = unlockedPhaseIds(cities, bosses, profile?.level).has(phase.id)
-  const room = !opened ? CITY_TEST_SESSION : settings.recoveryActive ? 0 : Math.max(0, settings.newPerDay - (today?.newCards ?? 0))
+  const room = !opened ? CITY_TEST_SESSION : (await dayPlan(now)).newRoom
   const seenIds = new Set(seen)
   return shuffled(phaseCards(phase)
     .filter((s) => !seenIds.has(`${s.id}#meaning`))
@@ -160,14 +191,27 @@ async function buildPackQueue(packId: string | undefined, now: Date): Promise<Qu
   const reviews: QueueItem[] = (await dueReviews(now))
     .filter((c) => ids.has(c.senseId))
     .map((card) => ({ card, sense: byId.get(card.senseId) as Sense, isNew: false }))
-  const [settings, today, seen] = await Promise.all([getSettings(), db.days.get(localDate(now)), db.cards.toCollection().primaryKeys()])
-  const room = settings.recoveryActive ? 0 : Math.max(0, settings.newPerDay - (today?.newCards ?? 0))
+  const [{ newRoom: room }, seen] = await Promise.all([dayPlan(now), db.cards.toCollection().primaryKeys()])
   const seenIds = new Set(seen)
   const fresh: QueueItem[] = pack.senses
     .filter((s) => !seenIds.has(`${s.id}#meaning`))
     .slice(0, Math.min(PACK_NEW_PER_SESSION, room))
     .map((sense) => ({ card: newStudyCard(sense.id, 'pack', now), sense, isNew: true }))
   return [...reviews, ...fresh]
+}
+
+/** Spreads the new words evenly among the reviews (10 reviews + 5 new → two reviews, one new…). */
+export function interleave<T>(reviews: T[], fresh: T[]): T[] {
+  if (!fresh.length) return [...reviews]
+  const every = Math.max(1, Math.round(reviews.length / fresh.length))
+  const queue: T[] = []
+  let r = 0
+  let n = 0
+  while (r < reviews.length || n < fresh.length) {
+    for (let i = 0; i < every && r < reviews.length; i++) queue.push(reviews[r++])
+    if (n < fresh.length) queue.push(fresh[n++])
+  }
+  return queue
 }
 
 /** A shuffled copy (Fisher–Yates). */
@@ -186,7 +230,9 @@ export async function buildQueue(kind: SessionKind, now: Date, detourId?: number
   if (kind === 'city') return buildCityQueue(phaseId, now)
   if (kind === 'pack') return buildPackQueue(packId, now)
   const plan = await dayPlan(now)
-  const reviews = kind === 'new' ? [] : await dueReviews(now)
+  // The daily session brings the day's share of reviews (most at risk first); "Só revisão" brings them all.
+  const due = kind === 'new' ? [] : await dueReviews(now)
+  const reviews = kind === 'mixed' ? due.slice(0, plan.reviewsPlanned) : due
   const newSenses = kind === 'reviews' ? [] : (await unseenSenses()).slice(0, plan.newRemaining)
   const senses = await senseMap()
 
@@ -207,18 +253,12 @@ export async function buildQueue(kind: SessionKind, now: Date, detourId?: number
 
   if (kind !== 'mixed') return [...reviewItems, ...newItems]
 
-  const queue: QueueItem[] = []
-  let r = 0
-  let n = 0
-  while (r < reviewItems.length || n < newItems.length) {
-    for (let i = 0; i < REVIEWS_PER_NEW && r < reviewItems.length; i++) queue.push(reviewItems[r++])
-    if (n < newItems.length) queue.push(newItems[n++])
-  }
-  return queue
+  return interleave(reviewItems, newItems)
 }
 
-/** Saves an answered card, its review entry and the day's totals in one transaction. */
-export async function saveAnswer(card: StudyCard, review: Omit<ReviewEntry, 'id'>, isNew: boolean, xp: number) {
+/** Saves an answered card, its review entry and the day's totals in one transaction; returns the km gained. */
+export async function saveAnswer(card: StudyCard, review: Omit<ReviewEntry, 'id'>, isNew: boolean): Promise<number> {
+  const xp = await kmNow(cardKmKind(card.source, isNew))
   const date = localDate(review.at)
   await db.transaction('rw', db.cards, db.reviews, db.days, async () => {
     await db.cards.put(card)
@@ -231,6 +271,7 @@ export async function saveAnswer(card: StudyCard, review: Omit<ReviewEntry, 'id'
       xp: day.xp + xp,
     })
   })
+  return xp
 }
 
 /** Three wrong options for multiple choice, preferring the same part of speech. */

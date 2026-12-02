@@ -17,7 +17,7 @@ const TIPS = [
   {
     icon: '🌱',
     title: 'Comece com poucas palavras novas',
-    text: 'O cérebro trava quando recebe muita novidade de uma vez, e as revisões se acumulam nos dias seguintes. Comece com poucas novas por dia (o padrão é 15; se pesar, baixe para 5 ou 10 nos Ajustes), faça bastante repetição e só aumente quando as revisões estiverem tranquilas. Exagerar no começo é o caminho mais rápido para a frustração e para desistir.',
+    text: 'O cérebro trava quando recebe muita novidade de uma vez, e as revisões se acumulam nos dias seguintes. Comece com uma meta pequena de cards por dia (o padrão é 15, com 5 palavras novas; se pesar, baixe para 10 nos Ajustes), faça bastante repetição e só aumente quando as revisões estiverem tranquilas. Exagerar no começo é o caminho mais rápido para a frustração e para desistir.',
   },
   {
     icon: '🗣️',

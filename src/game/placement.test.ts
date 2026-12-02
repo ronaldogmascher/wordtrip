@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { phases } from '../content/index.ts'
 import { citiesA1 as cities, citiesA2 } from '../content/en/journey.ts'
-import { currentPlacementLeg, PLACEMENT_ID, placementBonus, placementId, placementNextTry, placementState, skippedCards } from './placement.ts'
+import { currentPlacementLeg, PLACEMENT_ID, placementBonus, placementId, placementPerfectFuel, placementNextTry, placementState, skippedCards } from './placement.ts'
 
 const now = new Date('2026-11-28T12:00:00Z')
 const attempt = (passed: boolean) => ({ phaseId: PLACEMENT_ID, at: now, correct: passed ? 45 : 20, total: 50, passed })
@@ -26,12 +26,13 @@ describe('placement test', () => {
     expect(placementNextTry(two, later)).toEqual(later)
     expect(placementNextTry(Array(5).fill(attempt(false)), later)).toBeNull()
   })
-  it('gives a bonus for each step passed, with more for a perfect score', () => {
+  it('gives the km of the skipped leg for each step passed, and extra ⛽ for a perfect score', () => {
     expect(placementBonus([])).toBe(0)
     expect(placementBonus([attempt(false)])).toBe(0)
-    expect(placementBonus([attempt(true)])).toBe(1500)
+    expect(placementBonus([attempt(true)])).toBe(6000)
     const perfectA2 = { phaseId: placementId('A2'), at: now, correct: 50, total: 50, passed: true }
-    expect(placementBonus([attempt(true), perfectA2])).toBe(1500 + 4500)
+    expect(placementBonus([attempt(true), perfectA2])).toBe(6000 + 9000)
+    expect(placementPerfectFuel([attempt(true), perfectA2])).toBe(900)
   })
   it('adds the unseen A1 words as known cards with spread-out reviews', () => {
     const cards = skippedCards(cities, phases, [], now, () => 0.5)

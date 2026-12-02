@@ -14,7 +14,7 @@ export const HOTEL = {
   earnEveryDays: 14,
   maxDays: 7,
   expiresAfterDays: 182,
-  fuelPerExpiredDay: 500,
+  fuelPerExpiredDay: 100,
 }
 
 const DAY = 86_400_000

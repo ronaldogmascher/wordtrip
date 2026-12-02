@@ -10,7 +10,7 @@ export const RIVAL = { name: 'Zé Ferrugem', icon: '🧰' }
 export const RIVAL_WORDS = 10
 /** Words right to win (the same 70% as every test). */
 export const RIVAL_PASS = 0.7
-export const RIVAL_FUEL = 150
+export const RIVAL_FUEL = 75
 
 export const rivalLessonId = (round: number) => `rival:${round}`
 const roundOf = (l: SchoolLesson) => Number(l.id.slice('rival:'.length))

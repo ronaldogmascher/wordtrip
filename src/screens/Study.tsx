@@ -12,7 +12,7 @@ import { markExerciseDone, markSessionDone } from '../study/practice.ts'
 import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
-import { BANDS, finalScore, toRating, xpFor } from '../study/scoring.ts'
+import { BANDS, finalScore, toRating } from '../study/scoring.ts'
 import { formSlot, nextSeen, pickExample } from '../study/examples.ts'
 import { formIpa } from '../content/pronounce.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
@@ -244,8 +244,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
     const now = answeredAt
     const finalValue = shortcutConfirmed ? 10 : score
     if (correct && !shortcutConfirmed) lastSelfScore = selfScore
-    const gained = xpFor(finalValue)
-    await saveAnswer(
+    const gained = await saveAnswer(
       updated,
       {
         cardId: card.id,
@@ -262,7 +261,6 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
         durationMs: Date.now() - startedAt,
       },
       isNew,
-      gained,
     )
     onDone(gained, updated)
   }
@@ -481,12 +479,11 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
 
   async function next() {
     if (!updated || !answeredAt) return
-    const gained = xpFor(score)
     if (correct) lastSelfScore = selfScore
-    await saveAnswer(updated, {
+    const gained = await saveAnswer(updated, {
       cardId: card.id, senseId: sense.id, at: answeredAt, mode: card.mode, selfScore, finalScore: score, correct, typo,
       usedTranslation, usedHint, knownShortcut: false, durationMs: Date.now() - startedAt,
-    }, isNew, gained)
+    }, isNew)
     onDone(gained, updated)
   }
 
