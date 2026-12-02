@@ -465,6 +465,10 @@ function InsuranceCard() {
             onChange={(v) => void db.settings.put({ ...settings, backupReminderDays: Number(v) })}
           />
           <p className="muted">O navegador não deixa o app salvar arquivos sozinho, então ele avisa na tela inicial quando estiver na hora.</p>
+          <label className="toggle">
+            <input type="checkbox" checked={settings.saveNudge !== false} onChange={(e) => void db.settings.put({ ...settings, saveNudge: e.target.checked })} />
+            Ao terminar uma lição ou um chefão, sincronizar com o Google Drive (se estiver conectado) ou lembrar de salvar o seguro
+          </label>
         </>
       )}
     </div>

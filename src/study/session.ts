@@ -136,7 +136,7 @@ export async function dayPlan(now: Date): Promise<DayPlan> {
   return { reviewsDue: reviews.length, reviewsPlanned, newToday, newRoom, newRemaining, recovery, estimatedMinutes }
 }
 
-export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack'
+export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack' | 'revisit'
 
 /** New words a shop-pack session brings at most (they also count toward the daily limit). */
 export const PACK_NEW_PER_SESSION = 10
@@ -177,6 +177,24 @@ async function buildCityQueue(phaseId: string | undefined, now: Date): Promise<Q
     .filter((s) => !seenIds.has(`${s.id}#meaning`))
     .slice(0, Math.min(CITY_TEST_SESSION, room)))
     .map((sense) => ({ card: newStudyCard(sense.id, 'route', now), sense, isNew: true }))
+}
+
+/** How many words a "Revisitar a cidade" round trains. */
+export const REVISIT_SESSION = 20
+
+/**
+ * "Revisitar a cidade": the city's words already studied, the ones most at risk of being forgotten
+ * first, due or not. Answers count like any review (km, traffic light, next review by FSRS).
+ */
+async function buildRevisitQueue(phaseId: string | undefined, now: Date): Promise<QueueItem[]> {
+  const phase = phases.find((p) => p.id === phaseId)
+  if (!phase) return []
+  const senses = new Map(phaseCards(phase).map((s) => [s.id, s]))
+  const cards = (await db.cards.where('senseId').anyOf([...senses.keys()]).toArray())
+    .filter((c) => c.fsrs.state !== State.New)
+    .sort((a, b) => retrievability(a.fsrs, now) - retrievability(b.fsrs, now))
+    .slice(0, REVISIT_SESSION)
+  return shuffled(cards).map((card) => ({ card, sense: senses.get(card.senseId) as Sense, isNew: false }))
 }
 
 /**
@@ -228,6 +246,7 @@ function shuffled<T>(items: T[]): T[] {
 export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string, packId?: string): Promise<QueueItem[]> {
   if (kind === 'detour') return detourId === undefined ? [] : buildDetourQueue(detourId, now)
   if (kind === 'city') return buildCityQueue(phaseId, now)
+  if (kind === 'revisit') return buildRevisitQueue(phaseId, now)
   if (kind === 'pack') return buildPackQueue(packId, now)
   const plan = await dayPlan(now)
   // The daily session brings the day's share of reviews (most at risk first); "Só revisão" brings them all.

@@ -43,38 +43,62 @@ export function lastMonthWithStudy(days: StudyDay[], now: Date): string | undefi
 
 const isCity = (phaseId: string) => /^en:(a1|a2|b1|b2):\d+$/.test(phaseId)
 
-export function monthReport(month: string, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[] = []): MonthReport {
-  const inMonth = days.filter((d) => monthOf(d.date) === month)
-  const studied = new Set(inMonth.filter(isStudyDay).map((d) => d.date))
-  // Best run of days in the month (studied or covered); covered days keep a run going without adding to it.
-  const [y, m] = month.split('-').map(Number)
-  const length = new Date(y, m, 0).getDate()
+/** Report for any span of days, from `first` to `last` (inclusive, `YYYY-MM-DD`). */
+function spanReport(key: string, first: string, last: string, current: boolean, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[]): MonthReport {
+  const inSpan = (date: string) => date >= first && date <= last
+  const inPeriod = days.filter((d) => inSpan(d.date))
+  const studied = new Set(inPeriod.filter(isStudyDay).map((d) => d.date))
+  // Best run of days in the span (studied or covered); covered days keep a run going without adding to it.
   let run = 0
   let bestStreak = 0
-  for (let day = 1; day <= length; day++) {
-    const date = localDate(new Date(y, m - 1, day))
+  const [y, m, d] = first.split('-').map(Number)
+  for (let day = new Date(y, m - 1, d), date = first; date <= last; day.setDate(day.getDate() + 1), date = localDate(day)) {
     if (studied.has(date)) bestStreak = Math.max(bestStreak, ++run)
     else if (!covered.has(date)) run = 0
   }
-  const monthReviews = reviews.filter((r) => localDate(r.at).slice(0, 7) === month)
-  const tries = realTries(attempts).filter((a) => localDate(a.at).slice(0, 7) === month)
+  const spanReviews = reviews.filter((r) => inSpan(localDate(r.at)))
+  const tries = realTries(attempts).filter((a) => inSpan(localDate(a.at)))
+  const today = localDate(now)
   return {
-    month,
-    current: month === localDate(now).slice(0, 7),
+    month: key,
+    current,
     studyDays: studied.size,
-    coveredDays: [...covered].filter((d) => monthOf(d) === month && !studied.has(d) && d <= localDate(now)).length,
+    coveredDays: [...covered].filter((c) => inSpan(c) && !studied.has(c) && c <= today).length,
     bestStreak,
-    minutes: Math.round(inMonth.reduce((s, d) => s + d.activeSeconds, 0) / 60),
-    km: inMonth.reduce((s, d) => s + d.xp, 0),
-    newWords: inMonth.reduce((s, d) => s + d.newCards, 0),
-    answers: monthReviews.length,
-    correct: monthReviews.filter((r) => r.correct).length,
+    minutes: Math.round(inPeriod.reduce((sum, x) => sum + x.activeSeconds, 0) / 60),
+    km: inPeriod.reduce((sum, x) => sum + x.xp, 0),
+    newWords: inPeriod.reduce((sum, x) => sum + x.newCards, 0),
+    answers: spanReviews.length,
+    correct: spanReviews.filter((r) => r.correct).length,
     cities: new Set(tries.filter((a) => a.passed && isCity(a.phaseId)).map((a) => a.phaseId)).size,
     tests: tries.length,
     testsPassed: tries.filter((a) => a.passed).length,
     trailBosses: TRAIL_BOSSES.filter((b) => {
       const at = lessons.find((l) => l.id === b.id)?.passedAt
-      return at && localDate(at).slice(0, 7) === month
+      return at && inSpan(localDate(at))
     }).map((b) => `${b.trail} ${b.name}`),
   }
+}
+
+export function monthReport(month: string, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[] = []): MonthReport {
+  const [y, m] = month.split('-').map(Number)
+  const last = localDate(new Date(y, m, 0))
+  return spanReport(month, `${month}-01`, last, month === localDate(now).slice(0, 7), days, reviews, attempts, covered, now, lessons)
+}
+
+/** Years with any study, the newest first. */
+export function reportYears(days: StudyDay[]): string[] {
+  return [...new Set(reportMonths(days).map((m) => m.slice(0, 4)))]
+}
+
+/** The whole year (`YYYY`), for the yearly report. */
+export function yearReport(year: string, days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[] = []): MonthReport {
+  return spanReport(year, `${year}-01-01`, `${year}-12-31`, year === localDate(now).slice(0, 4), days, reviews, attempts, covered, now, lessons)
+}
+
+/** Everything since the first day studied (the "Acumulado histórico"). */
+export function totalReport(days: StudyDay[], reviews: ReviewEntry[], attempts: BossAttempt[], covered: Set<string>, now: Date, lessons: SchoolLesson[] = []): MonthReport | undefined {
+  const studied = days.filter(isStudyDay).map((d) => d.date).sort()
+  if (!studied.length) return undefined
+  return spanReport('total', studied[0], localDate(now), true, days, reviews, attempts, covered, now, lessons)
 }

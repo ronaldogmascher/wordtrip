@@ -27,6 +27,7 @@ import Flag from '../components/Flag.tsx'
 import LightBadge from '../components/LightBadge.tsx'
 import VerbFormsTable from '../components/VerbFormsTable.tsx'
 import WordChips from '../components/WordChips.tsx'
+import SaveNudge from '../components/SaveNudge.tsx'
 import TappableText from '../components/TappableText.tsx'
 import WordPopup from '../components/WordPopup.tsx'
 
@@ -53,7 +54,9 @@ export default function Study() {
   const packSlug = params.get('pacote')
   const packId = packSlug ? `en:pack:${packSlug}` : undefined
   // A shop pack's session goes back to the pack's page.
-  const back = packSlug ? { to: `/loja/${packSlug}`, label: 'Voltar ao pacote' } : { to: '/', label: 'Voltar ao início' }
+  const back = packSlug ? { to: `/loja/${packSlug}`, label: 'Voltar ao pacote' }
+    : kind === 'revisit' && phaseId ? { to: `/revisitar/${phaseId}`, label: 'Voltar à cidade' }
+    : { to: '/', label: 'Voltar ao início' }
   const [queue, setQueue] = useState<QueueItem[] | null>(null)
   const [index, setIndex] = useState(0)
   const [xp, setXp] = useState(0)
@@ -109,6 +112,7 @@ export default function Study() {
         <div className="card">
           <p><strong>{queue.length}</strong> cards estudados</p>
           <p><strong>+{xp} km</strong> rodados nesta sessão 🚐</p>
+          <SaveNudge />
           <Link className="button primary" to={back.to}>{back.label}</Link>
         </div>
       </section>
@@ -404,8 +408,8 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
             {sense.forms && <VerbFormsTable lemma={sense.lemma} forms={sense.forms} accent={accent} />}
             {(sense.synonyms.length > 0 || sense.antonym) && (
               <div className="word-related">
-                {sense.synonyms.length > 0 && <p><span className="muted">Sinônimos:</span> <WordChips words={sense.synonyms} accent={accent} /></p>}
-                {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} /></p>}
+                {sense.synonyms.length > 0 && <p><span className="muted">Sinônimos:</span> <WordChips words={sense.synonyms} accent={accent} pos={sense.pos} /></p>}
+                {sense.antonym && <p><span className="muted">Antônimo:</span> <WordChips words={[sense.antonym]} accent={accent} pos={sense.pos} /></p>}
               </div>
             )}
             <details className="more-word">

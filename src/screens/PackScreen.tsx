@@ -1,3 +1,4 @@
+import SaveNudge from '../components/SaveNudge.tsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -194,6 +195,7 @@ function PackBossResult({ pack, answers, passed, correct, retryNow, onRetry, onB
       <div className="card">
         <p className="muted">{pack.boss.icon} {passed ? `Você venceu ${pack.boss.name}!` : `${pack.boss.name} venceu desta vez. Revise e volte para a revanche.`}</p>
         <p><strong>{correct}</strong> de {answers.length} acertos ({Math.round((correct / answers.length) * 100)}%). Precisava de {passMark(answers.length)} (70%).</p>
+        <SaveNudge />
         {passed ? (
           <div className="magnet magnet-big">
             <span className="magnet-icon" aria-hidden="true">{pack.souvenir.icon}</span>

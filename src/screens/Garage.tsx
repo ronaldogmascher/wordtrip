@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Fold from '../components/Fold.tsx'
-import { FEATURES, featureStatus, ipaStageMilestone, milestoneText, reached } from '../game/features.ts'
+import { FEATURES, featuresInOrder, featureStatus, ipaStageMilestone, milestoneText, reached } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
 import { useDevMode } from '../dev.ts'
 import { STAGES } from '../ipa/camping.ts'
@@ -25,7 +25,7 @@ export default function Garage() {
       </div>
       <Fold title="🎛️ Peças do painel" open>
         <ul className="garage-list">
-          {FEATURES.map((f) => {
+          {featuresInOrder().map((f) => {
             const status = featureStatus(f, trip, dev)
             return (
               <li key={f.id}>

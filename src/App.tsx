@@ -10,6 +10,7 @@ import Manual from './screens/Manual.tsx'
 import Tips from './screens/Tips.tsx'
 import School from './screens/School.tsx'
 import Placement from './screens/Placement.tsx'
+import Revisit from './screens/Revisit.tsx'
 import Onboarding from './screens/Onboarding.tsx'
 import Dictionary from './screens/Dictionary.tsx'
 import DetourNew from './screens/DetourNew.tsx'
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="/estudar" element={<Study />} />
           <Route path="/mapa" element={<JourneyMap />} />
           <Route path="/chefao/:phaseId" element={<Boss />} />
+          <Route path="/revisitar/:phaseId" element={<Revisit />} />
           <Route path="/diario" element={<Journal />} />
           <Route path="/diario/completar/:id" element={<ExplorerForm />} />
           <Route path="/diario/desvio/novo" element={<DetourNew />} />

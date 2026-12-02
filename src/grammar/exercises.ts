@@ -1,3 +1,4 @@
+import { distinct } from '../game/distinct.ts'
 import { allSenses } from '../content/index.ts'
 import { VERB_FORMS } from '../content/en/verbForms.ts'
 import type { VerbForms } from '../content/types.ts'
@@ -245,8 +246,8 @@ export function makeSession(topics: (GrammarTopic | RuleTopic)[], count = 10, rn
     if (!order.get(topic)?.length) order.set(topic, shuffle(rng, RULE_SENTENCES[topic].map((_, i) => i)))
     return order.get(topic)!.pop()!
   }
-  return Array.from({ length: count }, (_, i) => {
+  return distinct(count, (i) => {
     const topic = topics[i % topics.length]
     return isRuleTopic(topic) ? makeRuleQuestion(topic, nextRule(topic)) : makeQuestion(topic, rng)
-  }).sort(() => rng() - 0.5)
+  }, (q) => `${q.topic}|${q.text}|${q.hint}`).sort(() => rng() - 0.5)
 }

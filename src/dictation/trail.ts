@@ -83,7 +83,7 @@ export function stageOpen(index: number, lessons: SchoolLesson[], trip: TripStat
 export function stageRound(stage: DictationStage, pool: DictationItem[], size: number, rng: () => number = Math.random): DictationItem[] {
   const fitting = shuffle(pool.filter(stage.fits), rng)
   const fallback = stage.fallback
-  if (fallback && fitting.length < size) fitting.push(...shuffle(pool.filter(fallback), rng).slice(0, size - fitting.length))
+  if (fallback && fitting.length < size) fitting.push(...shuffle(pool.filter((item) => fallback(item) && !fitting.includes(item)), rng).slice(0, size - fitting.length))
   if (!stage.pairs) return fitting.slice(0, size)
   const out: DictationItem[] = []
   for (let i = 0; i + 1 < fitting.length && out.length < size; i += 2) {

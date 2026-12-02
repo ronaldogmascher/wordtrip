@@ -44,6 +44,8 @@ export interface Settings {
   soundEffects: boolean
   /** "Seguro do motorhome": remind to save a backup every N days (0 = never). */
   backupReminderDays: number
+  /** After a lesson or a boss: sync with Google Drive when connected, or remind to save the backup. Undefined = on. */
+  saveNudge?: boolean
   /** When the last backup file was saved (or restored). */
   lastBackupAt?: Date
   /** Motivational pop-ups already shown (ids like `streak:7`), so each one appears once. */
