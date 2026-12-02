@@ -13,9 +13,9 @@ describe('dialogue turns', () => {
     expect(isTyped(line, true)).toBe(false)
   })
 
-  it('accepts every word that fits when typing, with typos', () => {
+  it('accepts every word that fits when typing, spelled exactly', () => {
     expect(checkTurn(gap, 'protect', true)).toBe('correct')
-    expect(checkTurn(gap, 'preserv', true)).toBe('typo')
+    expect(checkTurn(gap, 'preserv', true)).toBe('wrong')
     expect(checkTurn(gap, 'destroy', true)).toBe('wrong')
   })
 

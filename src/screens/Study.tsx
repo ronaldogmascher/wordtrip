@@ -5,6 +5,7 @@ import type { Sense } from '../content/types.ts'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { db, getSettings, type Accent, type StudyCard } from '../db/db.ts'
 import { checkBest, hintFor, type AnswerCheck } from '../study/answer.ts'
+import { grammarTip, letterDiff } from '../study/grammarTip.ts'
 import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
@@ -268,40 +269,46 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
   const [before, after] = example.text.split('____')
   const fullSentence = example.text.replace('____', example.answer)
 
+  const speakSentence = (slow = false) => speak(fullSentence, accent, slow)
+  const definitionAudio = canSpeak() && <span className="inline-audio"><button className="icon" onClick={() => speak(sense.definition, accent)} aria-label="Ouvir o significado">🔊</button></span>
+  const definitionPt = sense.definitionPt && <p className="pt-line">{sense.definitionPt}</p>
+  const tip = check === 'wrong' && typed.trim() ? grammarTip(sense.lemma, typed, example.answer) : null
+
+  const sentence = (
+    <p className="sentence">
+      <TappableText text={before} onWord={setLookup} />
+      <span className={`gap ${answered ? (correct ? 'gap-ok' : 'gap-wrong') : ''}`}>
+        {answered ? example.answer : usedHint ? hintFor(example.answer) : '____'}
+      </span>
+      <TappableText text={after ?? ''} onWord={setLookup} />
+      {answered && canSpeak() && (
+        <span className="inline-audio">
+          <button className="icon" onClick={() => speakSentence()} aria-label="Ouvir a frase">🔊</button>
+          <button className="icon" onClick={() => speakSentence(true)} aria-label="Ouvir a frase devagar">🐢</button>
+        </span>
+      )}
+    </p>
+  )
+
   return (
-    <div className="card study">
+    <div className={`card study ${answered ? 'study-answered' : ''}`}>
       {lookup && <WordPopup word={lookup} onClose={() => setLookup(null)} />}
       <div className="study-meta">
+        <LightBadge light={lightOf(card.fsrs)} compact />
         <span className="badge">{sense.kind === 'phrase' ? '💬 frase do dia a dia' : POS_PT[sense.pos]}</span>
-        {example.tense && <span className="badge badge-tense">{example.tense}</span>}
+        {example.tense && <span className="badge">{example.tense}</span>}
         {isNew && <span className="badge badge-new">nova</span>}
         {card.source === 'explorer' && <span className="badge">📓 Diário</span>}
         {card.source === 'pack' && <span className="badge">🏪 Lojinha</span>}
-        <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} /></span>
       </div>
-
-      <p className="definition">
-        <TappableText text={sense.definition} onWord={setLookup} />
-        {canSpeak() && <span className="inline-audio"><button className="icon" onClick={() => speak(sense.definition, accent)} aria-label="Ouvir o significado">🔊</button></span>}
-      </p>
-      {(usedTranslation || answered || beginnerMode || isPhrase) && sense.definitionPt && <p className="translation"><Flag country="BR" /> {sense.definitionPt}</p>}
-
-      <p className="sentence">
-        <TappableText text={before} onWord={setLookup} />
-        <span className={`gap ${answered ? (correct ? 'gap-ok' : 'gap-wrong') : ''}`}>
-          {answered ? example.answer : usedHint ? hintFor(example.answer) : '____'}
-        </span>
-        <TappableText text={after ?? ''} onWord={setLookup} />
-        {answered && canSpeak() && (
-          <span className="inline-audio">
-            <button className="icon" onClick={() => speak(fullSentence, accent)} aria-label="Ouvir a frase">🔊</button>
-            <button className="icon" onClick={() => speak(fullSentence, accent, true)} aria-label="Ouvir a frase devagar">🐢</button>
-          </span>
-        )}
-      </p>
 
       {!answered && (
         <>
+          <div className="study-block">
+            <p className="definition"><TappableText text={sense.definition} onWord={setLookup} />{definitionAudio}</p>
+            {(usedTranslation || beginnerMode || isPhrase) && definitionPt}
+          </div>
+          {sentence}
           <div className="tools">
             {sense.definitionPt && !beginnerMode && !isPhrase && <button onClick={() => setUsedTranslation(true)} disabled={usedTranslation}>Traduzir</button>}
             <button onClick={() => setUsedHint(true)} disabled={usedHint}>Dica</button>
@@ -336,27 +343,48 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
       )}
 
       {answered && (
-        <div className="reveal">
+        <>
           <p className={`verdict ${correct ? 'ok' : 'wrong'}`}>
             {check === 'correct' && '✔ Correto!'}
             {check === 'typo' && `✔ Quase! Você escreveu "${typed}"`}
             {check === 'wrong' && (typed.trim() ? `✘ Você respondeu "${typed}". A resposta era "${example.answer}"` : `✘ A resposta era "${example.answer}"`)}
           </p>
+          {tip && (
+            <div className="grammar-tip" role="note">
+              <p><strong>💡 {tip.title}</strong></p>
+              <p>Você escreveu <em>{typed.trim()}</em> → <LetterDiff typed={typed} expected={example.answer} /></p>
+              {tip.note && <p className="muted">{tip.note}</p>}
+            </div>
+          )}
           {mnemonic && <p className="mnemonic">⚓ Sua âncora: {mnemonic.text}</p>}
-          {/* The essentials stay in view (word, sound, translation, grade); the rest is one tap away. */}
-          <div className="word-line">
-            {sense.kind === 'phrase' ? <strong className="lemma">{sense.lemma}</strong> : (
-              <strong className="lemma tappable" role="button" tabIndex={0} onClick={() => setLookup(sense.lemma)} onKeyDown={(e) => e.key === 'Enter' && setLookup(sense.lemma)} title="Ver no dicionário">{sense.lemma} <span className="lookup-icon" aria-hidden="true">📖</span></strong>
-            )}
-            {sense.ipaUS && <span className="ipa"><Flag country={accent} /> /{accent === 'US' ? sense.ipaUS : sense.ipaUK}/</span>}
-            {canSpeak() && (
-              <span className="inline-audio">
-                <button className="icon" onClick={() => speak(sense.lemma, accent, false, lemmaIpa(accent))} aria-label="Ouvir a palavra">🔊</button>
-                <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label="Ouvir a palavra devagar">🐢</button>
-              </span>
-            )}
+
+          <div className="word-hero">
+            <div className="word-hero-line">
+              {sense.kind === 'phrase' ? <strong className="lemma">{sense.lemma}</strong> : (
+                <strong className="lemma tappable" role="button" tabIndex={0} onClick={() => setLookup(sense.lemma)} onKeyDown={(e) => e.key === 'Enter' && setLookup(sense.lemma)} title="Ver no dicionário">{sense.lemma}</strong>
+              )}
+              {sense.ipaUS && <span className="ipa">/{accent === 'US' ? sense.ipaUS : sense.ipaUK}/</span>}
+              {canSpeak() && (
+                <span className="inline-audio">
+                  <button className="icon" onClick={() => speak(sense.lemma, accent, false, lemmaIpa(accent))} aria-label="Ouvir a palavra">🔊</button>
+                  <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label="Ouvir a palavra devagar">🐢</button>
+                </span>
+              )}
+            </div>
+            <p className="word-hero-pt">{sense.translationPt ?? <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}</p>
           </div>
-          <p className="word-pt"><Flag country="BR" /> {sense.translationPt ? <strong>{sense.translationPt}</strong> : <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}{example.pt && <span className="muted"> · {example.pt}</span>}</p>
+
+          <div className="study-block">
+            <span className="block-label">Na frase</span>
+            {sentence}
+            {example.pt && <p className="pt-line">{example.pt}</p>}
+          </div>
+          <div className="study-block">
+            <span className="block-label">Significado</span>
+            <p className="definition-after"><TappableText text={sense.definition} onWord={setLookup} />{definitionAudio}</p>
+            {definitionPt}
+          </div>
+
           <details className="more-word" open={moreOpen} onToggle={(e) => rememberMore((e.target as HTMLDetailsElement).open)}>
             <summary>➕ Mais sobre a palavra</summary>
             {sense.ipaUS && (
@@ -391,13 +419,22 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
           ) : (
             <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
           )}
-          <div className="sticky-action">
-            {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
+          <div className="sticky-action study-foot">
+            {updated && answeredAt && <LightChange after={updated} at={answeredAt} />}
             <button className="primary" onClick={next}>Continuar</button>
           </div>
-        </div>
+        </>
       )}
     </div>
+  )
+}
+
+/** The answer with the letters the learner missed highlighted. */
+function LetterDiff({ typed, expected }: { typed: string; expected: string }) {
+  return (
+    <strong className="letter-diff">
+      {letterDiff(typed, expected).map((l, i) => (l.missing ? <ins key={i}>{l.ch}</ins> : <span key={i}>{l.ch}</span>))}
+    </strong>
   )
 }
 
@@ -426,27 +463,42 @@ function rememberMore(open: boolean) {
  */
 let lastSelfScore = 8
 
+/** Self-rating in four taps; each button sets a score inside its band (penalties still apply). */
+const RATING_BUTTONS = [
+  { label: 'Errei', value: 2 },
+  { label: 'Difícil', value: 5 },
+  { label: 'Bom', value: 8 },
+  { label: 'Fácil', value: 10 },
+] as const
+
 function ScoreSlider({ selfScore, onChange, score }: { selfScore: number; onChange: (n: number) => void; score: number }) {
-  const band = BANDS.find((b) => score >= b.min && score <= b.max)!
+  const chosen = BANDS.find((b) => selfScore >= b.min && selfScore <= b.max)!
+  const final = BANDS.find((b) => score >= b.min && score <= b.max)!
   return (
-    <div className="rating">
-      <label htmlFor="self-score">Quão fácil foi? <strong>{selfScore}</strong> <span className="muted">· nota final <strong>{score}</strong> ({band.label})</span></label>
-      <input id="self-score" type="range" min={0} max={10} step={1} value={selfScore}
-        onChange={(e) => onChange(Number(e.target.value))} className="slider" />
-      <div className="bands" aria-hidden="true">
-        {BANDS.map((b) => <span key={b.label}>{b.label}</span>)}
+    <div className="rating" role="group" aria-label="Quão fácil foi?">
+      <span className="block-label">Quão fácil foi?</span>
+      <div className="rating-buttons">
+        {RATING_BUTTONS.map((r) => {
+          const band = BANDS.find((b) => r.value >= b.min && r.value <= b.max)!
+          return (
+            <button key={r.label} aria-pressed={band === chosen} onClick={() => onChange(r.value)}>
+              {r.label}<small>{band.min}–{band.max}</small>
+            </button>
+          )
+        })}
       </div>
+      {final !== chosen && <p className="muted rating-note">Com os descontos (erro, dica ou tradução), a nota final fica {score} ({final.label}).</p>}
     </div>
   )
 }
 
-/** The traffic-light color before and after the answer, and when the card comes back. */
-function LightChange({ before, after, at }: { before: StudyCard; after: StudyCard; at: Date }) {
+/** When the card comes back, with the dot of the color it will have. */
+function LightChange({ after, at }: { after: StudyCard; at: Date }) {
+  const back = timeUntil(after.fsrs.due, at)
   return (
     <p className="light-change">
-      <LightBadge light={lightOf(before.fsrs)} />
-      {lightOf(before.fsrs) !== lightOf(after.fsrs) && <><span aria-hidden="true">→</span><LightBadge light={lightOf(after.fsrs)} /></>}
-      <span className="muted">volta {timeUntil(after.fsrs.due, at)}</span>
+      <span className="muted">Volta {back}</span>
+      <LightBadge light={lightOf(after.fsrs)} compact />
     </p>
   )
 }
@@ -496,7 +548,7 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
         <span className="badge">🎭 mini-diálogo</span>
         {isNew && <span className="badge badge-new">nova</span>}
         {card.mode === 'typing' && <span className="badge">⌨️ digitando</span>}
-        <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} /></span>
+        <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} compact /></span>
       </div>
       <p className="definition"><strong>{sense.lemma}</strong> · {dialogue.partner.icon} {dialogue.partner.name}</p>
       <DialoguePlayer dialogue={dialogue} typing={card.mode === 'typing'} helpers accent={accent} soundEffects={soundEffects}
@@ -519,7 +571,7 @@ function DialogueCard({ item, accent, soundEffects, onDone }: {
           <p className="muted">{correct ? 'A cena volta de tempos em tempos para você refazer.' : 'Revise as falas marcadas: a cena volta logo para você tentar de novo.'}{card.mode === 'choice' ? ' Depois de alguns acertos, as lacunas passam a ser digitadas.' : ''}</p>
           <ScoreSlider selfScore={selfScore} onChange={setSelfScore} score={score} />
           <div className="sticky-action">
-            {updated && answeredAt && <LightChange before={card} after={updated} at={answeredAt} />}
+            {updated && answeredAt && <LightChange after={updated} at={answeredAt} />}
             <button className="primary" onClick={next}>Continuar</button>
           </div>
         </div>
