@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { migrateKm } from '../game/kmMigration.ts'
 import { useState, type ReactNode } from 'react'
 import { APP_VERSION } from '../version.ts'
 import { Link } from 'react-router-dom'
@@ -14,9 +15,10 @@ import { getTheme, setTheme, type ThemeChoice } from '../theme.ts'
 import { FEATURES, featureStatus, milestoneText } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
 import { getSyncState } from '../sync/sync.ts'
+import { dailySplit } from '../study/session.ts'
 
-const MIN_NEW_PER_DAY = 5
-const MAX_NEW_PER_DAY = 50
+const MIN_CARDS_PER_DAY = 10
+const MAX_CARDS_PER_DAY = 100
 
 function Segmented<T extends string>({ value, options, onChange, label }: {
   value: T
@@ -43,6 +45,8 @@ export default function Settings() {
   const update = (patch: Partial<AppSettings>) => {
     if (settings) void db.settings.put({ ...settings, ...patch })
   }
+  const goal = Math.max(MIN_CARDS_PER_DAY, settings?.cardsPerDay ?? 15)
+  const split = dailySplit(goal)
 
   return (
     <section className="screen">
@@ -67,21 +71,21 @@ export default function Settings() {
           </div>
 
           <div className="settings-group">
-            <h3>Palavras novas por dia</h3>
-            <label htmlFor="new-per-day">
-              <strong>{Math.max(MIN_NEW_PER_DAY, settings.newPerDay)}</strong> palavras novas
+            <h3>Cards por dia</h3>
+            <label htmlFor="cards-per-day">
+              <strong>{goal}</strong> cards: {split.reviews} revisões + {split.fresh} novas
             </label>
             <input
-              id="new-per-day"
+              id="cards-per-day"
               className="slider-plain"
               type="range"
-              min={MIN_NEW_PER_DAY}
-              max={MAX_NEW_PER_DAY}
+              min={MIN_CARDS_PER_DAY}
+              max={MAX_CARDS_PER_DAY}
               step={5}
-              value={Math.max(MIN_NEW_PER_DAY, settings.newPerDay)}
-              onChange={(e) => update({ newPerDay: Number(e.target.value) })}
+              value={goal}
+              onChange={(e) => update({ cardsPerDay: Number(e.target.value) })}
             />
-            <p className="muted">De 5 a 50. Revisões não têm limite. O padrão é 15 novas por dia.</p>
+            <p className="muted">De 10 a 100; o padrão é 15. Até 70% são revisões (arredondado para baixo) e o resto são palavras novas. "Só revisão" continua livre.</p>
           </div>
 
           <div className="settings-group">
@@ -392,6 +396,7 @@ function InsuranceCard() {
     if (!pending) return
     try {
       await restoreBackup(db, decodeBackup(await pending.text()))
+      await migrateKm()
       setPending(null)
       setMessage('Seguro carregado! Sua viagem voltou ao ponto em que o arquivo foi salvo.')
     } catch (e) {

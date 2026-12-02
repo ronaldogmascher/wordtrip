@@ -55,3 +55,15 @@ describe('numbers trail store', () => {
     expect(lessons[0].best).toBe(7)
   })
 })
+
+describe('first numbers stage', () => {
+  it('covers 0–100, the hundreds up to a thousand and the big names', async () => {
+    const { makeFirstNumbersExercise } = await import('./exercises.ts')
+    const { numberToWords } = await import('./words.ts')
+    expect(numberToWords(1_000_000_000_000)).toBe('one trillion')
+    const rng = seeded(11)
+    const words = new Set(Array.from({ length: 300 }, () => makeFirstNumbersExercise(false, rng).words))
+    expect(words.has('one trillion')).toBe(true)
+    expect(words.has('seven hundred')).toBe(true)
+  })
+})

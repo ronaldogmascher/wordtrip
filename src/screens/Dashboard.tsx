@@ -212,6 +212,35 @@ function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: Retur
   return (
     <Fold title="📝 Provas">
       <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
+      {tests.length === 0 && trails.length === 0 && <p className="muted">Nenhuma prova ainda.</p>}
+      <TestGroup title="⚔️ Chefões das cidades" tests={tests.filter((t) => t.id.startsWith('en:'))} route={route} open />
+      <TestGroup title="📋 Autoescola, nivelamento e pacotes" tests={tests.filter((t) => !t.id.startsWith('en:'))} route={route} />
+      {(['IPA', 'Ditado', 'Números'] as const).map((trail) => {
+        const list = trails.filter((t) => t.trail === trail)
+        return list.length > 0 && (
+          <details key={trail} className="month-group">
+            <summary>{TRAIL_ICON[trail]} Trilha {trail === 'IPA' ? 'de IPA' : trail === 'Ditado' ? 'do ditado' : 'dos números'} <span className="muted">({list.length})</span></summary>
+            <ul className="test-stats">
+              {list.map((t) => (
+                <li key={t.id}>
+                  <strong>{t.name}</strong> {t.passedAt ? '🏁' : ''}
+                  <span className="muted"> · melhor nota {t.best} de {t.total}{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      })}
+    </Fold>
+  )
+}
+
+/** One kind of test, folded, newest first. */
+function TestGroup({ title, tests, route, open = false }: { title: string; tests: TestStats[]; route: City[]; open?: boolean }) {
+  if (tests.length === 0) return null
+  return (
+    <details className="month-group" open={open}>
+      <summary>{title} <span className="muted">({tests.length})</span></summary>
       <ul className="test-stats">
         {tests.map((t) => (
           <li key={t.id}>
@@ -222,20 +251,7 @@ function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: Retur
           </li>
         ))}
       </ul>
-      {trails.length > 0 && (
-        <>
-          <h3>🏕️ Mini chefões das trilhas</h3>
-          <ul className="test-stats">
-            {trails.map((t) => (
-              <li key={t.id}>
-                <strong>{TRAIL_ICON[t.trail]} {t.trail} · {t.name}</strong> {t.passedAt ? '🏁' : ''}
-                <span className="muted"> · melhor nota {t.best} de {t.total}{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Fold>
+    </details>
   )
 }
 

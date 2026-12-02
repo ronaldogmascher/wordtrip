@@ -1,4 +1,9 @@
-import { BOSS_KM, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
+import { BOSS_FUEL, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
+import { CITY_KM, KM_SCALE } from '../game/km.ts'
+import { PERFECT_BONUS_SHARE, PLACEMENT_BONUS } from '../game/placement.ts'
+import { fmt, SHELVES, SPARE_TIRE } from '../game/shop.ts'
+import { DICTATION_PACK_PRICE } from '../dictation/packs.ts'
+import { RIVAL_FUEL } from '../workshop/rival.ts'
 import { Link } from 'react-router-dom'
 import HowItWorks from '../components/HowItWorks.tsx'
 import TrafficLight from '../components/TrafficLight.tsx'
@@ -6,7 +11,7 @@ import { LEGS } from '../content/legs.ts'
 import { BOSS_PASS_SHARE, BORDER_BOSS_QUESTIONS, BOSS_RETRY_HOURS, BOSS_TRIES_IN_A_ROW, CITY_BOSS_QUESTIONS } from '../game/boss.ts'
 import { HOTEL } from '../game/vacation.ts'
 import { PENALTY, WRONG_ANSWER_CAP } from '../study/scoring.ts'
-import { RECOVERY_OFF, RECOVERY_ON, REVIEWS_PER_NEW } from '../study/session.ts'
+import { dailySplit, REVIEW_SHARE } from '../study/session.ts'
 
 // A short instruction manual: how the app works, one topic per section.
 
@@ -62,8 +67,13 @@ export default function Manual() {
         </details>
         <details>
           <summary>📅 A sessão do dia</summary>
-          <p>Todo dia o app separa as <strong>revisões</strong> (palavras que estão na hora de relembrar) e as <strong>novas</strong> (as próximas palavras da cidade atual, até o limite diário dos Ajustes). A "Sessão do dia" mistura as duas: uma nova a cada {REVIEWS_PER_NEW} revisões. Também dá para fazer "Só revisão" ou "Só novas".</p>
-          <p>Se acumularem mais de {RECOVERY_ON} revisões atrasadas, entra o <strong>modo recuperação</strong>: as novas pausam até ficarem menos de {RECOVERY_OFF}, para você não se afogar.</p>
+          <p>Nos Ajustes você escolhe a meta de <strong>cards por dia</strong> (o padrão é 15). Até {Math.round(REVIEW_SHARE * 100)}% dela são <strong>revisões</strong> (palavras que estão na hora de relembrar), arredondado para baixo, e o resto são <strong>novas</strong> (as próximas palavras da cidade atual). Com 15, são {dailySplit(15).reviews} revisões e {dailySplit(15).fresh} novas; com 50, {dailySplit(50).reviews} e {dailySplit(50).fresh}. Mudou a meta, a divisão se ajusta sozinha.</p>
+          <ul>
+            <li>As revisões entram pela ordem de maior risco de esquecer. As que não couberem no dia ficam para o dia seguinte, de novo as mais arriscadas primeiro.</li>
+            <li>Sobrando vaga de revisão (num dia com poucas revisões), ela vira palavra nova, até no máximo metade da meta.</li>
+            <li>Se as revisões atrasadas passarem da meta inteira do dia, entra o <strong>modo recuperação</strong>: as novas pausam e a meta toda vai para revisões, até as atrasadas caberem de novo nas vagas de revisão do dia.</li>
+            <li>A "Sessão do dia" espalha as novas no meio das revisões. Também dá para fazer "Só novas" (dentro da meta) e "Só revisão", que traz todas as revisões vencidas, sem limite, para quem quiser adiantar.</li>
+          </ul>
         </details>
         <details>
           <summary>🔥 Calendário da sequência</summary>
@@ -99,13 +109,29 @@ export default function Manual() {
           <ul>
             <li><strong>Do zero ou pré-iniciante:</strong> começa na Autoescola; o mapa abre com a CNH.</li>
             <li><strong>Iniciante:</strong> vai direto para o mapa.</li>
-            <li><strong>Intermediário ou avançado:</strong> todas as cidades do Brasil (A1) já começam abertas, então dá para estudar qualquer uma desde o primeiro dia. Quando quiser, faça a prova de nivelamento, que vem em degraus: a do A1 (50 perguntas do trecho, passando as cidades do Brasil ficam concluídas e o A2 abre) e depois a do A2 (passando, a América do Sul fica concluída e o B1 abre). Passar dá um bônus de km e ⛽ para a lojinha (1.500 no A1 e 3.000 no A2, com 50% a mais para quem acerta tudo). Cada degrau tem 5 tentativas: a segunda pode ser na hora, e depois cada uma espera mais (24 horas, 1 semana e, a última, 1 mês), para dar tempo de estudar no mapa entre elas. A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades para pegar o jeito do app. As palavras dos trechos pulados entram como revisões leves.</li>
+            <li><strong>Intermediário ou avançado:</strong> todas as cidades do Brasil (A1) já começam abertas, então dá para estudar qualquer uma desde o primeiro dia. Quando quiser, faça a prova de nivelamento, que vem em degraus: a do A1 (50 perguntas do trecho, passando as cidades do Brasil ficam concluídas e o A2 abre) e depois a do A2 (passando, a América do Sul fica concluída e o B1 abre). Passar dá os km do trecho pulado, que também viram ⛽ ({fmt(PLACEMENT_BONUS.A1)} no A1 e {fmt(PLACEMENT_BONUS.A2)} no A2), e quem acerta tudo ganha mais {Math.round(PERFECT_BONUS_SHARE * 100)}% em ⛽. Cada degrau tem 5 tentativas: a segunda pode ser na hora, e depois cada uma espera mais (24 horas, 1 semana e, a última, 1 mês), para dar tempo de estudar no mapa entre elas. A prova só aceita a palavra exata do card, então sinônimos e outras formas certas na vida real podem contar como erro: vale fazer antes alguns exercícios das cidades para pegar o jeito do app. As palavras dos trechos pulados entram como revisões leves.</li>
           </ul>
           <p>No <strong>modo iniciante</strong> (ligado para os três primeiros níveis), a tradução da definição já vem aberta em todo card e não desconta na nota. Desligue em Ajustes quando entender a maioria das definições em inglês: aí o botão Traduzir volta a descontar.</p>
         </details>
         <details>
           <summary>🛣️ Km, combustível e nível</summary>
-          <p>Cada card respondido faz o motorhome rodar: quanto melhor a nota, mais km. Os km nunca diminuem. Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Passar numa prova de nivelamento dá um bônus de km e ⛽, cada dia de hotel que vence sem uso vira ⛽, e vencer o rival da Oficina dá 150 ⛽. Gastar combustível nunca diminui os km nem o nível. O nível do viajante sobe com os km (100 km para o nível 2, mais 200 para o 3, e assim por diante).</p>
+          <p>Cada resposta faz o motorhome rodar uma quantidade fixa de km, que não depende da nota e aumenta a cada trecho da viagem (vale o trecho em que você está):</p>
+          <table className="manual-table">
+            <thead><tr><th>Trecho</th><th>Revisão</th><th>Nova</th><th>Demais</th></tr></thead>
+            <tbody>
+              {(['A1', 'A2', 'B1', 'B2'] as const).map((leg) => (
+                <tr key={leg}><td>{leg}</td><td>{KM_SCALE[leg].review} km</td><td>{KM_SCALE[leg].fresh} km</td><td>{KM_SCALE[leg].other} km</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p><strong>Demais</strong> são as respostas de prática: Autoescola, trilhas (IPA, ditado, números), gramática, Oficina, ditados da sessão e cards dos pacotes da lojinha.</p>
+          <ul>
+            <li>Os km nunca diminuem e definem o nível do viajante (100 km para o nível 2, mais 200 para o 3, e assim por diante).</li>
+            <li>No mapa, cada cidade mostra quantos km um aluno médio, no ritmo padrão, costuma ter rodado ao chegar lá: uns {fmt(CITY_KM.A1)} km por cidade do A1, {fmt(CITY_KM.A2)} do A2, {fmt(CITY_KM.B1)} do B1 e {fmt(CITY_KM.B2)} do B2. É só uma referência para você se comparar.</li>
+            <li>Cada km vira 1 ⛽ de combustível, que você gasta na lojinha do posto (veja abaixo). Gastar combustível nunca diminui os km nem o nível.</li>
+            <li>Combustível extra, que não conta como km: chefão de cidade +{BOSS_FUEL.city} ⛽, chefão da fronteira +{BOSS_FUEL.border} ⛽, gabarito na primeira tentativa +{PERFECT_FIRST_TRY_FUEL} ⛽, vitória sobre o rival da Oficina +{RIVAL_FUEL} ⛽ e cada dia de hotel que vence sem uso +{HOTEL.fuelPerExpiredDay} ⛽.</li>
+            <li>A prova de nivelamento dá os km do trecho pulado ({fmt(PLACEMENT_BONUS.A1)} km no A1 e {fmt(PLACEMENT_BONUS.A2)} no A2), para você cair no ponto certo do mapa.</li>
+          </ul>
         </details>
         <details>
           <summary>⚔️ Chefões e cidades</summary>
@@ -121,7 +147,7 @@ export default function Manual() {
             <li>Os acertos ficam escondidos durante a prova; no fim aparecem o total, o percentual e se você venceu. Isso vale para todas as provas: chefões, mini-chefões dos pacotes, prova da CNH e nivelamento.</li>
             <li>Antes de começar, o app pede para você reservar alguns minutos num lugar tranquilo. Depois de começar, <strong>sair da tela da prova (pela barra de baixo, recarregando ou fechando o app) conta como tentativa perdida</strong>, com as mesmas regras de espera de uma derrota. Se você tocar na barra de baixo no meio da prova, o app avisa e pergunta se quer sair mesmo assim. Dar uma olhada rápida em outro app e voltar não cancela: a prova continua de onde parou.</li>
             <li>Ao entrar no chefão, você vê a sua recompensa e as 🎛️ peças novas que o motorhome ganha ao vencer.</li>
-            <li>Vencer um chefão de cidade rende <strong>+{BOSS_KM.city} km e ⛽</strong> (o da fronteira, <strong>+{BOSS_KM.border}</strong>). Gabaritando logo na primeira tentativa, ganha mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong>.</li>
+            <li>Vencer um chefão de cidade rende <strong>+{BOSS_FUEL.city} ⛽</strong> (o da fronteira, <strong>+{BOSS_FUEL.border} ⛽</strong>). Gabaritando logo na primeira tentativa, ganha mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong>. Os chefões dão só combustível: os km medem o estudo.</li>
             <li>Depois de vencer, dá para <strong>refazer a prova</strong> quando quiser, para melhorar a nota. As refeitas não dão prêmio nem têm espera, e aparecem separadas no Dashboard, para não misturar com as tentativas até passar. Os chefões das etapas da Trilha de IPA também podem ser refeitos.</li>
             <li>Do B1 em diante, o chefão vira uma <strong>conversa</strong> com o personagem da cidade, usando as palavras e as frases de lá. O chefão tem várias conversas, e cada tentativa sorteia uma. Parte das falas é de escolher a mais natural e parte é de digitar a palavra que falta, sem tradução e sem dica. Só se digita palavra que você já estudou e que tem uma resposta clara; as outras são de escolher. As regras de liberar, vencer com {pass}% e tentar de novo são as mesmas.</li>
             <li>Na última cidade de cada trecho fica o chefão da fronteira, com {BORDER_BOSS_QUESTIONS} perguntas de todo o trecho. Vencendo, o motorhome ganha um upgrade.</li>
@@ -135,7 +161,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>🔢 Trilha dos números</summary>
-          <p>Na prática livre, os números têm uma trilha de 7 etapas: 🔢 Números até 100, 🕒 Horas, 📅 Datas, 💵 Preços, 🏙️ Números grandes e anos, 📏 Medidas e ➗ Contas faladas. Cada etapa tem treinos de 10 perguntas e um <strong>mini chefão</strong> de 10 perguntas, que aparece depois de 10 respostas treinadas na etapa. Vencendo com 70%, a próxima etapa abre. Ela não depende da viagem: dá para fazer tudo antes mesmo da CNH.</p>
+          <p>Na prática livre, os números têm uma trilha de 7 etapas: 🔢 Números até 100 e as centenas (até mil, mais os nomes million, billion e trillion), 🕒 Horas, 📅 Datas, 💵 Preços, 🏙️ Números grandes e anos, 📏 Medidas e ➗ Contas faladas. Cada etapa tem treinos de 10 perguntas e um <strong>mini chefão</strong> de 10 perguntas, que aparece depois de 10 respostas treinadas na etapa. Vencendo com 70%, a próxima etapa abre. Ela não depende da viagem: dá para fazer tudo antes mesmo da CNH.</p>
           <p>Depois das 7 etapas vem o <strong>🏁 Chefão dos números</strong>, com perguntas mais difíceis de todas as etapas. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas, no fim do mapa. Os mini chefões e o chefão final podem ser enfrentados de novo, e os resultados aparecem em Provas, no painel.</p>
           <p>Abaixo da trilha fica o <strong>treino livre</strong>: escolha as categorias (cores também) e o nível. Ele não mexe na trilha.</p>
         </details>
@@ -145,12 +171,12 @@ export default function Manual() {
           <p>Se todas as palavras ficarem verdes, aparece ✔ Perfeito!; com algum errinho pequeno (amarelo), a frase vale, com um 😉 Considerei correta. Na correção aparecem duas linhas: em cima, a frase exatamente como você escreveu; embaixo, a frase correta, com a tradução logo abaixo. As cores das duas linhas batem, palavra por palavra, para você achar onde errou: ✔ certa, ≈ quase (erro pequeno de ortografia), ✘ errada, … faltou e − a mais. Letras maiúsculas e pontuação não contam. As frases vêm das palavras que você já está revisando, começando pelas que você viu há mais tempo, e nunca das palavras da própria sessão. O ditado não muda o calendário de revisões, mas dá km e conta para a sequência de dias. Também dá para treinar em <strong>Prática livre → 🎧 Ditado</strong>.</p>
           <p>O ditado da Prática livre tem uma <strong>trilha própria</strong>, como a de IPA (Alfabeto Fonético Internacional): 8 etapas, cada uma com treinos de 10 frases e um <strong>mini chefão</strong> de 8 frases (vence quem acerta 70% das palavras). O mini chefão aparece depois de 10 frases treinadas na etapa. A etapa seguinte abre quando você vence o mini chefão anterior <strong>e</strong> a viagem chega ao ponto dela, então o ditado nunca usa palavras que você ainda não estudou. As etapas: 🚲 Frases curtas (abre ao vencer o primeiro chefão), 🛵 Frases médias (4ª cidade), 🔗 Contrações como I'm e don't (8ª cidade), 🚗 Frases longas (fim do A1), ⏩ Velocidade normal, sem o 🐢 e com no máximo 2 audições por frase (4ª cidade do A2), ❓ Perguntas e respostas (8ª cidade do A2), 💬 Frases do dia a dia (10ª cidade do A2) e 📜 Duas frases seguidas (1ª cidade do B1).</p>
           <p>Abaixo da trilha fica o <strong>treino livre</strong>, que ganha opções com os mini chefões: 🔀 Misturado (depois da etapa 1, com a maioria das frases das últimas 3 cidades), 🗂️ Por assunto (depois da etapa 2) e 🎯 As que mais errei (depois da etapa 3: as frases em que você mais tropeçou, até acertar todas as palavras delas).</p>
-          <p>Na lojinha do posto há <strong>ditados temáticos</strong> (2.000 ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
+          <p>Na lojinha do posto há <strong>ditados temáticos</strong> ({fmt(DICTATION_PACK_PRICE)} ⛽ cada): Aeroporto e imigração, No restaurante e Hotel e hospedagem, com 20 frases cada. Cada rodada traz 10 frases, começando pelas que você ainda não domina; uma frase fica dominada quando você acerta 90% das palavras.</p>
         </details>
         <details>
           <summary>🔧 Oficina e o rival Zé Ferrugem</summary>
           <p>A <strong>Oficina</strong> junta as 10 palavras que você mais esquece e passa cada uma por quatro estações: ⚓ âncora (uma associação sua), ✍️ produção (do português para o inglês), 🎧 ditado e 💬 uma frase sua. Ela não mexe no calendário de revisões.</p>
-          <p>Quando você juntar <strong>10 palavras difíceis</strong>, aparece o 🧰 <strong>Zé Ferrugem</strong>, um viajante rival que tira sarro delas e te desafia. O desafio é um mini chefão com essas 10 palavras: você lê a frase em português e digita a palavra que falta em inglês. Acertando 70%, ganha <strong>150 ⛽</strong> e uma conquista no Mural. Dá para tentar quantas vezes quiser, sempre com as mesmas palavras até vencer. Depois ele volta com as próximas 10. As palavras continuam nas revisões normais de qualquer jeito.</p>
+          <p>Quando você juntar <strong>10 palavras difíceis</strong>, aparece o 🧰 <strong>Zé Ferrugem</strong>, um viajante rival que tira sarro delas e te desafia. O desafio é um mini chefão com essas 10 palavras: você lê a frase em português e digita a palavra que falta em inglês. Acertando 70%, ganha <strong>{RIVAL_FUEL} ⛽</strong> e uma conquista no Mural. Dá para tentar quantas vezes quiser, sempre com as mesmas palavras até vencer. Depois ele volta com as próximas 10. As palavras continuam nas revisões normais de qualquer jeito.</p>
         </details>
         <details>
           <summary>🎙️ Treinar a pronúncia</summary>
@@ -165,7 +191,7 @@ export default function Manual() {
         <details>
           <summary>💬 Frases do dia a dia</summary>
           <p>A partir das últimas cidades do A2 aparecem cards com a etiqueta <strong>💬 frase do dia a dia</strong>: expressões prontas que os nativos usam o tempo todo, como "I’m running late" ou "No worries". O card mostra a situação em português e a frase com uma palavra faltando; depois de responder vêm a tradução, o áudio e uma dica de uso. Quando cabe mais de uma palavra na lacuna, todas as certas valem.</p>
-          <p>As frases entram na repetição espaçada como as palavras e contam no limite de novas por dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade: cerca de 10 frases além das 50 palavras.</p>
+          <p>As frases entram na repetição espaçada como as palavras e contam nas palavras novas da meta do dia, mas no A2 não entram no chefão nem no progresso da cidade. No B1 elas passam a fazer parte de cada cidade: cerca de 10 frases além das 50 palavras.</p>
         </details>
         <details>
           <summary>🎁 Recompensas</summary>
@@ -175,10 +201,10 @@ export default function Manual() {
           <summary>🏪 Parada no posto (a lojinha)</summary>
           <p>Na <strong>lojinha do posto</strong> (no Início e no fim do Mapa) o combustível vira compras. A rota é sempre de graça: a lojinha só vende o que fica fora dela. Dicas e tradução nunca custam ⛽.</p>
           <ul>
-            <li><strong>Pacotes de palavras:</strong> temas extras com 30 palavras cada, em prateleiras que abrem a cada trecho da viagem. 🧃 Básicos (1.500 ⛽, já no A1): Esportes, Hobbies e tempo livre, Música, Animais de estimação e Roupas e moda. 🥨 Do dia a dia (A2), ☕ Especiais (B1) e 🎁 Premium (B2) chegam nas próximas versões.</li>
-            <li>As palavras do pacote entram na mesma repetição espaçada, com a etiqueta 🏪. As novas contam no limite diário de palavras novas, e as revisões aparecem também na Sessão do dia.</li>
-            <li>Cada pacote tem um <strong>mini-chefão</strong>: com 80% das palavras do pacote amarelas ou verdes, ele aparece com 15 perguntas escritas. Vencendo, você ganha um <strong>ímã de geladeira</strong>, que fica colado no motorhome ao lado dos cartões-postais.</li>
-            <li><strong>🛞 Estepe</strong> (500 ⛽, até 2 guardados): se você ficar um dia sem estudar, no dia seguinte o app troca o pneu sozinho e a sequência de dias continua. Dois dias seguidos sem estudo pedem dois estepes. O dia coberto mantém a sequência, mas não soma um dia a mais.</li>
+            <li><strong>Pacotes de palavras:</strong> temas extras com 30 palavras cada, em prateleiras que abrem quando você chega ao trecho delas ou junta os km estimados para chegar lá, o que vier primeiro. 🧃 Básicos ({fmt(SHELVES[0].price)} ⛽, já no A1): Esportes, Hobbies e tempo livre, Música, Animais de estimação e Roupas e moda. 🥨 Do dia a dia ({fmt(SHELVES[1].price)} ⛽, A2), ☕ Especiais ({fmt(SHELVES[2].price)} ⛽, B1) e 🎁 Premium ({fmt(SHELVES[3].price)} ⛽, B2) chegam nas próximas versões.</li>
+            <li>As palavras do pacote entram na mesma repetição espaçada, com a etiqueta 🏪. As novas contam nas palavras novas da meta do dia, e as revisões aparecem também na Sessão do dia.</li>
+            <li>Cada pacote tem um <strong>mini-chefão</strong>: com 80% das palavras do pacote amarelas ou verdes, ele aparece com 20 perguntas escritas (vence com 70%). Vencendo, você ganha um <strong>ímã de geladeira</strong>, que fica colado no motorhome ao lado dos cartões-postais.</li>
+            <li><strong>🛞 Estepe</strong> ({fmt(SPARE_TIRE.price)} ⛽, até {SPARE_TIRE.max} guardados): se você ficar um dia sem estudar, no dia seguinte o app troca o pneu sozinho e a sequência de dias continua. Dois dias seguidos sem estudo pedem dois estepes. O dia coberto mantém a sequência, mas não soma um dia a mais.</li>
           </ul>
         </details>
         <details>

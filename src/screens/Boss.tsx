@@ -24,7 +24,7 @@ import { useDevMode } from '../dev.ts'
 import ExamGate from '../components/ExamGate.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { featuresOpenedBy } from '../game/features.ts'
-import { bossKmFor, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
+import { bossFuelFor, PERFECT_FIRST_TRY_FUEL } from '../game/bossBonus.ts'
 import { fmt } from '../game/shop.ts'
 import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/attempts.ts'
 
@@ -185,7 +185,7 @@ export default function Boss() {
         </ul>
         {leftLastTry(city.phaseId, data.attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
         {data.reward && !data.reward.claimedAt && <p>🎁 Sua recompensa ao vencer: <strong>{data.reward.text}</strong></p>}
-        {tryAt !== null && <p>🛣️ Vencendo: <strong>+{fmt(bossKmFor(city.phaseId))} km e ⛽</strong>, e mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> se gabaritar logo na primeira tentativa.</p>}
+        {tryAt !== null && <p>⛽ Vencendo: <strong>+{fmt(bossFuelFor(city.phaseId))} ⛽</strong>, e mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> se gabaritar logo na primeira tentativa.</p>}
         {featuresOpenedBy(city.phaseId).length > 0 && (
           <p>🎛️ Peças novas para o motorhome ao vencer: <strong>{featuresOpenedBy(city.phaseId).map((f) => `${f.icon} ${f.name}`).join(', ')}</strong>.</p>
         )}
@@ -309,7 +309,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
         {passed ? (
           <>
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />
-            <p className="magnet"><span className="magnet-icon" aria-hidden="true">⛽</span><span><strong>+{fmt(bossKmFor(city.phaseId))} km e ⛽</strong>{perfectFirst && <>, mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> por gabaritar na primeira tentativa</>}!</span></p>
+            <p className="magnet"><span className="magnet-icon" aria-hidden="true">⛽</span><span><strong>+{fmt(bossFuelFor(city.phaseId))} ⛽</strong>{perfectFirst && <>, mais <strong>{PERFECT_FIRST_TRY_FUEL} ⛽</strong> por gabaritar na primeira tentativa</>}!</span></p>
             {reward && <p>🎁 Recompensa liberada: <strong>{reward}</strong>. Aproveite, você merece!</p>}
             {border && upgrade && <p>{upgrade.icon} Upgrade no motorhome: <strong>{upgrade.name}</strong>. {upgrade.text}</p>}
             <NewParts milestone={city.phaseId} />

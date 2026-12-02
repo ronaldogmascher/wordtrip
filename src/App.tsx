@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { migrateKm } from './game/kmMigration.ts'
 import { useEffect } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { db } from './db/db.ts'
@@ -52,7 +53,7 @@ export default function App() {
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
-  useEffect(() => { void forgiveHungTests().then(() => applySpareTires()).then(autoSync) }, [])
+  useEffect(() => { void migrateKm().then(() => forgiveHungTests()).then(() => applySpareTires()).then(autoSync) }, [])
   // Google Drive sync, when connected: also when the app goes to the background.
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') void autoSync() }

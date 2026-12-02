@@ -51,6 +51,6 @@ describe('explorer words in sessions', () => {
     expect(queue[0].card.source).toBe('explorer')
     expect(queue[1].sense.id).toBe(routeSense.id)
     expect(queue.filter((q) => q.sense.id === routeSense.id)).toHaveLength(1)
-    expect(queue).toHaveLength(15)
+    expect(queue).toHaveLength(7)
   })
 })

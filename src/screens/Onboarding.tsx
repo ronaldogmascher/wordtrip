@@ -6,6 +6,7 @@ import { syncNow, syncResultText } from '../sync/sync.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { LEVELS, STARTS_AS_BEGINNER } from '../school/levels.ts'
+import { dailySplit } from '../study/session.ts'
 
 // First launch: who is traveling. Everything can be changed later in Ajustes.
 
@@ -23,7 +24,7 @@ export default function Onboarding() {
   const [pet, setPet] = useState<PetChoice>('dog')
   const [petName, setPetName] = useState('')
   const [motorhomeName, setMotorhomeName] = useState('')
-  const [newPerDay, setNewPerDay] = useState(15)
+  const [cardsPerDay, setCardsPerDay] = useState(15)
   // No default: the learner picks the accent they want to hear first.
   const [accent, setAccent] = useState<Accent | null>(null)
   const [syncMessage, setSyncMessage] = useState<string | null>(null)
@@ -52,7 +53,7 @@ export default function Onboarding() {
     // Right after the setup, the app opens on the study tips.
     window.location.hash = '#/dicas'
     await db.transaction('rw', db.profile, db.settings, async () => {
-      await db.settings.put({ ...settings, accent: accent ?? settings.accent, newPerDay, dailyGoalMinutes: goalMinutes, pomodoro: { ...pomodoro, enabled: longGoal && pomodoro.enabled !== false }, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
+      await db.settings.put({ ...settings, accent: accent ?? settings.accent, cardsPerDay, dailyGoalMinutes: goalMinutes, pomodoro: { ...pomodoro, enabled: longGoal && pomodoro.enabled !== false }, beginnerMode: STARTS_AS_BEGINNER.includes(level) })
       await db.profile.put(profile)
     })
   }
@@ -157,9 +158,9 @@ export default function Onboarding() {
             Nome do motorhome
             <input autoFocus value={motorhomeName} onChange={(e) => setMotorhomeName(e.target.value)} placeholder="Ex.: Pé na Estrada" />
           </label>
-          <h2>Quantas palavras novas por dia?</h2>
-          <input type="range" min={5} max={50} step={5} value={newPerDay} onChange={(e) => setNewPerDay(Number(e.target.value))} className="slider" aria-label="Palavras novas por dia" />
-          <p className="muted"><strong>{newPerDay}</strong> por dia. O padrão é 15; dá para mudar depois nos Ajustes.</p>
+          <h2>Quantos cards por dia?</h2>
+          <input type="range" min={10} max={100} step={5} value={cardsPerDay} onChange={(e) => setCardsPerDay(Number(e.target.value))} className="slider" aria-label="Cards por dia" />
+          <p className="muted"><strong>{cardsPerDay}</strong> por dia: {dailySplit(cardsPerDay).reviews} revisões + {dailySplit(cardsPerDay).fresh} palavras novas. O padrão é 15; dá para mudar depois nos Ajustes.</p>
           <h2>Quanto tempo por dia você pretende estudar?</h2>
           <GoalSlider minutes={goalMinutes} onChange={setGoalMinutes} />
           {longGoal && (

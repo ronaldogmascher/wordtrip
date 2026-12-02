@@ -129,7 +129,7 @@ export default function PackScreen() {
               ))}
             </div>
             <StackedBar counts={progress.counts} total={progress.total} />
-            <p className="muted">{progress.studied} de {progress.total} palavras estudadas. As novas do pacote contam no limite diário de palavras novas, e as revisões entram também na Sessão do dia.</p>
+            <p className="muted">{progress.studied} de {progress.total} palavras estudadas. As novas do pacote contam nas palavras novas da meta do dia, e as revisões entram também na Sessão do dia.</p>
             <Link className="button primary" to={`/estudar?tipo=pack&pacote=${packSlug(pack)}`}>Estudar o pacote</Link>
           </div>
 

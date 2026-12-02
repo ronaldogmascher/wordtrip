@@ -1,4 +1,6 @@
+import { cities } from '../content/index.ts'
 import type { City, Phase } from '../content/types.ts'
+import { legKm } from './km.ts'
 import type { BossAttempt, StudyCard } from '../db/db.ts'
 import { applyKnownShortcut, newStudyCard } from '../study/scheduler.ts'
 
@@ -19,22 +21,28 @@ export const PLACEMENT_QUESTIONS = 50
 export const PLACEMENT_WAITS_HOURS = [0, 24, 24 * 7, 24 * 30]
 export const PLACEMENT_TRIES = PLACEMENT_WAITS_HOURS.length + 1
 
-/** ⛽ and km won by passing each step; a perfect score adds half again. */
-export const PLACEMENT_BONUS: Record<PlacementLeg, number> = { A1: 1500, A2: 3000 }
-export const PERFECT_BONUS_SHARE = 0.5
+/**
+ * Km (and ⛽) won by passing each step: the estimated km of the leg it skips, so the traveler
+ * lands where an average student would be. A perfect score adds a share of it as ⛽ only.
+ */
+export const PLACEMENT_BONUS: Record<PlacementLeg, number> = { A1: legKm('A1', cities), A2: legKm('A2', cities) }
+export const PERFECT_BONUS_SHARE = 0.1
 
-export function placementBonusFor(leg: PlacementLeg, correct: number, total: number) {
-  const base = PLACEMENT_BONUS[leg]
-  return correct === total ? Math.round(base * (1 + PERFECT_BONUS_SHARE)) : base
-}
+/** The extra ⛽ for a perfect score on a step. */
+export const placementPerfectFuelFor = (leg: PlacementLeg) => Math.round(PLACEMENT_BONUS[leg] * PERFECT_BONUS_SHARE)
+
+const passedSteps = (attempts: BossAttempt[]) =>
+  PLACEMENT_LEGS.flatMap((leg) => {
+    const pass = attempts.find((a) => a.phaseId === placementId(leg) && a.passed)
+    return pass ? [{ leg, perfect: pass.correct === pass.total }] : []
+  })
 
 /** Bonus km (and ⛽) from every placement step passed so far. */
-export function placementBonus(attempts: BossAttempt[]) {
-  return PLACEMENT_LEGS.reduce((sum, leg) => {
-    const pass = attempts.find((a) => a.phaseId === placementId(leg) && a.passed)
-    return pass ? sum + placementBonusFor(leg, pass.correct, pass.total) : sum
-  }, 0)
-}
+export const placementBonus = (attempts: BossAttempt[]) => passedSteps(attempts).reduce((sum, { leg }) => sum + PLACEMENT_BONUS[leg], 0)
+
+/** Extra ⛽ (not km) from perfect placement steps. */
+export const placementPerfectFuel = (attempts: BossAttempt[]) =>
+  passedSteps(attempts).reduce((sum, { leg, perfect }) => sum + (perfect ? placementPerfectFuelFor(leg) : 0), 0)
 
 export function placementState(attempts: BossAttempt[], id = PLACEMENT_ID): 'open' | 'passed' | 'used-up' {
   const mine = attempts.filter((a) => a.phaseId === id)

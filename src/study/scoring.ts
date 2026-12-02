@@ -41,11 +41,6 @@ export function toRating(score: number): Grade {
   return BANDS.find((b) => score >= b.min && score <= b.max)!.rating as Grade
 }
 
-/** XP earned for a card: proportional to the weighted score. */
-export function xpFor(score: number): number {
-  return 2 + score
-}
-
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n))
 }
