@@ -2,8 +2,9 @@ import { State } from 'ts-fsrs'
 import { cities, phaseCards, phases } from '../content/index.ts'
 import { db } from '../db/db.ts'
 import { unlockedPhaseIds } from '../game/progress.ts'
-import { localDate, senseMap, type QueueItem } from '../study/session.ts'
+import { senseMap, type QueueItem } from '../study/session.ts'
 import { kmNow } from '../game/kmStore.ts'
+import { addPractice } from '../study/practice.ts'
 import type { Topic } from '../content/types.ts'
 import { BOSS_PASS, stageLessonId } from './trail.ts'
 import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, FREE_DICTATION_FROM_PHASE, dictationSentences, pickDictations, RECENT_CITIES, type DictationCheck, type DictationItem } from './dictation.ts'
@@ -13,11 +14,9 @@ import { DICTATION_EVERY, DICTATION_FROM_PHASE, DICTATIONS_PER_SESSION, FREE_DIC
 /** Saves a dictation and its km. It counts for the day (and the streak) but not for the reviews. */
 export async function saveDictation(item: DictationItem, check: DictationCheck, now = new Date(), stage?: string): Promise<number> {
   const gained = await kmNow('other')
-  const date = localDate(now)
-  await db.transaction('rw', db.dictations, db.days, async () => {
+  await db.transaction('rw', db.dictations, db.days, db.practiceLog, async () => {
     await db.dictations.add({ senseId: item.senseId, text: item.text, accuracy: check.accuracy, at: now, ...(stage ? { stage } : {}) })
-    const day = (await db.days.get(date)) ?? { date, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
-    await db.days.put({ ...day, xp: day.xp + gained, practiceAnswers: (day.practiceAnswers ?? 0) + 1 })
+    await addPractice('dictation', stage, gained, now)
   })
   return gained
 }

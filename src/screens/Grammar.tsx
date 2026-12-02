@@ -159,7 +159,7 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
     setTyped(answer)
     const ok = isRight(question, answer, choosing ? 'choice' : 'type')
     setResult(ok)
-    void recordPractice()
+    void recordPractice('grammar')
     if (soundEffects) {
       if (ok) playCorrect()
       else playWrong()

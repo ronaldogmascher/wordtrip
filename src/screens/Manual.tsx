@@ -182,6 +182,7 @@ export default function Manual() {
         <details>
           <summary>🔧 Oficina e o rival Zé Ferrugem</summary>
           <p>A <strong>Oficina</strong> junta as 10 palavras que você mais esquece e passa cada uma por quatro estações: ⚓ âncora (uma associação sua), ✍️ produção (do português para o inglês), 🎧 ditado e 💬 uma frase sua. Ela não mexe no calendário de revisões.</p>
+          <p>Na estação ⚓ <strong>Crie uma âncora</strong>, as 600 palavras do A1 vêm com uma <strong>💡 sugestão</strong> de âncora, para servir de exemplo: toque em <strong>✏️ Usar esta âncora</strong> para copiá-la e depois salve do jeito que está ou adapte. Do A2 em diante, as âncoras são todas suas. Se travar em alguma palavra, peça uma ideia pelo formulário de 💡 Sugestões, em Ajustes.</p>
           <p>Quando você juntar <strong>10 palavras difíceis</strong>, aparece o 🧰 <strong>Zé Ferrugem</strong>, um viajante rival que tira sarro delas e te desafia. O desafio é um mini chefão com essas 10 palavras: você lê a frase em português e digita a palavra que falta em inglês. Acertando 70%, ganha <strong>{RIVAL_FUEL} ⛽</strong> e uma conquista no Mural. Dá para tentar quantas vezes quiser, sempre com as mesmas palavras até vencer. Depois ele volta com as próximas 10. As palavras continuam nas revisões normais de qualquer jeito.</p>
         </details>
         <details>

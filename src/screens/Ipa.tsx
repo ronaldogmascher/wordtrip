@@ -320,7 +320,7 @@ function QuizRun({ questions, accent, soundEffects, onAnswer, onFinish, end }: {
   async function choose(option: string) {
     setPicked(option)
     const ok = option === q.answer
-    void recordPractice()
+    void recordPractice('ipa')
     const newScore = score + (ok ? 1 : 0)
     setScore(newScore)
     if (soundEffects) {
