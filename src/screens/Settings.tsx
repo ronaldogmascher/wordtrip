@@ -3,7 +3,7 @@ import { migrateKm } from '../game/kmMigration.ts'
 import { useState, type ReactNode } from 'react'
 import { APP_VERSION } from '../version.ts'
 import { Link } from 'react-router-dom'
-import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Settings as AppSettings } from '../db/db.ts'
+import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Recording, type Settings as AppSettings } from '../db/db.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { backedUpTables, backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
@@ -16,6 +16,7 @@ import { FEATURES, featureStatus, milestoneText } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
 import { getSyncState } from '../sync/sync.ts'
 import { dailySplit } from '../study/session.ts'
+import { recordingFiles, recordingsZip, zipFileName } from '../recordings/export.ts'
 
 const MIN_CARDS_PER_DAY = 10
 const MAX_CARDS_PER_DAY = 100
@@ -324,17 +325,48 @@ function download(text: string, name: string, type: string) {
   return file
 }
 
-/** "Exportar dados": the word list as CSV (spreadsheets) and every table as SQL (to practice queries). */
+/** Whether the share sheet takes the recordings as audio files (phones do; most computers don't). */
+const canShareAudio = (recordings: Recording[]) => {
+  try {
+    return !!navigator.canShare?.({ files: recordingFiles(recordings.slice(0, 1)) })
+  } catch {
+    return false
+  }
+}
+
 /** The learner's voice recordings: how many there are and how to clear them. They stay on this device. */
 function RecordingsCard() {
   const recordings = useLiveQuery(() => db.recordings.toArray())
   const [confirm, setConfirm] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
   if (!recordings?.length) return null
   const mb = recordings.reduce((sum, r) => sum + r.audio.size, 0) / 1_000_000
   return (
     <details className="card settings-block">
       <summary><h2>🎙️ Suas gravações</h2></summary>
-      <p>{recordings.length} gravações da sua pronúncia, ocupando {mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB. Elas ficam só neste aparelho: não vão para o seguro nem para o Google Drive.</p>
+      <p>{recordings.length} gravações da sua pronúncia, ocupando {mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB. Elas ficam só neste aparelho: não vão para o seguro nem para o Google Drive. Para guardar ou mandar para alguém, exporte:</p>
+      <div className="row">
+        <button onClick={async () => {
+          const blob = await recordingsZip(recordings)
+          const url = URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = url
+          link.download = zipFileName(new Date())
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(url), 10_000)
+          setMessage('📦 Arquivo .zip salvo nos downloads. Dá para subir no Google Drive ou mandar pelo WhatsApp como documento.')
+        }}>📦 Baixar tudo em .zip</button>
+        {canShareAudio(recordings) && (
+          <button onClick={async () => {
+            try {
+              await navigator.share({ files: recordingFiles(recordings), title: 'Minhas gravações do WordTrip' })
+            } catch {
+              // Cancelled: nothing to do.
+            }
+          }}>📤 Compartilhar os áudios</button>
+        )}
+      </div>
+      {message && <p className="muted" role="status">{message}</p>}
       {confirm ? (
         <div className="row">
           <button className="button danger" onClick={() => { void db.recordings.clear(); setConfirm(false) }}>Sim, apagar todas</button>

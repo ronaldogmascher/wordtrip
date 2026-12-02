@@ -41,7 +41,7 @@ export const NUMBER_STAGES: NumberStage[] = [
 ]
 
 export const FINAL_BOSS = {
-  id: 'final', icon: '🏁', name: 'Chefão dos números',
+  id: 'final', icon: '🏆', name: 'Chefão dos números',
   about: 'Um pouco de cada etapa, no nível mais difícil. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.',
 }
 export const NUMBERS_BADGE = '🔢 Selo dos números'

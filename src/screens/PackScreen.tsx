@@ -144,7 +144,7 @@ export default function PackScreen() {
               </div>
             </div>
             {beaten ? (
-              <p>🏁 Você venceu o mini-chefão em {beaten.at.toLocaleDateString('pt-BR')} e ganhou o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>, que está colado no motorhome.</p>
+              <p>🏅 Você venceu o mini-chefão em {beaten.at.toLocaleDateString('pt-BR')} e ganhou o <strong>{pack.souvenir.icon} {pack.souvenir.name}</strong>, que está colado no motorhome.</p>
             ) : (
               <>
                 {leftLastTry(bossId, attempts) && <p className="muted">🚪 Você saiu da última tentativa no meio, e ela contou como derrota.</p>}
