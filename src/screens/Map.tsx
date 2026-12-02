@@ -203,7 +203,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
         )}
         {status === 'done' && (
           <>
-            <p className="muted">🏁 Cidade concluída · cartão-postal conquistado</p>
+            <p className="muted">🏆 Cidade concluída · cartão-postal conquistado</p>
             {city.available && <Link className="button" to={`/chefao/${city.phaseId}`}>🔁 Refazer a prova do chefão</Link>}
           </>
         )}

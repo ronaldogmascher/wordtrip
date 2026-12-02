@@ -211,7 +211,7 @@ function TryRow({ label, tries }: { label: string; tries: TestStats['tries'] }) 
 function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: ReturnType<typeof trailBossRecords>; route: City[] }) {
   return (
     <Fold title="📝 Provas">
-      <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
+      <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. 🏆 chefão de cidade vencido · 🏅 mini chefão ou prova vencida · ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
       {tests.length === 0 && trails.length === 0 && <p className="muted">Nenhuma prova ainda.</p>}
       <TestGroup title="⚔️ Chefões das cidades" tests={tests.filter((t) => t.id.startsWith('en:'))} route={route} open />
       <TestGroup title="📋 Autoescola, nivelamento e pacotes" tests={tests.filter((t) => !t.id.startsWith('en:'))} route={route} />
@@ -223,7 +223,7 @@ function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: Retur
             <ul className="test-stats">
               {list.map((t) => (
                 <li key={t.id}>
-                  <strong>{t.name}</strong> {t.passedAt ? '🏁' : ''}
+                  <strong>{t.name}</strong> {t.passedAt ? '🏅' : ''}
                   <span className="muted"> · melhor nota {t.best} de {t.total}{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
                 </li>
               ))}
@@ -244,7 +244,7 @@ function TestGroup({ title, tests, route, open = false }: { title: string; tests
       <ul className="test-stats">
         {tests.map((t) => (
           <li key={t.id}>
-            <strong>{testName(t.id, route)}</strong> {t.passed ? '🏁' : ''}
+            <strong>{testName(t.id, route)}</strong> {t.passed ? (t.id.startsWith('en:') ? '🏆' : '🏅') : ''}
             <span className="muted"> · {t.passed ? `passou na ${t.tries.length}ª tentativa` : `${t.tries.length} ${t.tries.length === 1 ? 'tentativa' : 'tentativas'}`} · melhor {t.best}% · média {t.average}%</span>
             <TryRow label={t.passed ? `Até passar (${t.tries.length})` : 'Tentativas'} tries={t.tries} />
             {t.retakes.length > 0 && <TryRow label={`Refeitas depois de aprovado (${t.retakes.length})`} tries={t.retakes} />}

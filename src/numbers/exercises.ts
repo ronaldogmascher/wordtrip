@@ -129,12 +129,33 @@ function numberExercise(rng: Rng, n: number, uk: boolean): Exercise {
   }
 }
 
+/** Noon and midnight: 12:00 has its own words, besides "twelve o'clock". */
+function noonQuestion(rng: Rng): Exercise {
+  const noon = rng() < 0.5
+  const answer = noon ? 'noon' : 'midnight'
+  const words = noon ? "noon, or midday, or twelve p.m." : 'midnight, or twelve a.m.'
+  if (rng() < 0.4) {
+    return {
+      category: 'times', instruction: 'Ouça e digite a hora.', shown: '', speech: `It's ${answer}.`,
+      mode: 'type', answer: '12:00', check: (t) => digitsOnly(t) !== '' && ['1200', '0000', '2400'].includes(digitsOnly(t).padStart(4, '0')),
+      words, tip: 'noon (ou midday) = meio-dia; midnight = meia-noite.',
+    }
+  }
+  return {
+    category: 'times', instruction: `Como se diz ${noon ? 'meio-dia' : 'meia-noite'}?`, shown: noon ? '12:00' : '00:00', mode: 'choice', answer,
+    options: choices(rng, answer, [noon ? 'midnight' : 'noon', 'half past twelve', 'a quarter to one', 'twelve thirty']), words,
+    tip: 'noon (ou midday) = meio-dia; midnight = meia-noite. Também se diz "twelve o\'clock".',
+  }
+}
+
 function timeQuestion(rng: Rng, level: Level): Exercise {
+  if (rng() < 0.12) return noonQuestion(rng)
   const h = int(rng, 1, 12)
   const m = level === 1 ? pick(rng, [0, 15, 30, 45]) : level === 2 ? int(rng, 0, 11) * 5 : int(rng, 0, 59)
   const { digital, traditional } = timeToWords(h, m)
   const shown = formatTime(h, m)
-  const both = digital === traditional ? digital : `${digital} / ${traditional}`
+  // A comma and "or" make the voice pause between the two ways of saying it.
+  const both = digital === traditional ? digital : `${digital}, or ${traditional}`
   if (rng() < 0.5) {
     const said = rng() < 0.5 ? digital : traditional
     return {

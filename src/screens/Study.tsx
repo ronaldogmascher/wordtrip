@@ -280,7 +280,10 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
         <span className="study-meta-light"><LightBadge light={lightOf(card.fsrs)} /></span>
       </div>
 
-      <p className="definition"><TappableText text={sense.definition} onWord={setLookup} /></p>
+      <p className="definition">
+        <TappableText text={sense.definition} onWord={setLookup} />
+        {canSpeak() && <span className="inline-audio"><button className="icon" onClick={() => speak(sense.definition, accent)} aria-label="Ouvir o significado">🔊</button></span>}
+      </p>
       {(usedTranslation || answered || beginnerMode || isPhrase) && sense.definitionPt && <p className="translation"><Flag country="BR" /> {sense.definitionPt}</p>}
 
       <p className="sentence">

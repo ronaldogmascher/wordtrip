@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import Flag from '../components/Flag.tsx'
+import { canSpeak, speak } from '../study/speech.ts'
 import Postcard from '../components/Postcard.tsx'
 import NewParts from '../components/NewParts.tsx'
 import { legOf, phases } from '../content/index.ts'
@@ -193,7 +194,7 @@ export default function Boss() {
           <ExamGate label="🛠️ Enfrentar (modo desenvolvedor)" minutes={minutesFor(count)} onStart={start} />
         ) : tryAt === null ? (
           <>
-            <p>🏁 Você já venceu este chefão. Se quiser, refaça a prova para melhorar a nota: as refeitas aparecem separadas no Dashboard e não valem prêmio nem espera.</p>
+            <p>🏆 Você já venceu este chefão. Se quiser, refaça a prova para melhorar a nota: as refeitas aparecem separadas no Dashboard e não valem prêmio nem espera.</p>
             <ExamGate label="🔁 Refazer a prova" minutes={minutesFor(count)} onStart={start} />
           </>
         ) : !progress?.bossReady ? (
@@ -221,6 +222,8 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<AnswerCheck | null>(null)
   const [before, after] = question.sentence.split('____')
+  const accent = useLiveQuery(getSettings)?.accent ?? 'US'
+  const fullSentence = question.sentence.replace('____', question.answer)
 
   const submit = async () => {
     const result = checkBest(typed, [question.answer, ...question.accepted])
@@ -234,11 +237,20 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
       {/* The score stays hidden until the end, so the traveler keeps going without doing the math. */}
       <p className="muted">Pergunta {number} de {total}</p>
       <div className="card study">
-        <p className="definition">{question.sense.definition}</p>
+        <p className="definition">
+          {question.sense.definition}
+          {canSpeak() && <span className="inline-audio"><button className="icon" onClick={() => speak(question.sense.definition, accent)} aria-label="Ouvir o significado">🔊</button></span>}
+        </p>
         <p className="sentence">
           {before}
           <span className={`gap ${check ? (check === 'wrong' ? 'gap-wrong' : 'gap-ok') : ''}`}>{check ? question.answer : '____'}</span>
           {after}
+          {check && canSpeak() && (
+            <span className="inline-audio">
+              <button className="icon" onClick={() => speak(fullSentence, accent)} aria-label="Ouvir a frase">🔊</button>
+              <button className="icon" onClick={() => speak(fullSentence, accent, true)} aria-label="Ouvir a frase devagar">🐢</button>
+            </span>
+          )}
         </p>
         {dev && check === null && <p className="dev-note">🛠️ Resposta: {question.answer}</p>}
         {check === null ? (
@@ -257,7 +269,7 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
             </p>
             {question.sense.translationPt && <p><Flag country="BR" /> <strong>{question.sense.translationPt}</strong></p>}
             {question.sense.definitionPt && <p className="translation"><Flag country="BR" /> {question.sense.definitionPt}</p>}
-            {question.pt && <p className="muted">{question.sentence.replace('____', question.answer)} · {question.pt}</p>}
+            {question.pt && <p className="muted">{fullSentence} · {question.pt}</p>}
             <div className="sticky-action">
               <button className="primary" onClick={() => onAnswer({ question, typed, check })}>{number === total ? 'Ver resultado' : 'Continuar'}</button>
             </div>

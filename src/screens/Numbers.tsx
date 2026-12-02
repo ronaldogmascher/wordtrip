@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { phraseIpa } from '../numbers/ipa.ts'
+import Flag from '../components/Flag.tsx'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useActiveTime } from '../study/activeTime.ts'
@@ -258,6 +260,8 @@ function Question({ exercise, accent, soundEffects, onNext }: {
     if (exercise.speech && canSpeak()) speak(exercise.speech, accent)
   }, [exercise, accent])
 
+  const ipa = phraseIpa(exercise.words, accent)
+
   function submit(answer: string) {
     setTyped(answer)
     const ok = exercise.mode === 'choice'
@@ -275,7 +279,7 @@ function Question({ exercise, accent, soundEffects, onNext }: {
   return (
     <div className="card study">
       <p className="definition">{exercise.instruction}</p>
-      {exercise.shown && <p className="big-prompt">{exercise.shown}</p>}
+      {exercise.shown && <p className={`big-prompt ${promptFit(exercise.shown)}`}>{exercise.shown}</p>}
       {exercise.swatch && <div className="swatch" style={{ background: exercise.swatch }} role="img" aria-label="Cor da pergunta" />}
       {exercise.speech && canSpeak() && (
         <div className="audio-row">
@@ -314,6 +318,7 @@ function Question({ exercise, accent, soundEffects, onNext }: {
             {result ? '✔ Correto!' : `✘ ${typed.trim() ? `Você respondeu "${typed}". ` : ''}A resposta era "${exercise.answer}"`}
           </p>
           <p className="sentence">{exercise.words}</p>
+          {ipa && <p className="ipa muted"><Flag country={accent} /> /{ipa}/</p>}
           {canSpeak() && (
             <div className="audio-row">
               <button onClick={() => speak(exercise.words, accent)}>🔊 Ouvir a resposta</button>
@@ -326,4 +331,11 @@ function Question({ exercise, accent, soundEffects, onNext }: {
       )}
     </div>
   )
+}
+
+/** Long numbers (a trillion has 17 characters) get a smaller font so they fit a phone screen. */
+function promptFit(text: string) {
+  if (text.length > 13) return 'big-prompt-xlong'
+  if (text.length > 9) return 'big-prompt-long'
+  return ''
 }
