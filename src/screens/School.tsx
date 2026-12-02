@@ -219,7 +219,7 @@ function QuizRun({ title, hideScore, guard = false, questions, share, accent, so
     if (answered) return
     setPicked(option)
     const ok = option === q.answer
-    void recordPractice()
+    void recordPractice('school')
     if (ok) setCorrect((c) => c + 1)
     if (soundEffects) (ok ? playCorrect : playWrong)()
     if (canSpeak()) window.setTimeout(() => speak(q.item.en, accent), soundEffects ? 400 : 0)

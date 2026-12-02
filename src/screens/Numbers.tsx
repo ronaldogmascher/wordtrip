@@ -134,8 +134,8 @@ function Trail() {
 }
 
 /** A run of questions; the running score is hidden in boss fights. Training rounds also rate each card. */
-function Run({ questions, boss, rate, eyebrow, onAnswer, onEnd }: {
-  questions: Exercise[]; boss?: boolean; rate?: boolean; eyebrow: string
+function Run({ questions, trail, boss, rate, eyebrow, onAnswer, onEnd }: {
+  questions: Exercise[]; trail: string; boss?: boolean; rate?: boolean; eyebrow: string
   onAnswer?: (exercise: Exercise, rating: NumberRating) => Promise<void> | void
   onEnd: (right: number) => void
 }) {
@@ -150,6 +150,7 @@ function Run({ questions, boss, rate, eyebrow, onAnswer, onEnd }: {
       <Question
         key={index}
         exercise={questions[index]}
+        trail={trail}
         accent={accent}
         soundEffects={soundEffects}
         rate={rate}
@@ -207,7 +208,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
     )
   }
   return (
-    <Run key={round} questions={questions} boss={boss} rate={!boss} eyebrow={`${boss ? '⚔️' : icon} ${name}`}
+    <Run key={round} questions={questions} trail={stage?.id ?? FINAL_BOSS.id} boss={boss} rate={!boss} eyebrow={`${boss ? '⚔️' : icon} ${name}`}
       onAnswer={(exercise, rating) => (!boss && stage && exercise.itemId ? answerNumberCard(stage.id, exercise.itemId, rating) : undefined)}
       onEnd={(right) => {
         if (!boss && stage) return void db.numberCards.toArray().then((cards) => setEnd({ right, bossReady: bossReady(stage, cards) }))
@@ -280,7 +281,7 @@ function FreePractice() {
     )
   }
 
-  return <Run key={round} questions={session} eyebrow="🎨 Treino livre" onEnd={setRight} />
+  return <Run key={round} questions={session} trail="free" eyebrow="🎨 Treino livre" onEnd={setRight} />
 }
 
 const RATINGS: { id: NumberRating; label: string }[] = [
@@ -289,8 +290,10 @@ const RATINGS: { id: NumberRating; label: string }[] = [
   { id: 'easy', label: 'Fácil' },
 ]
 
-function Question({ exercise, accent, soundEffects, rate, onNext }: {
+function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
   exercise: Exercise
+  /** Which part of the trail, for the practice log: a stage id, `final` or `free`. */
+  trail: string
   accent: Accent
   soundEffects: boolean
   /** Training rounds: after a right answer, the learner says how easy it was (wrong is always "Errei"). */
@@ -317,7 +320,7 @@ function Question({ exercise, accent, soundEffects, rate, onNext }: {
       ? answer === exercise.answer
       : (exercise.check?.(answer) ?? checkAnswer(answer, exercise.answer) !== 'wrong')
     setResult(ok)
-    void recordPractice()
+    void recordPractice('numbers', trail)
     if (soundEffects) {
       if (ok) playCorrect()
       else playWrong()

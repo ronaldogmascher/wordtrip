@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
+import { SUGGESTED_ANCHORS } from '../content/en/anchorsA1.ts'
 import Flag from '../components/Flag.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -53,7 +54,7 @@ export default function Workshop() {
   const word = words?.[index]
 
   const feedback = (ok: boolean) => {
-    void recordPractice()
+    void recordPractice('workshop')
     if (!soundEffects) return
     if (ok) playCorrect()
     else playWrong()
@@ -147,6 +148,8 @@ function Anchor({ sense, accent, onNext }: { sense: Sense; accent: Accent; onNex
   const saved = useLiveQuery(() => db.mnemonics.get(sense.id), [sense.id])
   const [text, setText] = useState<string | null>(null)
   const value = text ?? saved?.text ?? ''
+  /** The A1 words come with a suggested anchor, as an example; from A2 on, the learner writes their own. */
+  const suggestion = SUGGESTED_ANCHORS[sense.id]
 
   async function save() {
     const trimmed = value.trim()
@@ -160,9 +163,17 @@ function Anchor({ sense, accent, onNext }: { sense: Sense; accent: Accent; onNex
       <WordHeader sense={sense} accent={accent} />
       <p className="muted">{sense.definition}</p>
       <p>
-        Ligue o <strong>som</strong> da palavra a uma imagem em português, quanto mais absurda melhor. Exemplo:
-        <em> borrow</em> (pegar emprestado) soa como "<em>borracha</em>": imagine alguém pegando sua borracha emprestada e nunca devolvendo.
+        Ligue o <strong>som</strong> da palavra a uma imagem em português, quanto mais absurda melhor.
+        {suggestion
+          ? ' Veja a sugestão abaixo: use do jeito que está, adapte ou invente a sua. A âncora que você mesmo cria costuma grudar mais.'
+          : <> Exemplo: <em>borrow</em> (pegar emprestado) soa como "<em>borracha</em>": imagine alguém pegando sua borracha emprestada e nunca devolvendo.</>}
       </p>
+      {suggestion && (
+        <div className="tip">
+          <p>💡 <strong>Sugestão:</strong> {suggestion}</p>
+          {value.trim() !== suggestion && <button className="button" onClick={() => setText(suggestion)}>✏️ Usar esta âncora</button>}
+        </div>
+      )}
       <textarea
         className="workshop-text"
         value={value}

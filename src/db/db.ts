@@ -215,6 +215,19 @@ export interface IpaCard {
 }
 
 /** Spaced-repetition card for one item of the numbers trail (`num:numbers1:n13`). */
+/** Where a practice answer came from, so one trail's km can be found (and taken back) exactly. */
+export type PracticeSource = 'school' | 'ipa' | 'grammar' | 'numbers' | 'dictation' | 'workshop' | 'rival'
+
+/** One practice answer (anything outside the review cards): when, which trail, and the km it gave. */
+export interface PracticeAnswer {
+  id?: number
+  at: Date
+  source: PracticeSource
+  /** The part of the trail, when there is one: a numbers stage (`numbers1`, `final`, `free`) or a dictation stage. */
+  detail?: string
+  km: number
+}
+
 export interface NumberCard {
   id: string
   fsrs: FsrsCard
@@ -330,6 +343,7 @@ export class WordTripDB extends Dexie {
   dictations!: EntityTable<DictationRecord, 'id'>
   recordings!: EntityTable<Recording, 'id'>
   numberCards!: EntityTable<NumberCard, 'id'>
+  practiceLog!: EntityTable<PracticeAnswer, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -372,6 +386,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(10).stores({
       numberCards: 'id, fsrs.due',
+    })
+    this.version(11).stores({
+      practiceLog: '++id, source, at',
     })
   }
 }

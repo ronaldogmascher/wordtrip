@@ -114,7 +114,7 @@ export default function Rival() {
       <div className="progress" aria-hidden="true"><div style={{ width: `${(index / questions.length) * 100}%` }} /></div>
       <RivalQuestion key={index} question={q} accent={accent}
         onAnswer={(ok) => {
-          void recordPractice()
+          void recordPractice('rival')
           if (soundEffects) { if (ok) playCorrect(); else playWrong() }
         }}
         onNext={(ok) => {
