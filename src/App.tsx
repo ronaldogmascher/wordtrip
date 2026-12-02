@@ -40,6 +40,7 @@ import { rememberPendingDuel } from './duel/pending.ts'
 import PackScreen from './screens/PackScreen.tsx'
 import { applySpareTires } from './shop/store.ts'
 import { autoSync } from './sync/sync.ts'
+import { resetOldNumbersTrail } from './numbers/store.ts'
 
 const tabs = [
   { to: '/', label: 'Início', icon: '🏠' },
@@ -54,7 +55,7 @@ export default function App() {
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
-  useEffect(() => { void migrateKm().then(() => forgiveHungTests()).then(() => applySpareTires()).then(autoSync) }, [])
+  useEffect(() => { void migrateKm().then(() => resetOldNumbersTrail()).then(() => forgiveHungTests()).then(() => applySpareTires()).then(autoSync) }, [])
   // Google Drive sync, when connected: also when the app goes to the background.
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') void autoSync() }

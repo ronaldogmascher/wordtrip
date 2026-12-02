@@ -45,6 +45,14 @@ export interface Exercise {
   tip?: string
   /** Color questions: the CSS color painted on the card. */
   swatch?: string
+  /** Shown after answering: the whole thing in digits (math: "4 ÷ 4 = 1"). */
+  reveal?: string
+  /** Keyboard for typed answers (defaults by category). */
+  input?: 'numeric' | 'decimal' | 'time' | 'text'
+  /** A remark for a typed answer accepted as right (a decimal comma). */
+  note?: (typed: string) => string | undefined
+  /** Trail questions: the deck card asked. */
+  itemId?: string
 }
 
 type Rng = () => number
@@ -71,7 +79,7 @@ const digitsOnly = (text: string) => text.replace(/\D/g, '')
 
 /** Reads "$1,299.99", "1299.99" or "1299,99" as cents. */
 export function parsePrice(text: string): number | null {
-  const t = text.replace(/[$\s]/g, '')
+  const t = text.replace(/[$£\s]/g, '')
   let normalized: string
   if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t)) normalized = t.replace(/,/g, '')
   else if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) normalized = t.replace(/\./g, '').replace(',', '.')
@@ -181,11 +189,11 @@ function priceQuestion(rng: Rng, level: Level, uk: boolean): Exercise {
   const dollars = level === 1 ? int(rng, 1, 20) : level === 2 ? int(rng, 10, 500) : int(rng, 500, 25_000)
   const cents = dollars * 100 + (rng() < 0.7 ? pick(rng, [99, 50, 95, 25, 49]) : int(rng, 0, 99))
   const words = priceToWords(cents, uk)
-  const shown = formatPrice(cents)
+  const shown = formatPrice(cents, uk)
   return {
     category: 'prices', instruction: 'Ouça o preço e digite o valor (ex.: 12.99).', shown: '', speech: `It costs ${words}.`,
     mode: 'type', answer: shown, check: (t) => parsePrice(t) === cents, words,
-    tip: 'Na fala do dia a dia também se diz só os números: "twelve ninety-nine" = $12.99.',
+    tip: `Na fala do dia a dia também se diz só os números: "twelve ninety-nine" = ${uk ? '£' : '$'}12.99.`,
   }
 }
 

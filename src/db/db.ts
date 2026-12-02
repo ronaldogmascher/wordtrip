@@ -46,6 +46,8 @@ export interface Settings {
   backupReminderDays: number
   /** After a lesson or a boss: sync with Google Drive when connected, or remind to save the backup. Undefined = on. */
   saveNudge?: boolean
+  /** Version of the numbers trail the saved progress belongs to (the 30-card decks are 2). */
+  numbersTrail?: number
   /** When the last backup file was saved (or restored). */
   lastBackupAt?: Date
   /** Motivational pop-ups already shown (ids like `streak:7`), so each one appears once. */
@@ -212,6 +214,13 @@ export interface IpaCard {
   createdAt: Date
 }
 
+/** Spaced-repetition card for one item of the numbers trail (`num:numbers1:n13`). */
+export interface NumberCard {
+  id: string
+  fsrs: FsrsCard
+  createdAt: Date
+}
+
 /** One answer in the IPA ear training, kept for statistics. */
 export interface IpaReview {
   id?: number
@@ -320,6 +329,7 @@ export class WordTripDB extends Dexie {
   duels!: EntityTable<DuelRecord, 'id'>
   dictations!: EntityTable<DictationRecord, 'id'>
   recordings!: EntityTable<Recording, 'id'>
+  numberCards!: EntityTable<NumberCard, 'id'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -359,6 +369,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(9).stores({
       recordings: 'id, senseId, at',
+    })
+    this.version(10).stores({
+      numberCards: 'id, fsrs.due',
     })
   }
 }

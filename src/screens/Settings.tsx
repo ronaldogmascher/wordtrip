@@ -1,3 +1,4 @@
+import { resetOldNumbersTrail } from '../numbers/store.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from '../game/kmMigration.ts'
 import { useState, type ReactNode } from 'react'
@@ -429,6 +430,7 @@ function InsuranceCard() {
     try {
       await restoreBackup(db, decodeBackup(await pending.text()))
       await migrateKm()
+      await resetOldNumbersTrail()
       setPending(null)
       setMessage('Seguro carregado! Sua viagem voltou ao ponto em que o arquivo foi salvo.')
     } catch (e) {

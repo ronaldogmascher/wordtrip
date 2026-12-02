@@ -1,3 +1,4 @@
+import { resetOldNumbersTrail } from '../numbers/store.ts'
 import { createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
 import { migrateKm } from '../game/kmMigration.ts'
 import { db, getSettings } from '../db/db.ts'
@@ -89,6 +90,7 @@ export async function syncNow({ interactive = false, keep }: { interactive?: boo
   if (action === 'download' && remote) {
     await restoreBackup(db, decodeBackup(await downloadRemote(token, remote)))
     await migrateKm()
+    await resetOldNumbersTrail()
     setState({ lastHash: (await snapshot()).hash, lastRemoteTime: remote.modifiedTime, lastSyncAt: now.toISOString(), conflict: false })
     return 'received'
   }
