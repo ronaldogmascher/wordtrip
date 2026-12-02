@@ -1,13 +1,15 @@
+import type { Card as FsrsCard } from 'ts-fsrs'
 import type { SchoolLesson } from '../db/db.ts'
-import { distinct } from '../game/distinct.ts'
-import { exerciseKey, makeExercise, makeFirstNumbersExercise, makeYearExercise, type Category, type Exercise, type Level } from './exercises.ts'
+import { lightOf } from '../study/scheduler.ts'
+import { DECKS, mainWords, type AskMode, type DeckItem } from './deck.ts'
+import type { Category, Exercise } from './exercises.ts'
 
-// The numbers trail: seven stages, each closed by a mini boss, and a final boss that puts a badge
-// on the Mural de conquistas. Unlike the IPA and dictation trails it doesn't wait for the trip
-// (numbers don't depend on the words studied): a stage opens when the previous mini boss is beaten.
-// Colors stay in the free practice. Kept free of React and of the database so it is easy to test.
-
-type Make = (uk: boolean, rng: () => number) => Exercise
+// The numbers trail: ten stages, each a deck of 30 cards with its own traffic light (like a shop
+// pack). Training goes through the whole deck; when 80% of it is yellow or green, the stage's mini
+// boss shows up (20 questions, 70% to win) and beating it opens the next stage. The last two math
+// stages also wait for the trip (A2 and B1, or enough km), so the content grows step by step.
+// After the eight core stages comes the final boss, which puts a badge on the Mural de conquistas.
+// Kept free of React and of the database so it is easy to test.
 
 export interface NumberStage {
   id: string
@@ -15,67 +17,156 @@ export interface NumberStage {
   name: string
   /** One or two lines for the trail page. */
   about: string
-  make: Make
-  /** The harder version used by the final boss. */
-  hard: Make
+  category: Category
+  /** Opens only after the trip reaches this point (besides the previous mini boss). */
+  gate?: { cefr: 'A2' | 'B1'; km: number; text: string }
 }
 
-const mix = (category: Category, levels: Level[]): Make => (uk, rng) =>
-  makeExercise(category, levels[Math.floor(rng() * levels.length)], uk, rng)
-const bigOrYear = (levels: Level[]): Make => (uk, rng) => (rng() < 0.4 ? makeYearExercise(uk, rng) : mix('numbers', levels)(uk, rng))
-
 export const NUMBER_STAGES: NumberStage[] = [
-  { id: 'to100', icon: '🔢', name: 'Números até 100 e as centenas', make: makeFirstNumbersExercise, hard: makeFirstNumbersExercise,
-    about: 'De zero a cem, as centenas até mil (one hundred, two hundred… one thousand) e os nomes dos grandes: million, billion e trillion. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
-  { id: 'times', icon: '🕒', name: 'Horas', make: mix('times', [1, 2]), hard: mix('times', [2, 3]),
-    about: 'Horas cheias, e meia, e quinze e de 5 em 5 minutos, do jeito digital (seven forty-five) e do tradicional (a quarter to eight).' },
-  { id: 'dates', icon: '📅', name: 'Datas', make: mix('dates', [1, 2]), hard: mix('dates', [2]),
-    about: 'Dia e mês em inglês, com os ordinais: first, second, third, twenty-first…' },
-  { id: 'prices', icon: '💵', name: 'Preços', make: mix('prices', [1, 2]), hard: mix('prices', [2, 3]),
-    about: 'Dólares e centavos, do cafezinho ao aluguel do carro.' },
-  { id: 'big', icon: '🏙️', name: 'Números grandes e anos', make: bigOrYear([2, 3]), hard: bigOrYear([3]),
-    about: 'Centenas, milhares, milhões e anos, que se dizem em pares: 1985 = nineteen eighty-five.' },
-  { id: 'measures', icon: '📏', name: 'Medidas', make: mix('measures', [1, 2]), hard: mix('measures', [2, 3]),
-    about: 'Quilômetros e milhas, quilos e libras, litros e galões: as medidas que aparecem na estrada.' },
-  { id: 'math', icon: '➗', name: 'Contas', make: mix('math', [1, 2]), hard: mix('math', [2, 3]),
-    about: 'Contas faladas: plus, minus, times e divided by. Ouça a conta e digite o resultado.' },
+  { id: 'numbers1', icon: '🔢', name: 'Números 1: até 100 e as centenas', category: 'numbers',
+    about: 'De zero a cem e as centenas até mil. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
+  { id: 'numbers2', icon: '🏙️', name: 'Números 2: milhares, milhões e o zero "oh"', category: 'numbers',
+    about: 'Milhares, milhões, bilhões e trilhões, os decimais com point e os números falados algarismo por algarismo (quarto 204 = two oh four, telefone, 007).' },
+  { id: 'times', icon: '🕒', name: 'Horas', category: 'times',
+    about: 'Horas cheias, e meia, e quinze, de 5 em 5 minutos, a.m. e p.m., meio-dia e meia-noite, do jeito digital (seven forty-five) e do tradicional (a quarter to eight).' },
+  { id: 'dates', icon: '📅', name: 'Datas 1: dia, mês e ordinais', category: 'dates',
+    about: 'Dia e mês com os ordinais (first, second, third, twenty-first…), os andares e os endereços.' },
+  { id: 'years', icon: '🗓️', name: 'Datas 2: anos, décadas e séculos', category: 'dates',
+    about: 'Anos em pares (1985 = nineteen eighty-five, 1905 = nineteen oh five), since e between, décadas, séculos, BC e AD.' },
+  { id: 'prices', icon: '💵', name: 'Preços', category: 'prices',
+    about: 'Dólares e centavos (ou libras e pence, no sotaque britânico), do jeito completo e do jeito do dia a dia (twelve ninety-nine), dos centavos aos milhares.' },
+  { id: 'measures', icon: '📏', name: 'Medidas', category: 'measures',
+    about: 'Quilômetros e milhas, metros e jardas, altura, peso, litros e galões, temperatura e velocidade, sempre com a conversão.' },
+  { id: 'math1', icon: '➕', name: 'Contas 1: as quatro operações', category: 'math',
+    about: 'Contas fáceis faladas (plus, minus, times, divided by), com os algarismos na tela, e as frações (a half, a quarter, two thirds).' },
+  { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math',
+    about: 'Porcentagem, ao quadrado e ao cubo, potência, raiz, média, decimais, negativos e os sinais > < ≠.',
+    gate: { cefr: 'A2', km: 6000, text: 'chegar ao A2 (vencer o chefão da fronteira do Brasil) ou rodar 6.000 km' } },
+  { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math',
+    about: 'Metros quadrados e cúbicos, as formas, os sólidos e as medidas de comprimento, largura, altura e profundidade.',
+    gate: { cefr: 'B1', km: 15000, text: 'chegar ao B1 (vencer o chefão da fronteira da América do Sul) ou rodar 15.000 km' } },
 ]
+
+/** The stages the final boss asks about: the ones that don't wait for the trip. */
+export const CORE_STAGES = NUMBER_STAGES.filter((s) => !s.gate)
 
 export const FINAL_BOSS = {
   id: 'final', icon: '🏆', name: 'Chefão dos números',
-  about: 'Um pouco de cada etapa, no nível mais difícil. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.',
+  about: `Um pouco de cada uma das ${NUMBER_STAGES.filter((s) => !s.gate).length} primeiras etapas. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.`,
 }
 export const NUMBERS_BADGE = '🔢 Selo dos números'
 
-export const TRAIN_ROUND = 10
-export const BOSS_ROUND = 10
-export const FINAL_ROUND = 14
+export const DECK_SIZE = 30
+export const BOSS_ROUND = 20
+export const FINAL_ROUND = 20
+/** Share of the deck in yellow or green that brings the mini boss. */
+export const BOSS_READY_SHARE = 0.8
 /** Answers right to beat a boss (the same 70% as every test). */
 export const BOSS_PASS = 0.7
-/** Practice answers in a stage before its mini boss shows up. */
-export const BOSS_AFTER = 10
 
 export const numberLessonId = (stageId: string) => `num:${stageId}`
+/** The card of one deck item: `num:numbers1:n13`. */
+export const numberCardId = (stageId: string, itemId: string) => `num:${stageId}:${itemId}`
+
 const lesson = (stageId: string, lessons: SchoolLesson[]) => lessons.find((l) => l.id === numberLessonId(stageId))
 export const numberBeaten = (stageId: string, lessons: SchoolLesson[]) => !!lesson(stageId, lessons)?.passedAt
-export const numberTrained = (stageId: string, lessons: SchoolLesson[]) => lesson(stageId, lessons)?.trained ?? 0
 
-/** Whether the stage at this index is open: the first one always, the others after the previous mini boss. */
-export const numberStageOpen = (index: number, lessons: SchoolLesson[]) =>
-  index === 0 || (index < NUMBER_STAGES.length && numberBeaten(NUMBER_STAGES[index - 1].id, lessons))
-/** The final boss opens when all seven mini bosses are beaten. */
-export const finalOpen = (lessons: SchoolLesson[]) => NUMBER_STAGES.every((s) => numberBeaten(s.id, lessons))
+export const deckOf = (stage: NumberStage, uk: boolean) => DECKS[stage.id](uk)
 
-/** A training round or mini boss of one stage. */
-export const stageQuestions = (stage: NumberStage, count: number, uk: boolean, rng: () => number = Math.random) =>
-  distinct(count, () => stage.make(uk, rng), exerciseKey)
+/** Where the trip is, for the stages that wait for it. */
+export interface TrailTrip { reachedCefr: Set<'A2' | 'B1'>; km: number }
 
-/** The final boss: two questions of each stage, the harder kind, shuffled. */
-export function finalQuestions(uk: boolean, rng: () => number = Math.random): Exercise[] {
-  const list = NUMBER_STAGES.flatMap((s) => distinct(2, () => s.hard(uk, rng), exerciseKey))
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[list[i], list[j]] = [list[j], list[i]]
+export const gateOpen = (stage: NumberStage, trip: TrailTrip) => !stage.gate || trip.reachedCefr.has(stage.gate.cefr) || trip.km >= stage.gate.km
+
+/** Whether the stage at this index is open: the first one always, the others after the previous mini boss (and the trip, when gated). */
+export const numberStageOpen = (index: number, lessons: SchoolLesson[], trip: TrailTrip = { reachedCefr: new Set(), km: 0 }) =>
+  index >= 0 && index < NUMBER_STAGES.length && gateOpen(NUMBER_STAGES[index], trip) && (index === 0 || numberBeaten(NUMBER_STAGES[index - 1].id, lessons))
+
+/** The final boss opens when the core mini bosses are beaten. */
+export const finalOpen = (lessons: SchoolLesson[]) => CORE_STAGES.every((s) => numberBeaten(s.id, lessons))
+
+/** Traffic-light counts of a stage's deck. */
+export function deckLights(stage: NumberStage, cards: { id: string; fsrs: FsrsCard }[]) {
+  const byId = new Map(cards.map((c) => [c.id, c]))
+  const counts = { discovering: 0, learning: 0, learned: 0 }
+  for (const item of deckOf(stage, false)) {
+    const card = byId.get(numberCardId(stage.id, item.id))
+    counts[card ? lightOf(card.fsrs) : 'discovering']++
   }
-  return list.slice(0, FINAL_ROUND)
+  return counts
+}
+
+/** Whether 80% of the deck is yellow or green. */
+export function bossReady(stage: NumberStage, cards: { id: string; fsrs: FsrsCard }[]) {
+  const c = deckLights(stage, cards)
+  return c.learning + c.learned >= Math.ceil(DECK_SIZE * BOSS_READY_SHARE)
+}
+
+type Rng = () => number
+
+function shuffle<T>(items: T[], rng: Rng): T[] {
+  const a = [...items]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/** The right option plus three wrong ones: classic confusions first, then the closest items of the deck. */
+function options(right: string, item: DeckItem, deck: DeckItem[], label: (i: DeckItem) => string, rng: Rng, confusions: string[] = []): string[] {
+  const near = deck.filter((d) => d.id !== item.id)
+    .map((d) => ({ d, gap: Math.abs((d.value ?? 0) - (item.value ?? 0)) + rng() * 0.01 }))
+    .sort((a, b) => a.gap - b.gap)
+    .map(({ d }) => label(d))
+  const wrong = [...new Set([...confusions, ...near.slice(0, 6)])].filter((o) => o !== right)
+  return shuffle([right, ...shuffle(wrong.slice(0, 5), rng).slice(0, 3)], rng)
+}
+
+/** One question about a deck item, in the given way of asking. */
+export function askItem(stage: NumberStage, item: DeckItem, deck: DeckItem[], mode: AskMode, rng: Rng = Math.random): Exercise {
+  const said = mainWords(item.words)
+  const base = { category: stage.category, words: item.words, tip: item.tip, reveal: item.reveal, input: item.input, note: item.note, itemId: item.id }
+  if (mode === 'read') {
+    return { ...base, instruction: 'Como se diz em inglês?', shown: item.shown, mode: 'choice', answer: said, options: options(said, item, deck, (d) => mainWords(d.words), rng, item.confusions) }
+  }
+  if (mode === 'hear') {
+    return { ...base, instruction: 'Ouça e escolha o que foi dito.', shown: '', speech: item.speech ?? said, mode: 'choice', answer: item.shown, options: options(item.shown, item, deck, (d) => d.shown, rng) }
+  }
+  const typed = item.typed ?? item.shown
+  const check = item.check ?? ((t: string) => t.trim() === typed)
+  if (mode === 'listen') {
+    return { ...base, instruction: item.question ? 'Ouça a conta e digite o resultado.' : 'Ouça e digite em algarismos.', shown: item.question ?? '', speech: item.speech ?? said, mode: 'type', answer: typed, check }
+  }
+  return { ...base, instruction: item.question ? 'Leia a conta e digite o resultado.' : 'Escreva em algarismos.', shown: item.question ? said.replace(/ is [^,]+$/, '') : said, mode: 'type', answer: typed, check }
+}
+
+const pickMode = (item: DeckItem, rng: Rng): AskMode => item.modes[Math.floor(rng() * item.modes.length)]
+
+/** A training round: the whole deck, the reddest cards first, each asked in one of its ways. */
+export function trainingRound(stage: NumberStage, uk: boolean, cards: { id: string; fsrs: FsrsCard }[], rng: Rng = Math.random): Exercise[] {
+  const deck = deckOf(stage, uk)
+  const byId = new Map(cards.map((c) => [c.id, c]))
+  const rank = (item: DeckItem) => {
+    const card = byId.get(numberCardId(stage.id, item.id))
+    return card ? { discovering: 0, learning: 1, learned: 2 }[lightOf(card.fsrs)] : 0
+  }
+  const ordered = shuffle(deck, rng).sort((a, b) => rank(a) - rank(b))
+  return ordered.map((item) => askItem(stage, item, deck, pickMode(item, rng), rng))
+}
+
+/** A mini boss: 20 different cards of the deck, mixed ways of asking. */
+export function bossRound(stage: NumberStage, uk: boolean, rng: Rng = Math.random): Exercise[] {
+  const deck = deckOf(stage, uk)
+  return shuffle(deck, rng).slice(0, BOSS_ROUND).map((item) => askItem(stage, item, deck, pickMode(item, rng), rng))
+}
+
+/** The final boss: cards from every core stage, as even as possible, shuffled; no card twice. */
+export function finalQuestions(uk: boolean, rng: Rng = Math.random): Exercise[] {
+  const perStage = Math.ceil(FINAL_ROUND / CORE_STAGES.length)
+  const list = CORE_STAGES.flatMap((stage) => {
+    const deck = deckOf(stage, uk)
+    return shuffle(deck, rng).slice(0, perStage).map((item) => askItem(stage, item, deck, pickMode(item, rng), rng))
+  })
+  return shuffle(list, rng).slice(0, FINAL_ROUND)
 }

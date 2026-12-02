@@ -27,7 +27,7 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  { id: 'numbers', icon: '🔢', name: 'Números, horas e cores', about: 'Uma trilha de 7 etapas com mini chefões, para treinar antes mesmo da CNH, e treino livre com cores.', to: '/numeros', visible: 'start', opens: 'start' },
+  { id: 'numbers', icon: '🔢', name: 'Números, horas e cores', about: 'Uma trilha de 10 etapas com baralhos de 30 cards e mini chefões, para treinar antes mesmo da CNH, e treino livre com cores.', to: '/numeros', visible: 'start', opens: 'start' },
   { id: 'ipa', icon: '🏕️', name: 'Trilha de IPA', about: 'Os sons do inglês comparados com o português. A etapa 1 é livre; as seguintes acompanham a viagem.', to: '/ipa', visible: 'start', opens: 'start' },
   { id: 'caravan', icon: '🚐', name: 'Caravana', about: 'Desafio da semana, duelo por link e convite para os amigos no WhatsApp.', to: '/caravana', visible: 'license', opens: 'en:a1:01' },
   { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 etapas com mini chefões, que acompanha a viagem, e treino livre por assunto.', to: '/ditado', visible: 'license', opens: 'en:a1:04' },

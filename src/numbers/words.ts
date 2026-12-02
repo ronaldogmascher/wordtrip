@@ -106,19 +106,33 @@ export function formatTime(hours: number, minutes: number): string {
   return `${twelve}:${String(minutes).padStart(2, '0')}`
 }
 
-/** 12.99 → "twelve dollars and ninety-nine cents". */
+/**
+ * 12.99 → "twelve dollars and ninety-nine cents" (US) or "twelve pounds ninety-nine" (UK, where the
+ * currency follows the accent). Below one unit: "ninety-nine cents" / "ninety-nine p".
+ */
 export function priceToWords(cents: number, uk = false): string {
-  const dollars = Math.floor(cents / 100)
+  const whole = Math.floor(cents / 100)
   const rest = cents % 100
-  const parts: string[] = []
-  if (dollars) parts.push(`${numberToWords(dollars, uk)} ${dollars === 1 ? 'dollar' : 'dollars'}`)
-  if (rest) parts.push(`${numberToWords(rest, uk)} ${rest === 1 ? 'cent' : 'cents'}`)
-  return parts.join(' and ') || 'zero dollars'
+  const unit = uk ? (whole === 1 ? 'pound' : 'pounds') : whole === 1 ? 'dollar' : 'dollars'
+  const small = uk ? 'p' : rest === 1 ? 'cent' : 'cents'
+  if (!whole) return rest ? `${numberToWords(rest, uk)} ${small}` : uk ? 'zero pounds' : 'zero dollars'
+  if (!rest) return `${numberToWords(whole, uk)} ${unit}`
+  return uk ? `${numberToWords(whole, uk)} ${unit} ${numberToWords(rest, uk)}` : `${numberToWords(whole)} ${unit} and ${numberToWords(rest)} ${small}`
 }
 
-/** Formats cents as "$12.99". */
-export function formatPrice(cents: number): string {
-  return `$${Math.floor(cents / 100).toLocaleString('en-US')}.${String(cents % 100).padStart(2, '0')}`
+/** The everyday way, without the currency: 12.99 → "twelve ninety-nine". */
+export function casualPrice(cents: number, uk = false): string {
+  const whole = Math.floor(cents / 100)
+  const rest = cents % 100
+  return rest ? `${numberToWords(whole, uk)} ${belowHundred(rest)}` : numberToWords(whole, uk)
+}
+
+/** Formats cents as "$12.99" (or "£12.99"); whole amounts of 1,000 or more drop the ".00". */
+export function formatPrice(cents: number, uk = false): string {
+  const symbol = uk ? '£' : '$'
+  const whole = Math.floor(cents / 100)
+  if (cents % 100 === 0 && whole >= 1000) return `${symbol}${whole.toLocaleString('en-US')}`
+  return `${symbol}${whole.toLocaleString('en-US')}.${String(cents % 100).padStart(2, '0')}`
 }
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
