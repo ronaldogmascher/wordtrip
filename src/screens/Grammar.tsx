@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
+import Fold from '../components/Fold.tsx'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { getSettings, type Accent } from '../db/db.ts'
@@ -62,28 +63,34 @@ export default function Grammar() {
         <p className="eyebrow">🚗 Autoescola · Prática livre</p>
         <h1>📝 Treino de gramática</h1>
         <p className="muted">Pratique os tempos verbais com os verbos da sua rota e as regrinhas que mais confundem (in/on/at, a/an…). Escolha um ou mais temas e misture à vontade.</p>
-        <div className="card settings-group">
-          <h2>Tempos verbais</h2>
+        <div className="grammar-legend" role="status">
+          <p>Os assuntos com 🔒 abrem mais adiante na viagem: toque num deles para ver quando.</p>
+          {peek && <p className="warning">{peek}</p>}
+        </div>
+        <Fold title="Tempos verbais">
           <div className="chips">
             {TOPICS.map((t) => (
               <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
-          <h2>Regrinhas</h2>
+        </Fold>
+        <Fold title="Regrinhas">
           <div className="chips">
             {RULE_TOPICS.filter((t) => !t.id.startsWith('link-')).map((t) => (
               <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
-          <h2>Conectivos <span className="muted">(linking words)</span></h2>
+        </Fold>
+        <Fold title={<>Conectivos <span className="muted">(linking words)</span></>}>
           <p className="muted">As palavras que ligam frases e ideias, do nível 1 (and, but) ao 5 (nevertheless, whereas). São elas que fazem a fala de iniciante virar conversa de avançado.</p>
           <div className="chips">
             {RULE_TOPICS.filter((t) => t.id.startsWith('link-')).map((t) => (
               <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
             ))}
           </div>
-          <p className="muted">Os assuntos com 🔒 abrem mais adiante na viagem: toque num deles para ver quando.</p>
-          {peek && <p className="warning">{peek}</p>}
+        </Fold>
+        <div className="card settings-group">
+          <h2>Temas escolhidos</h2>
           <ul className="grammar-rules">
             {ALL_TOPICS.filter((t) => selected.includes(t.id)).map((t) => (
               <li key={t.id}><strong>{t.label}:</strong> {t.rule}</li>

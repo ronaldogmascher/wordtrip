@@ -1,5 +1,6 @@
 import type { SchoolLesson } from '../db/db.ts'
-import { makeExercise, makeFirstNumbersExercise, makeYearExercise, type Category, type Exercise, type Level } from './exercises.ts'
+import { distinct } from '../game/distinct.ts'
+import { exerciseKey, makeExercise, makeFirstNumbersExercise, makeYearExercise, type Category, type Exercise, type Level } from './exercises.ts'
 
 // The numbers trail: seven stages, each closed by a mini boss, and a final boss that puts a badge
 // on the Mural de conquistas. Unlike the IPA and dictation trails it doesn't wait for the trip
@@ -67,11 +68,11 @@ export const finalOpen = (lessons: SchoolLesson[]) => NUMBER_STAGES.every((s) =>
 
 /** A training round or mini boss of one stage. */
 export const stageQuestions = (stage: NumberStage, count: number, uk: boolean, rng: () => number = Math.random) =>
-  Array.from({ length: count }, () => stage.make(uk, rng))
+  distinct(count, () => stage.make(uk, rng), exerciseKey)
 
 /** The final boss: two questions of each stage, the harder kind, shuffled. */
 export function finalQuestions(uk: boolean, rng: () => number = Math.random): Exercise[] {
-  const list = NUMBER_STAGES.flatMap((s) => [s.hard(uk, rng), s.hard(uk, rng)])
+  const list = NUMBER_STAGES.flatMap((s) => distinct(2, () => s.hard(uk, rng), exerciseKey))
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[list[i], list[j]] = [list[j], list[i]]

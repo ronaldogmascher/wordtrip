@@ -8,6 +8,7 @@ import { Link, useParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import Flag from '../components/Flag.tsx'
 import { canSpeak, speak } from '../study/speech.ts'
+import SaveNudge from '../components/SaveNudge.tsx'
 import Postcard from '../components/Postcard.tsx'
 import NewParts from '../components/NewParts.tsx'
 import { legOf, phases } from '../content/index.ts'
@@ -302,6 +303,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
               </ul>
             </>
           )}
+          <SaveNudge />
           <button className="button primary" onClick={onRetry}>🔁 Refazer de novo</button>
           <Link className="button" to="/mapa">Voltar ao mapa</Link>
         </div>
@@ -318,6 +320,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
           </p>
         )}
         <p><strong>{correct}</strong> de {total} acertos ({Math.round((correct / total) * 100)}%). Precisava de {passMark(total)} (70%).</p>
+        <SaveNudge />
         {passed ? (
           <>
             <Postcard icon={city.icon} name={city.name} landmark={city.landmark} />

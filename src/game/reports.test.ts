@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lastMonthWithStudy, monthReport, reportMonths } from './reports.ts'
+import { lastMonthWithStudy, monthReport, reportMonths, reportYears, totalReport, yearReport } from './reports.ts'
 
 const now = new Date(2026, 11, 3, 10)
 const day = (date: string, minutes = 20) => ({ date, activeSeconds: minutes * 60, cardsReviewed: 30, newCards: 5, xp: 100, sessionDone: true })
@@ -21,5 +21,14 @@ describe('monthly report', () => {
     const r = monthReport('2026-11', days, reviews, attempts, new Set(['2026-11-03']), now)
     expect(r).toMatchObject({ current: false, studyDays: 5, coveredDays: 1, bestStreak: 5, minutes: 100, km: 500, newWords: 25, answers: 2, correct: 1, cities: 1, tests: 2, testsPassed: 1 })
     expect(monthReport('2026-12', days, reviews, attempts, new Set(), now).current).toBe(true)
+  })
+  it('sums up the year and the whole trip', () => {
+    const all = [...days, day('2025-12-31')]
+    expect(reportYears(all)).toEqual(['2026', '2025'])
+    const year = yearReport('2026', all, [], [], new Set(['2026-11-03']), now)
+    expect(year).toMatchObject({ month: '2026', current: true, studyDays: 6, km: 600, bestStreak: 5 })
+    const total = totalReport(all, [], [], new Set(), now)
+    expect(total).toMatchObject({ studyDays: 7, km: 700, minutes: 140 })
+    expect(totalReport([], [], [], new Set(), now)).toBeUndefined()
   })
 })

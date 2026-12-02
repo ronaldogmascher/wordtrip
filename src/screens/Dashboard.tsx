@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
 import ShareButton from '../components/ShareButton.tsx'
 import Fold from '../components/Fold.tsx'
-import MonthlyReports from '../components/MonthlyReports.tsx'
+import PeriodReports, { TotalReport } from '../components/PeriodReports.tsx'
 import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
@@ -56,7 +56,6 @@ export default function Dashboard() {
   const acc = accuracy(reviews, now)
   const hard = hardestWords(cards, reviews, senses)
   const topics = topicStats(cards, reviews, senses)
-  const ipaReady = ipaCards.filter((c) => lightOf(c.fsrs) !== 'discovering').length
   // Sounds never trained count as red, like new words.
   const ipaCounts: Record<Light, number> = { discovering: SOUNDS.length - ipaCards.length, learning: 0, learned: 0 }
   for (const c of ipaCards) ipaCounts[lightOf(c.fsrs)]++
@@ -65,6 +64,7 @@ export default function Dashboard() {
     <section className="screen">
       <p className="eyebrow">📊 Dashboard</p>
       <h1>Sua evolução</h1>
+      <TotalReport />
       {cards.length === 0 ? (
         <div className="card">
           <p>Ainda não há números para mostrar. Estude as primeiras palavras e volte aqui para ver sua evolução.</p>
@@ -170,14 +170,12 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-            <p>{ipaReady} de {SOUNDS.length} sons em 🟡 Aprendendo ou 🟢 Aprendido.</p>
-            <div className="progress" aria-hidden="true"><div style={{ width: `${pct(ipaReady, SOUNDS.length)}%` }} /></div>
             <Link className="button" to="/ipa">Ir para a Trilha de IPA</Link>
           </Fold>
         </>
       )}
       {(tests.length > 0 || trails.length > 0) && <TestsCard tests={tests} trails={trails} route={route} />}
-      <MonthlyReports />
+      <PeriodReports />
     </section>
   )
 }

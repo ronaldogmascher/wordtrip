@@ -97,9 +97,9 @@ export async function syncNow({ interactive = false, keep }: { interactive?: boo
 }
 
 /** Quiet sync when the app opens or goes to the background, only while Google's token is valid. */
-export async function autoSync() {
-  if (!syncAvailable() || !state.connected || state.conflict || !savedToken()) return
-  try { await syncNow() } catch { /* tried again next time */ }
+export async function autoSync(): Promise<SyncResult | null> {
+  if (!syncAvailable() || !state.connected || state.conflict || !savedToken()) return null
+  try { return await syncNow() } catch { return null /* tried again next time */ }
 }
 
 export function disconnect() {

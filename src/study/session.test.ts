@@ -64,6 +64,16 @@ describe('session queue', () => {
     expect(await buildQueue('reviews', now)).toHaveLength(12)
   })
 
+  it('revisits a city: its studied words, due or not, at most one round', async () => {
+    const reviewedAt = new Date('2026-11-26T10:00:00')
+    const studied = phases[0].senses.slice(0, 25).map((s) => applyReview(newStudyCard(s.id, 'route', reviewedAt), Rating.Good, 8, true, reviewedAt))
+    const other = applyReview(newStudyCard(phases[1].senses[0].id, 'route', reviewedAt), Rating.Good, 8, true, reviewedAt)
+    await db.cards.bulkPut([...studied, other])
+    const queue = await buildQueue('revisit', now, undefined, phases[0].id)
+    expect(queue).toHaveLength(20)
+    expect(queue.every((q) => !q.isNew && q.sense.id.length > 0 && studied.some((c) => c.senseId === q.card.senseId))).toBe(true)
+  })
+
   it('interleaves evenly', () => {
     expect(interleave(['r', 'r', 'r', 'r'], ['n', 'n'])).toEqual(['r', 'r', 'n', 'r', 'r', 'n'])
     expect(interleave(['r'], [])).toEqual(['r'])

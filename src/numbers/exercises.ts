@@ -1,3 +1,4 @@
+import { distinct } from '../game/distinct.ts'
 import {
   dateToWords, formatPrice, formatTime, MONTHS_PT, measureToWords, numberToWords, OPERATIONS, priceToWords,
   timeToWords, UNITS, yearToWords,
@@ -316,8 +317,13 @@ export function makeExercise(category: Category, level: Level, uk: boolean, rng:
 
 /** A practice session: `count` questions from the chosen categories, mixed. */
 export function makeSession(categories: Category[], level: Level, uk: boolean, count = 10, rng: Rng = Math.random): Exercise[] {
-  return Array.from({ length: count }, (_, i) => makeExercise(categories[i % categories.length], level, uk, rng))
+  return distinct(count, (i) => makeExercise(categories[i % categories.length], level, uk, rng), exerciseKey)
     .sort(() => rng() - 0.5)
+}
+
+/** What makes two questions the same (for rounds without repeats). */
+export function exerciseKey(e: Exercise): string {
+  return `${e.category}|${e.shown}|${e.speech ?? ''}|${e.answer}`
 }
 
 /**

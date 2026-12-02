@@ -390,6 +390,8 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .word-related p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; text-align: left; }
 .word-chip { display: inline-flex; align-items: center; gap: 4px; }
 .word-chip-ipa { font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', serif; }
+.word-chip { flex-wrap: wrap; margin-right: 8px; }
+.word-chip-pt { font-size: 0.9em; color: var(--muted, inherit); }
 
 /* Painel */
 .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
@@ -698,3 +700,10 @@ button.recording { border-color: var(--red); color: var(--red); }
 .study-foot .light-change { flex: none; display: flex; align-items: center; gap: 6px; margin: 0; }
 .study-foot .primary { flex: 1; }
 .study-answered { gap: 10px; }
+
+/* v1.14: Gramática legend stays on screen while the topic folds scroll. */
+.grammar-legend { position: sticky; top: 0; z-index: 4; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin: 8px 0; box-shadow: 0 2px 6px rgb(0 0 0 / 0.08); }
+.grammar-legend p { margin: 4px 0; font-size: 0.92rem; }
+.grammar-legend .warning { margin: 4px 0; }
+.save-nudge { margin: 10px 0; }
+.save-nudge p { margin: 4px 0; }
