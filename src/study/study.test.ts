@@ -1,7 +1,7 @@
 import { Rating, State } from 'ts-fsrs'
 import { describe, expect, it } from 'vitest'
 import type { StudyCard } from '../db/db.ts'
-import { checkAnswer, checkBest, hintFor } from './answer.ts'
+import { checkAnswer, checkBest, hintFor, wrongWords } from './answer.ts'
 import { applyKnownShortcut, applyReview, lightOf, newStudyCard } from './scheduler.ts'
 import { finalScore, toRating } from './scoring.ts'
 
@@ -31,10 +31,20 @@ describe('typed answers', () => {
   it('accepts exact answers ignoring case and punctuation', () => {
     expect(checkAnswer(' Water. ', 'water')).toBe('correct')
   })
-  it('flags small typos', () => {
-    expect(checkAnswer('watr', 'water')).toBe('typo')
-    expect(checkAnswer('tomorow', 'tomorrow')).toBe('typo')
+  it('takes only the exact word when the answer is one word', () => {
+    expect(checkAnswer('watr', 'water')).toBe('wrong')
+    expect(checkAnswer('serve', 'serves')).toBe('wrong')
+    expect(checkAnswer('tomorow', 'tomorrow')).toBe('wrong')
   })
+
+  it('forgives a one-letter slip in a long word of a longer answer, but not endings or real words', () => {
+    expect(checkAnswer('see you tomorow', 'see you tomorrow')).toBe('typo')
+    expect(checkAnswer('she always serve coffee', 'she always serves coffee')).toBe('wrong')
+    expect(checkAnswer('better then before', 'better than before')).toBe('wrong')
+    expect(checkAnswer('I lovd it', 'I loved it')).toBe('wrong')
+    expect(wrongWords('see you tomorow', 'see you tomorrow')).toEqual([2])
+  })
+
   it('rejects different words', () => {
     expect(checkAnswer('food', 'water')).toBe('wrong')
     expect(checkAnswer('', 'water')).toBe('wrong')

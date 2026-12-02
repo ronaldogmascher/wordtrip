@@ -1,4 +1,8 @@
-// Checks a typed answer. Small spelling mistakes are accepted but flagged as a typo.
+import { VERB_FORMS } from '../content/en/verbForms.ts'
+
+// Checks a typed answer. A one-word answer must be exact (a missing "s" is a grammar mistake to
+// fix, not a typo to forgive). In longer answers a one-letter slip in a long word is accepted and
+// flagged as a typo, unless it changes the word's ending (-s, -d) or makes another real word.
 
 export type AnswerCheck = 'correct' | 'typo' | 'wrong'
 
@@ -38,14 +42,54 @@ export function canonical(text: string): string {
     .join(' ')
 }
 
+/** Common words a slip turns into: never forgiven as a typo, because they are other words. */
+const REAL_WORDS = new Set([
+  'than', 'then', 'were', 'where', 'wear', 'their', 'there', 'your', 'its', 'quiet', 'quite', 'lose', 'loose', 'though', 'through',
+  'thought', 'tough', 'accept', 'except', 'advice', 'advise', 'affect', 'effect', 'bought', 'brought', 'form', 'from', 'live', 'life',
+  'leave', 'live', 'want', 'went', 'what', 'when', 'whit', 'with', 'witch', 'which', 'weather', 'whether', 'desert', 'dessert',
+  'later', 'latter', 'cloth', 'clothe', 'clothes', 'diary', 'dairy', 'angel', 'angle', 'world', 'word', 'work', 'walk', 'woke',
+  'week', 'weak', 'here', 'hear', 'know', 'now', 'no', 'new', 'knew', 'right', 'write', 'night', 'knight', 'sea', 'see', 'meet', 'meat',
+  'buy', 'by', 'bye', 'four', 'for', 'two', 'too', 'to', 'hour', 'our', 'one', 'won', 'son', 'sun', 'pear', 'pair', 'peace', 'piece',
+  'plain', 'plane', 'steal', 'steel', 'tail', 'tale', 'wait', 'weight', 'way', 'weigh', 'whole', 'hole', 'wood', 'would', 'red', 'read',
+])
+
+/** A slip that only adds or drops an ending letter (serve/serves, love/loved): a grammar mistake. */
+const endingSlip = (typed: string, expected: string) => {
+  const [short, long] = typed.length < expected.length ? [typed, expected] : [expected, typed]
+  return long.startsWith(short) && /^(s|d)$/.test(long.slice(short.length))
+}
+
+/** Every verb the app knows, in all its forms: a slip in a verb is never forgiven. */
+let verbWords: Set<string> | undefined
+const isVerb = (word: string) => {
+  verbWords ??= new Set(Object.entries(VERB_FORMS).flatMap(([lemma, f]) =>
+    [lemma, f.thirdPerson, f.past, f.pastParticiple, f.ing].flatMap((form) => form.split(' / ').map((x) => x.split(' (')[0].toLowerCase()))))
+  return verbWords.has(word)
+}
+
+/** Whether one wrong word of a longer answer can pass as a typo. */
+function forgivable(typed: string, expected: string): boolean {
+  if (expected.length < 5 || REAL_WORDS.has(typed) || endingSlip(typed, expected) || isVerb(expected)) return false
+  return levenshtein(typed, expected) <= 1
+}
+
 export function checkAnswer(typed: string, expected: string): AnswerCheck {
   const a = canonical(typed)
   const b = canonical(expected)
   if (!a) return 'wrong'
   if (a === b) return 'correct'
-  // 1 letter allowed for short words, 2 for words of 6+ letters.
-  const allowed = b.length >= 6 ? 2 : b.length >= 3 ? 1 : 0
-  return levenshtein(a, b) <= allowed ? 'typo' : 'wrong'
+  const aw = a.split(' ')
+  const bw = b.split(' ')
+  // One word: only the exact word counts.
+  if (bw.length === 1 || aw.length !== bw.length) return 'wrong'
+  return aw.every((w, i) => w === bw[i] || forgivable(w, bw[i])) ? 'typo' : 'wrong'
+}
+
+/** Positions of the words typed differently from the answer (to highlight them on the card). */
+export function wrongWords(typed: string, expected: string): number[] {
+  const aw = canonical(typed).split(' ')
+  const bw = canonical(expected).split(' ')
+  return bw.flatMap((w, i) => (aw[i] === w ? [] : [i]))
 }
 
 /** The best check among several answers that fit (the card's answer and the other accepted ones). */
