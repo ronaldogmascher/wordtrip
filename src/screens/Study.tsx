@@ -487,7 +487,7 @@ function ScoreSlider({ selfScore, onChange, score }: { selfScore: number; onChan
           const band = BANDS.find((b) => r.value >= b.min && r.value <= b.max)!
           return (
             <button key={r.label} aria-pressed={band === chosen} onClick={() => onChange(r.value)}>
-              {r.label}<small>{band.min}–{band.max}</small>
+              {r.label}
             </button>
           )
         })}

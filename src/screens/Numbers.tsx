@@ -12,16 +12,20 @@ import { playCorrect, playWrong } from '../audio/effects.ts'
 import { db, getSettings, type Accent, type NumberCard, type SchoolLesson } from '../db/db.ts'
 import { useDevMode } from '../dev.ts'
 import { CATEGORIES, LEVELS, makeSession, maskTime, type Category, type Exercise, type Level } from '../numbers/exercises.ts'
-import { answerNumberCard, saveNumberBoss, type NumberRating } from '../numbers/store.ts'
+import { answerNumberCard, previewNumberCard, saveNumberBoss, type NumberRating } from '../numbers/store.ts'
 import {
-  BOSS_PASS, BOSS_READY_SHARE, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckLights, FINAL_BOSS, finalOpen, finalQuestions,
+  BOSS_PASS, BOSS_READY_SHARE, numberCardId, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckLights, FINAL_BOSS, finalOpen, finalQuestions,
   ADVANCED_CHALLENGE, NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, stageTitle, numberBeaten, numberStageOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
 } from '../numbers/trail.ts'
 import { cities } from '../content/index.ts'
 import { totalKm } from '../game/progress.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { checkAnswer } from '../study/answer.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, speakWays } from '../study/speech.ts'
+import LightBadge from '../components/LightBadge.tsx'
+import { lightOf } from '../study/scheduler.ts'
+import { timeUntil } from '../study/when.ts'
+import { portugueseFor } from '../numbers/portuguese.ts'
 
 // 🔢 Números: a trail of ten stages (numbers, times, dates, years, prices, measures and three of
 // spoken math), each a deck of 30 cards with traffic lights and closed by a mini boss, then a final
@@ -163,8 +167,10 @@ function Level({ stage: s, single, open, lessons, cards, dev }: {
 }
 
 /** A run of questions; the running score is hidden in boss fights. Training rounds also rate each card. */
-function Run({ questions, trail, boss, rate, eyebrow, onAnswer, onEnd }: {
+function Run({ questions, trail, boss, rate, eyebrow, deck, onAnswer, onEnd }: {
   questions: Exercise[]; trail: string; boss?: boolean; rate?: boolean; eyebrow: string
+  /** Training rounds of a stage: its id, so each question shows its deck card's light. */
+  deck?: string
   onAnswer?: (exercise: Exercise, rating: NumberRating) => Promise<void> | void
   onEnd: (right: number) => void
 }) {
@@ -183,6 +189,7 @@ function Run({ questions, trail, boss, rate, eyebrow, onAnswer, onEnd }: {
         accent={accent}
         soundEffects={soundEffects}
         rate={rate}
+        cardId={deck && questions[index].itemId ? numberCardId(deck, questions[index].itemId!) : undefined}
         onNext={(ok, rating) => {
           const right = score + (ok ? 1 : 0)
           setScore(right)
@@ -236,7 +243,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
     )
   }
   return (
-    <Run key={round} questions={questions} trail={stage?.id ?? FINAL_BOSS.id} boss={boss} rate={!boss} eyebrow={`${boss ? '⚔️' : icon} ${name}`}
+    <Run key={round} questions={questions} trail={stage?.id ?? FINAL_BOSS.id} boss={boss} rate={!boss} deck={!boss ? stage?.id : undefined} eyebrow={`${boss ? '⚔️' : icon} ${name}`}
       onAnswer={(exercise, rating) => (!boss && stage && exercise.itemId ? answerNumberCard(stage.id, exercise.itemId, rating) : undefined)}
       onEnd={(right) => {
         if (!boss && stage) return void db.numberCards.toArray().then((cards) => setEnd({ right, bossReady: bossReady(stage, cards) }))
@@ -322,12 +329,16 @@ function FreePractice() {
 }
 
 const RATINGS: { id: NumberRating; label: string }[] = [
+  { id: 'wrong', label: 'Errei' },
   { id: 'hard', label: 'Difícil' },
   { id: 'good', label: 'Bom' },
   { id: 'easy', label: 'Fácil' },
 ]
 
-function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
+/** The last rating of a right answer, so a run of easy cards needs only "Continuar". */
+let lastRating: NumberRating = 'good'
+
+function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext }: {
   exercise: Exercise
   /** Which part of the trail, for the practice log: a stage id, `final` or `free`. */
   trail: string
@@ -335,11 +346,16 @@ function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
   soundEffects: boolean
   /** Training rounds: after a right answer, the learner says how easy it was (wrong is always "Errei"). */
   rate?: boolean
+  /** The deck card asked (training rounds), for its light and when it comes back. */
+  cardId?: string
   onNext: (correct: boolean, rating: NumberRating) => void
 }) {
   const [typed, setTyped] = useState('')
   const [result, setResult] = useState<boolean | null>(null)
-  const [rating, setRating] = useState<NumberRating>('good')
+  const [rating, setRating] = useState<NumberRating>(lastRating)
+  const card = useLiveQuery(() => (cardId ? db.numberCards.get(cardId) : undefined), [cardId])
+  const [answeredAt, setAnsweredAt] = useState<Date | null>(null)
+  const other: Accent = accent === 'US' ? 'UK' : 'US'
   const answered = result !== null
   const input = exercise.input ?? (exercise.category === 'times' ? 'time' : exercise.category === 'prices' ? 'decimal' : exercise.category === 'colors' ? 'text' : 'numeric')
 
@@ -349,6 +365,11 @@ function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
   }, [exercise, accent])
 
   const ipa = phraseIpa(exercise.words, accent)
+  const otherIpa = phraseIpa(exercise.words, other)
+  const ways = exercise.words.split(', or ')
+  const pt = portugueseFor(exercise.reveal ?? exercise.shown) ?? portugueseFor(exercise.answer)
+  const chosen: NumberRating = result ? rating : 'wrong'
+  const after = cardId && answeredAt ? previewNumberCard(card?.fsrs, chosen, answeredAt) : undefined
   const note = answered && result && exercise.mode === 'type' ? exercise.note?.(typed) : undefined
 
   function submit(answer: string) {
@@ -357,16 +378,28 @@ function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
       ? answer === exercise.answer
       : (exercise.check?.(answer) ?? checkAnswer(answer, exercise.answer) !== 'wrong')
     setResult(ok)
+    setAnsweredAt(new Date())
     void recordPractice('numbers', trail)
     if (soundEffects) {
       if (ok) playCorrect()
       else playWrong()
     }
-    if (canSpeak()) window.setTimeout(() => speak(exercise.words, accent), soundEffects ? 450 : 0)
+    if (canSpeak()) window.setTimeout(() => speakWays(exercise.words, accent), soundEffects ? 450 : 0)
   }
 
   return (
-    <div className="card study">
+    <div className={`card study ${answered ? 'study-answered' : ''}`}>
+      {answered && (
+        <p className={`verdict ${result ? 'ok' : 'wrong'}`}>
+          {result ? '✔ Correto!' : `✘ ${typed.trim() ? `Você respondeu "${typed}". ` : ''}A resposta era "${exercise.answer}"`}
+        </p>
+      )}
+      {cardId && !answered && (
+        <div className="study-meta">
+          <LightBadge light={card ? lightOf(card.fsrs) : 'discovering'} compact />
+          {!card && <span className="badge badge-new">nova</span>}
+        </div>
+      )}
       <p className="definition">{exercise.instruction}</p>
       {exercise.shown && <p className={`big-prompt ${promptFit(exercise.shown)}`}>{exercise.shown}</p>}
       {exercise.swatch && <div className="swatch" style={{ background: exercise.swatch }} role="img" aria-label="Cor da pergunta" />}
@@ -403,32 +436,58 @@ function Question({ exercise, trail, accent, soundEffects, rate, onNext }: {
 
       {answered && (
         <div className="reveal">
-          <p className={`verdict ${result ? 'ok' : 'wrong'}`}>
-            {result ? '✔ Correto!' : `✘ ${typed.trim() ? `Você respondeu "${typed}". ` : ''}A resposta era "${exercise.answer}"`}
-          </p>
           {note && <p className="warning">💡 {note}</p>}
           {exercise.reveal && exercise.reveal !== exercise.shown && <p className={`big-prompt ${promptFit(exercise.reveal)}`}>{exercise.reveal}</p>}
-          <p className="sentence">{exercise.words}</p>
-          {ipa && <p className="ipa muted"><Flag country={accent} /> /{ipa}/</p>}
-          {canSpeak() && (
-            <div className="audio-row">
-              <button onClick={() => speak(exercise.words, accent)}>🔊 Ouvir a resposta</button>
-              <button onClick={() => speak(exercise.words, accent, true)}>🐢 Devagar</button>
-            </div>
-          )}
+          <div className="word-hero">
+            {ways.map((way, i) => (
+              <div key={i}>
+                {i > 0 && <p className="muted way-or">ou (or)</p>}
+                <p className="lemma number-words">{way}</p>
+              </div>
+            ))}
+            {pt && <p className="word-hero-pt">{pt}</p>}
+          </div>
+          <div className="ipa-row muted">
+            <Flag country={accent} />
+            {ipa && <span className="ipa">/{ipa}/</span>}
+            {canSpeak() && (
+              <>
+                <button className="icon" onClick={() => speakWays(exercise.words, accent)} aria-label="Ouvir a resposta">🔊</button>
+                <button className="icon" onClick={() => speakWays(exercise.words, accent, true)} aria-label="Ouvir a resposta devagar">🐢</button>
+              </>
+            )}
+          </div>
+          <div className="ipa-row muted">
+            <Flag country={other} />
+            {otherIpa && <span className="ipa">/{otherIpa}/</span>}
+            {canSpeak() && (
+              <>
+                <button className="icon" onClick={() => speakWays(exercise.words, other)} aria-label="Ouvir a outra pronúncia">🔊</button>
+                <button className="icon" onClick={() => speakWays(exercise.words, other, true)} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
+              </>
+            )}
+          </div>
           {exercise.tip && <p className="muted">💡 {exercise.tip}</p>}
           {rate && (
             <div className="rating" role="group" aria-label="Quão fácil foi?">
               <span className="block-label">Quão fácil foi?</span>
               <div className="rating-buttons">
-                <button aria-pressed={!result} disabled={!!result}>Errei</button>
                 {RATINGS.map((r) => (
-                  <button key={r.id} aria-pressed={!!result && rating === r.id} disabled={!result} onClick={() => setRating(r.id)}>{r.label}</button>
+                  <button key={r.id} aria-pressed={chosen === r.id} disabled={r.id === 'wrong' ? !!result : !result}
+                    onClick={() => { setRating(r.id); lastRating = r.id }}>{r.label}</button>
                 ))}
               </div>
             </div>
           )}
-          <button className="button primary" onClick={() => onNext(result, result ? rating : 'wrong')}>Continuar</button>
+          <div className="sticky-action study-foot">
+            {after && (
+              <p className="light-change">
+                <span className="muted">Volta {timeUntil(after.due, answeredAt!)}</span>
+                <LightBadge light={lightOf(after)} compact />
+              </p>
+            )}
+            <button className="primary" onClick={() => onNext(result, chosen)}>Continuar</button>
+          </div>
         </div>
       )}
     </div>

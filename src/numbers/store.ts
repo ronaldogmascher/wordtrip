@@ -1,4 +1,4 @@
-import { createEmptyCard, Rating, type Grade } from 'ts-fsrs'
+import { createEmptyCard, Rating, type Card as FsrsCard, type Grade } from 'ts-fsrs'
 import { db, getSettings } from '../db/db.ts'
 import { recomputeDays } from '../game/km.ts'
 import { cities } from '../content/index.ts'
@@ -12,6 +12,11 @@ import { BOSS_PASS, numberCardId, numberLessonId } from './trail.ts'
 /** The rating of a trail answer: wrong is always "Errei"; right is Difícil, Bom or Fácil. */
 export type NumberRating = 'wrong' | 'hard' | 'good' | 'easy'
 const GRADES: Record<NumberRating, Grade> = { wrong: Rating.Again, hard: Rating.Hard, good: Rating.Good, easy: Rating.Easy }
+
+/** How a deck card would look after this rating (for "Volta em…" before it is saved). */
+export function previewNumberCard(fsrs: FsrsCard | undefined, rating: NumberRating, now = new Date()): FsrsCard {
+  return scheduleFsrs(fsrs ?? createEmptyCard(now), now, GRADES[rating])
+}
 
 /** Schedules one deck card after an answer. */
 export async function answerNumberCard(stageId: string, itemId: string, rating: NumberRating, now = new Date()) {
