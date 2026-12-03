@@ -1,3 +1,4 @@
+import type { ExamMistake } from '../study/errorKind.ts'
 import Dexie, { type EntityTable } from 'dexie'
 import type { Card } from 'ts-fsrs'
 
@@ -211,6 +212,8 @@ export interface BossAttempt {
   unfinished?: boolean
   /** A city finished by a placement test, not a real try (left out of the test stats). */
   skipped?: boolean
+  /** The wrong answers, with their kind (city bosses and pack mini-bosses, from v1.27 on). */
+  mistakes?: ExamMistake[]
 }
 
 /** Spaced-repetition card for one IPA sound (Trilha de IPA). */

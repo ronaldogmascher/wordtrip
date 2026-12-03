@@ -2,7 +2,7 @@
 // countries…), plus the classic traps: embarrassing pronunciations and false friends.
 // Hand-written sentences with translations, answered by choosing.
 
-export type RuleTopic = 'prep-time' | 'prep-place' | 'a-an' | 'the-places' | 'much-many' | 'for-since' | 'make-do' | 'say-tell'
+export type RuleTopic = 'prep-time' | 'prep-place' | 'a-an' | 'plural' | 'the-places' | 'much-many' | 'for-since' | 'make-do' | 'say-tell'
   | 'pronunciation' | 'false-friends' | 'polite'
   | 'link-basic' | 'link-sequence' | 'link-contrast' | 'link-talk' | 'link-formal'
 
@@ -30,6 +30,10 @@ export const RULE_TOPICS: RuleInfo[] = [
   {
     id: 'a-an', label: 'a / an', icon: '🔤', options: ['a', 'an'],
     rule: 'Depende do SOM, não da letra: an antes de som de vogal (an hour, an apple), a antes de som de consoante (a university, a car).',
+  },
+  {
+    id: 'plural', label: 'Singular e plural', icon: '👥', options: [],
+    rule: 'Mais de um ganha -s (cars), -es depois de s, x, ch, sh (buses, boxes) e -ies no lugar de consoante + y (cities). Alguns são irregulares: child → children, person → people, man → men. Com a, an, one, this, each, fica no singular.',
   },
   {
     id: 'the-places', label: 'the com países e lugares', icon: '🌎', options: ['the', NOTHING],
@@ -112,6 +116,10 @@ const friend = (text: string, word: string, pt: string, right: string, trap: str
 /** A request or reply: the polite way and the one that sounds rude, with why. */
 const polite = (text: string, right: string, rude: string, pt: string, note: string): RuleSentence =>
   ({ text, answer: right, pt, options: [right, rude], hint: 'Qual soa educado?', note })
+
+/** Singular or plural: the right form and the other one. */
+const number = (text: string, right: string, wrong: string, pt: string, note?: string): RuleSentence =>
+  ({ text, answer: right, pt, options: [right, wrong], note })
 
 const link = (text: string, answer: string, wrong: [string, string], pt: string, note?: string): RuleSentence =>
   ({ text, answer, pt, options: [answer, ...wrong], note })
@@ -358,6 +366,24 @@ export const RULE_SENTENCES: Record<RuleTopic, RuleSentence[]> = {
     link('We loved Cancún. ____, have you ever been there?', 'By the way', ['Therefore', 'Besides'], 'Adoramos Cancún. Aliás, você já foi lá?'),
     link('I thought it was expensive, but ____ it was cheap.', 'actually', ['therefore', 'by the way'], 'Achei que era caro, mas na verdade era barato.'),
     link('He missed the bus and, ____, he was late for work.', 'therefore', ['besides', 'by the way'], 'Ele perdeu o ônibus e, portanto, chegou atrasado ao trabalho.'),
+  ],
+  plural: [
+    number('There are three ____ in the parking lot.', 'buses', 'bus', 'Há três ônibus no estacionamento.', 'Depois de s, x, ch, sh: + es.'),
+    number('We visited five ____ in Brazil.', 'cities', 'citys', 'Visitamos cinco cidades no Brasil.', 'Consoante + y vira -ies.'),
+    number('The ____ are playing on the beach.', 'children', 'childs', 'As crianças estão brincando na praia.', 'child → children é irregular.'),
+    number('Many ____ visit Rio every year.', 'people', 'persons', 'Muitas pessoas visitam o Rio todo ano.', 'person → people no dia a dia.'),
+    number('I have one ____ and two sisters.', 'brother', 'brothers', 'Eu tenho um irmão e duas irmãs.', 'Com one, fica no singular.'),
+    number('Each ____ has a small kitchen.', 'room', 'rooms', 'Cada quarto tem uma pequena cozinha.', 'Com each e every, singular.'),
+    number('She bought two ____ of water.', 'bottles', 'bottle', 'Ela comprou duas garrafas de água.'),
+    number('My ____ hurt after the long walk.', 'feet', 'foots', 'Meus pés doem depois da longa caminhada.', 'foot → feet é irregular.'),
+    number('Put the ____ on the table, please.', 'knives', 'knifes', 'Ponha as facas na mesa, por favor.', 'knife → knives: -f/-fe vira -ves.'),
+    number('This ____ is very comfortable.', 'chair', 'chairs', 'Esta cadeira é muito confortável.', 'Com this e that, singular; com these e those, plural.'),
+    number('Those ____ are from Argentina.', 'tourists', 'tourist', 'Aqueles turistas são da Argentina.'),
+    number('We need two ____ for the trip.', 'boxes', 'boxs', 'Precisamos de duas caixas para a viagem.', 'Depois de x: + es.'),
+    number('There is a ____ near the hotel.', 'pharmacy', 'pharmacies', 'Tem uma farmácia perto do hotel.', 'Com a e an, singular.'),
+    number('The ____ were very kind to us.', 'women', 'womans', 'As mulheres foram muito gentis com a gente.', 'woman → women é irregular.'),
+    number('I saw some ____ in the river.', 'fish', 'fishes', 'Eu vi alguns peixes no rio.', 'fish quase sempre fica igual no plural.'),
+    number('He goes to the gym three ____ a week.', 'days', 'daies', 'Ele vai à academia três dias por semana.', 'Vogal + y: só + s.'),
   ],
   'link-formal': [
     link('The trip was difficult. ____, we enjoyed every moment.', 'Nevertheless', ['Furthermore', 'Whereas'], 'A viagem foi difícil. Contudo, aproveitamos cada momento.'),
