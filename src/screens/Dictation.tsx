@@ -1,3 +1,4 @@
+import { useExamGuard } from '../game/examGuard.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveTime } from '../study/activeTime.ts'
 import { useEffect, useState } from 'react'
@@ -180,6 +181,7 @@ function StageRun({ stage, boss }: { stage: DictationStage; boss: boolean }) {
   const index = STAGES.indexOf(stage)
   const [items, setItems] = useState<DictationItem[] | null>(null)
   const [end, setEnd] = useState<{ checks: DictationCheck[]; xp: number; won?: boolean; bossReady?: boolean } | null>(null)
+  useExamGuard(boss && end === null, true)
   const [round, setRound] = useState(0)
   useEffect(() => { void studiedPool().then((pool) => setItems(stageRound(stage, pool, boss ? BOSS_ROUND : TRAIN_ROUND))) }, [stage, boss, round])
   const name = `Desafio ${index + 1} · ${stage.name}`

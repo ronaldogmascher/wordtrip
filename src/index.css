@@ -719,3 +719,7 @@ button.recording { border-color: var(--red); color: var(--red); }
 .error-patterns { list-style: none; padding: 0; margin: 0.5rem 0; }
 .error-patterns li { margin-bottom: 0.9rem; }
 .error-patterns li p { margin: 0.2rem 0; }
+
+/* Trail bosses in the period reports: folded, so the list doesn't take over as trails grow. */
+.report-trails summary { cursor: pointer; }
+.report-trails ul { margin: 0.3rem 0 0; padding-left: 1.4rem; font-size: 0.95em; }

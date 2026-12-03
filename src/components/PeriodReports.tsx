@@ -28,7 +28,14 @@ function Report({ r, prev, label }: { r: MonthReport; prev?: MonthReport; label?
       <li>🆕 <strong>{r.newWords}</strong> palavras novas<Delta now={r.newWords} before={prev?.newWords} /></li>
       <li>🎯 <strong>{r.answers}</strong> respostas, {pct(r.correct, r.answers)}% de acertos</li>
       {r.tests > 0 && <li>📝 {r.tests} {r.tests === 1 ? 'prova' : 'provas'}, {r.testsPassed} {r.testsPassed === 1 ? 'aprovada' : 'aprovadas'}{r.cities > 0 && ` · ${r.cities} ${r.cities === 1 ? 'cidade vencida' : 'cidades vencidas'}`}</li>}
-      {r.trailBosses.length > 0 && <li>🏕️ Trilhas: {r.trailBosses.length} {r.trailBosses.length === 1 ? 'mini chefão vencido' : 'mini chefões vencidos'} <span className="muted">({r.trailBosses.join(', ')})</span></li>}
+      {r.trailBosses.length > 0 && (
+        <li>
+          <details className="report-trails">
+            <summary>🏕️ Trilhas: {r.trailBosses.length} {r.trailBosses.length === 1 ? 'mini chefão vencido' : 'mini chefões vencidos'}</summary>
+            <ul>{r.trailBosses.map((b, i) => <li key={i}>{b}</li>)}</ul>
+          </details>
+        </li>
+      )}
     </ul>
   )
 }
