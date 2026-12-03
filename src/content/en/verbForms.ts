@@ -619,4 +619,18 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   sketch: v('sketches', 'sketched', 'sketched', 'sketching', false),
   polish: v('polishes', 'polished', 'polished', 'polishing', false),
   cherish: v('cherishes', 'cherished', 'cherished', 'cherishing', false),
+  // B1 · Grand Canyon
+  erode: v('erodes', 'eroded', 'eroded', 'eroding', false),
+  descend: v('descends', 'descended', 'descended', 'descending', false),
+  ascend: v('ascends', 'ascended', 'ascended', 'ascending', false),
+  stumble: v('stumbles', 'stumbled', 'stumbled', 'stumbling', false),
+  echo: v('echoes', 'echoed', 'echoed', 'echoing', false),
+  gaze: v('gazes', 'gazed', 'gazed', 'gazing', false),
+  trek: v('treks', 'trekked', 'trekked', 'trekking', false),
+  scramble: v('scrambles', 'scrambled', 'scrambled', 'scrambling', false),
+  soar: v('soars', 'soared', 'soared', 'soaring', false),
+  crumble: v('crumbles', 'crumbled', 'crumbled', 'crumbling', false),
+  raft: v('rafts', 'rafted', 'rafted', 'rafting', false),
+  overheat: v('overheats', 'overheated', 'overheated', 'overheating', false),
+  glimpse: v('glimpses', 'glimpsed', 'glimpsed', 'glimpsing', false),
 }

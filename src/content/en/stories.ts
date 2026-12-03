@@ -285,4 +285,11 @@ export const STORIES: Record<string, CityStory> = {
       en: "Santa Fe is the oldest state capital in the United States: the Spanish founded it in 1610, even before the Mayflower pilgrims arrived. By law, almost every building downtown must have the adobe style, and in restaurants the official state question is \"Red or green?\", about the color of the chile. If you want both, you say \"Christmas\".",
     },
   },
+  'en:b1:16': {
+    boss: { name: "Nina, a guarda-parque do cânion", icon: "🥾", about: "Ela trabalha no Grand Canyon há vinte anos e já desceu e subiu o cânion mais de mil vezes. Só deixa seguir viagem quem conversa com ela em inglês sobre as rochas, os animais e a segurança na trilha." },
+    curiosity: {
+      pt: "O Grand Canyon tem 446 quilômetros de comprimento e quase 2 quilômetros de profundidade, e as rochas do fundo têm quase dois bilhões de anos. Lá embaixo, na aldeia de Supai, do povo havasupai, a correspondência ainda chega no lombo de mulas: é a única rota dos correios dos Estados Unidos feita assim até hoje.",
+      en: "The Grand Canyon is 446 kilometers long and almost 2 kilometers deep, and the rocks at the bottom are almost two billion years old. Down in the village of Supai, home of the Havasupai people, the mail still arrives on the backs of mules: it is the only route of the US Postal Service that still works this way.",
+    },
+  },
 }
