@@ -102,8 +102,8 @@ export default function DetourNew() {
         <div className="card funnel">
           <p><strong>{analysis.totalWords}</strong> palavras no texto</p>
           <p>→ <strong>{analysis.distinct}</strong> palavras diferentes (sem as muito comuns, como "the" e "of")</p>
-          <p>→ <span className="light-text learned">✔ {analysis.known.length} você já sabe</span></p>
-          <p>→ <span className="light-text learning">◐ {analysis.studying.length} você já está estudando</span></p>
+          <p>→ <span className="light-text learned">🟢 {analysis.known.length} você já sabe</span></p>
+          <p>→ <span className="light-text learning">🟡 {analysis.studying.length} você já está estudando</span></p>
           <p>→ <strong>{analysis.candidates.length} para aprender</strong></p>
         </div>
 
