@@ -15,6 +15,7 @@ import { legOf, phases } from '../content/index.ts'
 import { routeCities } from '../game/route.ts'
 import { LEGS } from '../content/legs.ts'
 import { db, getSettings, type StudyCard } from '../db/db.ts'
+import { markExamMisses } from '../study/examMiss.ts'
 import type { City, Dialogue } from '../content/types.ts'
 import { BOSS_PASS_SHARE, bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, choiceForUnstudied, pickBossTalk, type BossQuestion } from '../game/boss.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
@@ -85,17 +86,15 @@ export default function Boss() {
     return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} retake={retake} perfectFirst={firstTry && result.correct === result.total} />
   }
 
-  /** Saves the attempt and sends the words the boss caught back for review right away. */
+  /** Saves the attempt; the words the boss caught count as wrong answers (🔴, review right away). */
   const record = async (correct: number, total: number, missedIds: string[], missed: Missed[]) => {
     const passed = hasPassed(correct, total)
     const now = new Date()
-    await db.transaction('rw', db.bossAttempts, db.rewards, db.cards, async () => {
+    await db.transaction('rw', [db.bossAttempts, db.rewards, db.cards, db.reviews], async () => {
       if (attemptId !== null) await finishAttempt(attemptId, correct, total, passed)
       else await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
       if (passed && !retake) await db.rewards.update(city.phaseId, { claimedAt: now })
-      for (const card of await db.cards.where('senseId').anyOf(missedIds).toArray()) {
-        await db.cards.update(card.id, { 'fsrs.due': now })
-      }
+      await markExamMisses(missedIds, now)
     })
     setResult({ passed, correct, total, missed })
   }

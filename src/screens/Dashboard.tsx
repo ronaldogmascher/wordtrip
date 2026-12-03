@@ -1,3 +1,4 @@
+import { studyTime } from '../game/duration.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
@@ -27,13 +28,7 @@ import { addLight, lightOf, type Light } from '../study/scheduler.ts'
 const ORDER: Light[] = ['discovering', 'learning', 'learned']
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
 
-/** Study time: minutes in the first hour (33 min), hours and minutes up to a day (2h45min), then hours only (73 horas). */
-function duration(seconds: number): string {
-  const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes} min`
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}min`
-  return `${Math.floor(minutes / 60)} horas`
-}
+const duration = (seconds: number) => studyTime(seconds / 60)
 
 export default function Dashboard() {
   const data = useLiveQuery(async () => {

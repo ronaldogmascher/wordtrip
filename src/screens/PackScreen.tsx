@@ -7,6 +7,7 @@ import StackedBar from '../components/StackedBar.tsx'
 import { packs } from '../content/index.ts'
 import type { Pack } from '../content/types.ts'
 import { db, type StudyCard } from '../db/db.ts'
+import { markExamMisses } from '../study/examMiss.ts'
 import { useDevMode } from '../dev.ts'
 import { hasPassed, makeBossQuestions, nextTryAt, passMark, type BossQuestion } from '../game/boss.ts'
 import { fmt, fuelBonus, fuelLeft, ownsPack, PACK_BOSS_QUESTIONS, packBossId, packPrice, packProgress, packSlug, shelfInfo } from '../game/shop.ts'
@@ -58,12 +59,11 @@ export default function PackScreen() {
       const correct = all.filter((a) => a.check !== 'wrong').length
       const passed = hasPassed(correct, all.length)
       const now = new Date()
-      await db.transaction('rw', db.bossAttempts, db.cards, async () => {
+      await db.transaction('rw', [db.bossAttempts, db.cards, db.reviews], async () => {
         if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed)
         else await db.bossAttempts.add({ phaseId: bossId, at: now, correct, total: all.length, passed })
-        // The words the mini-boss caught come back for review right away.
-        const missed = all.filter((a) => a.check === 'wrong').map((a) => a.question.sense.id)
-        for (const card of await db.cards.where('senseId').anyOf(missed).toArray()) await db.cards.update(card.id, { 'fsrs.due': now })
+        // The words the mini-boss caught count as wrong answers (🔴, review right away).
+        await markExamMisses(all.filter((a) => a.check === 'wrong').map((a) => a.question.sense.id), now)
       })
       setResult({ passed, correct })
     }

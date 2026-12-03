@@ -57,6 +57,7 @@ export function recomputeDays(days: StudyDay[], reviews: ReviewEntry[], cards: S
   const firstSeen = new Set<string>()
   const km = new Map<string, number>()
   for (const r of [...reviews].sort((a, b) => +a.at - +b.at)) {
+    if (r.exam) continue
     const isNew = !firstSeen.has(r.cardId)
     firstSeen.add(r.cardId)
     const date = localDate(r.at)

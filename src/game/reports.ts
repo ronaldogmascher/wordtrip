@@ -56,7 +56,7 @@ function spanReport(key: string, first: string, last: string, current: boolean, 
     if (studied.has(date)) bestStreak = Math.max(bestStreak, ++run)
     else if (!covered.has(date)) run = 0
   }
-  const spanReviews = reviews.filter((r) => inSpan(localDate(r.at)))
+  const spanReviews = reviews.filter((r) => !r.exam && inSpan(localDate(r.at)))
   const tries = realTries(attempts).filter((a) => inSpan(localDate(a.at)))
   const today = localDate(now)
   return {
