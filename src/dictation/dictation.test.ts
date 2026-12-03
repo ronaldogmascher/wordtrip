@@ -28,9 +28,12 @@ describe('dictation', () => {
 
   it('uses full example sentences, without quotes, digits or very short ones', () => {
     const quiet = getSense('en:quietly:adv:1')!
-    expect(dictationSentences(quiet).map((d) => d.text)).toEqual(['Walk quietly, or the birds will fly away.'])
+    expect(dictationSentences(quiet).map((d) => d.text)).toContain('Walk quietly, or the birds will fly away.')
+    // Its first sentence has digits ("42 years"), so only the extra ones are used.
     const erupt = getSense('en:erupt:v:1')!
-    expect(dictationSentences(erupt)).toEqual([])
+    const texts = dictationSentences(erupt).map((d) => d.text)
+    expect(texts.length).toBeGreaterThan(0)
+    expect(texts.some((t) => /\d/.test(t))).toBe(false)
   })
 
   it('picks the words seen longest ago first, one sentence each', () => {
@@ -40,7 +43,7 @@ describe('dictation', () => {
       { senseId: 'en:erupt:v:1', lastSeen: new Date('2026-10-01') },
       { senseId: 'en:quietly:adv:1', lastSeen: new Date('2026-11-01') },
     ], senses, 5, () => 0.5)
-    expect(picked.map((p) => p.senseId)).toEqual(['en:quietly:adv:1', 'en:dense:adj:1'])
+    expect(picked.map((p) => p.senseId)).toEqual(['en:erupt:v:1', 'en:quietly:adv:1', 'en:dense:adj:1'])
   })
 
   it('follows the trip: most of the round comes from the last cities reached', () => {

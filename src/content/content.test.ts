@@ -190,9 +190,9 @@ describe('extra example sentences', () => {
     }
   })
 
-  it('give every A1 and A2 card at least three sentences, all different', async () => {
+  it('give every A1, A2 and early B1 card (up to Memphis) at least three sentences, all different', async () => {
     const { phases } = await import('./index.ts')
-    for (const phase of phases.filter((p) => p.id.startsWith('en:a1:') || p.id.startsWith('en:a2:'))) {
+    for (const phase of phases.filter((p) => /^en:a[12]:/.test(p.id) || /^en:b1:(0\d|1[0-4])$/.test(p.id))) {
       for (const s of phase.senses) {
         expect(s.examples.length, s.id).toBeGreaterThanOrEqual(3)
         expect(new Set(s.examples.map((e) => e.text)).size, `${s.id} ${s.examples.map((e) => e.text).join(' | ')}`).toBe(s.examples.length)
