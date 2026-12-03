@@ -15,7 +15,8 @@ import { buyPack } from '../shop/store.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { lightOf, type Light } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
-import { BossQuestionCard, type Answer } from './Boss.tsx'
+import { BossQuestionCard, TestPatterns, type Answer } from './Boss.tsx'
+import { mistakeOf } from '../study/errorKind.ts'
 import { BuyButton } from './Shop.tsx'
 import ExamGate from '../components/ExamGate.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
@@ -60,8 +61,9 @@ export default function PackScreen() {
       const passed = hasPassed(correct, all.length)
       const now = new Date()
       await db.transaction('rw', [db.bossAttempts, db.cards, db.reviews], async () => {
-        if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed)
-        else await db.bossAttempts.add({ phaseId: bossId, at: now, correct, total: all.length, passed })
+        const mistakes = all.filter((a) => a.check === 'wrong').map(mistakeOf)
+        if (attemptId !== null) await finishAttempt(attemptId, correct, all.length, passed, mistakes)
+        else await db.bossAttempts.add({ phaseId: bossId, at: now, correct, total: all.length, passed, mistakes })
         // The words the mini-boss caught count as wrong answers (🔴, review right away).
         await markExamMisses(all.filter((a) => a.check === 'wrong').map((a) => a.question.sense.id), now)
       })
@@ -195,6 +197,7 @@ function PackBossResult({ pack, answers, passed, correct, retryNow, onRetry, onB
       <div className="card">
         <p className="muted">{pack.boss.icon} {passed ? `Você venceu ${pack.boss.name}!` : `${pack.boss.name} venceu desta vez. Revise e volte para a revanche.`}</p>
         <p><strong>{correct}</strong> de {answers.length} acertos ({Math.round((correct / answers.length) * 100)}%). Precisava de {passMark(answers.length)} (70%).</p>
+        <TestPatterns mistakes={missed.map(mistakeOf)} />
         <SaveNudge />
         {passed ? (
           <div className="magnet magnet-big">

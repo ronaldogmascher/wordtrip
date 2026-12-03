@@ -5,7 +5,7 @@ import Flag from '../components/Flag.tsx'
 import Fold from '../components/Fold.tsx'
 import RoundSize from '../components/RoundSize.tsx'
 import { clampSize, FREE_CAP, FREE_MIN } from '../components/roundSize.ts'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { getSettings, type Accent } from '../db/db.ts'
 import { isRight, makeSession, TOPICS, type GrammarMode, type GrammarQuestion, type GrammarTopic } from '../grammar/exercises.ts'
@@ -27,7 +27,10 @@ export default function Grammar() {
   useActiveTime(true)
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
-  const [chosen, setChosen] = useState<Topic[]>(['present-simple', 'past-simple'])
+  // A link from the test error patterns ("?tema=past-simple") opens with that topic chosen.
+  const [params] = useSearchParams()
+  const linked = ALL_TOPICS.find((t) => t.id === params.get('tema'))?.id
+  const [chosen, setChosen] = useState<Topic[]>(linked ? [linked] : ['present-simple', 'past-simple'])
   const tripInfo = useTripState()
   const dev = useDevMode()
   // Each topic opens at its point of the trip; locked ones show what opens them.

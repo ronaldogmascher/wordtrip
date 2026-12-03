@@ -1,4 +1,5 @@
 import { studyTime } from '../game/duration.ts'
+import ErrorPatterns from '../components/ErrorPatterns.tsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import LightBadge from '../components/LightBadge.tsx'
@@ -38,7 +39,7 @@ export default function Dashboard() {
     const beaten = new Set(bosses.filter((b) => b.passed).map((b) => b.phaseId))
     const route = routeCities(profile?.homeCity)
     const city = route.find((c) => !beaten.has(c.phaseId)) ?? route[route.length - 1]
-    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), trails: trailBossRecords(lessons), bonus: bonusKm(bosses), covered: coveredDates(purchases), usedSpares: sparesUsed(purchases), spares: sparesLeft(purchases), now: new Date() }
+    return { cards, reviews, days, ipaCards, city, route, tests: testStats(bosses), mistakes: bosses.flatMap((b) => b.mistakes ?? []), trails: trailBossRecords(lessons), bonus: bonusKm(bosses), covered: coveredDates(purchases), usedSpares: sparesUsed(purchases), spares: sparesLeft(purchases), now: new Date() }
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
   const { cards, reviews, days, ipaCards, city, route, tests, trails, bonus, covered, usedSpares, spares, now } = data
@@ -115,6 +116,17 @@ export default function Dashboard() {
                   <div className="stat-tile"><span className="stat-number">{pct(acc.withTranslation, acc.answers)}%</span><span>com tradução</span></div>
                 </div>
                 <p className="muted">Nos últimos 30 dias. Usar a tradução não é problema: ela serve para o app saber quando mostrar a palavra de novo.</p>
+              </>
+            )}
+          </Fold>
+
+          <Fold title="🔍 Padrões de erro nas provas">
+            {data.mistakes.length === 0 ? (
+              <p className="muted">Depois da próxima prova (chefão ou mini chefão de pacote), aparece aqui que tipo de erro você mais comete, como o -s da 3ª pessoa ou os verbos irregulares, com o atalho para treinar.</p>
+            ) : (
+              <>
+                <p className="muted">Os erros de todas as provas desde a versão 1.27, agrupados por tipo ({data.mistakes.length} no total).</p>
+                <ErrorPatterns mistakes={data.mistakes} limit={6} />
               </>
             )}
           </Fold>

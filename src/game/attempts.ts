@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { db, type BossAttempt } from '../db/db.ts'
 import { markExerciseDone } from '../study/practice.ts'
+import type { ExamMistake } from '../study/errorKind.ts'
 
 // Every test (city boss, border boss, CNH, placement, pack mini-boss) is saved as soon as it starts:
 // leaving the app or giving up in the middle counts as a lost try, so nobody can restart a test
@@ -12,8 +13,8 @@ export async function startAttempt(phaseId: string, total: number): Promise<numb
 }
 
 /** Completes a try started with `startAttempt`. */
-export async function finishAttempt(id: number, correct: number, total: number, passed: boolean): Promise<void> {
-  await db.bossAttempts.update(id, { correct, total, passed, unfinished: false })
+export async function finishAttempt(id: number, correct: number, total: number, passed: boolean, mistakes?: ExamMistake[]): Promise<void> {
+  await db.bossAttempts.update(id, { correct, total, passed, unfinished: false, ...(mistakes ? { mistakes } : {}) })
   // Callers save the try inside their own transaction, which doesn't include the days table:
   // marking the day must run outside it, or the whole save fails (and the test hangs).
   void Dexie.ignoreTransaction(() => markExerciseDone())

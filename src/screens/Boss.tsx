@@ -16,10 +16,12 @@ import { routeCities } from '../game/route.ts'
 import { LEGS } from '../content/legs.ts'
 import { db, getSettings, type StudyCard } from '../db/db.ts'
 import { markExamMisses } from '../study/examMiss.ts'
+import { errorKind, mistakeOf, type ExamMistake } from '../study/errorKind.ts'
+import ErrorPatterns from '../components/ErrorPatterns.tsx'
 import type { City, Dialogue } from '../content/types.ts'
-import { BOSS_PASS_SHARE, bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, choiceForUnstudied, pickBossTalk, type BossQuestion } from '../game/boss.ts'
+import { BOSS_PASS_SHARE, bossPool, hasPassed, isBorder, makeBossQuestions, MOTORHOME_UPGRADES, nextTryAt, passMark, questionCount, sensesForMissedLines, senseOfLine, choiceForUnstudied, pickBossTalk, type BossQuestion } from '../game/boss.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
-import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
+import { filled, isTyped, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import { routeProgress } from '../game/progress.ts'
 import { checkAnswer, checkBest, type AnswerCheck } from '../study/answer.ts'
 import { timeUntil } from '../study/when.ts'
@@ -36,6 +38,17 @@ import { finishAttempt, leftLastTry, minutesFor, startAttempt } from '../game/at
 
 export interface Answer { question: BossQuestion; typed: string; check: AnswerCheck }
 
+/** "Onde você mais errou", on the result of a test. */
+export function TestPatterns({ mistakes }: { mistakes: ExamMistake[] }) {
+  if (!mistakes.length) return null
+  return (
+    <>
+      <h2>🔍 Onde você mais errou</h2>
+      <ErrorPatterns mistakes={mistakes} />
+    </>
+  )
+}
+
 /** What the result screen lists: the words (or lines) that escaped. */
 interface Missed { key: string; text: string; note?: string }
 
@@ -48,7 +61,7 @@ export default function Boss() {
   const city = cities.find((c) => c.phaseId === phaseId)
   const [questions, setQuestions] = useState<BossQuestion[] | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
-  const [result, setResult] = useState<{ passed: boolean; correct: number; total: number; missed: Missed[] } | null>(null)
+  const [result, setResult] = useState<{ passed: boolean; correct: number; total: number; missed: Missed[]; mistakes: ExamMistake[] } | null>(null)
   // B1 on: the boss is a conversation (null until it starts, then its answered lines).
   const [talk, setTalk] = useState<TurnResult[] | 'playing' | null>(null)
   const [chosenTalk, setChosenTalk] = useState<Dialogue | null>(null)
@@ -83,20 +96,20 @@ export default function Boss() {
     const retryNow = !result.passed && retryAt !== null && retryAt <= data.now
     const tryAgain = () => { setQuestions(null); setAnswers([]); setTalk(null); setChosenTalk(null); setResult(null); setAttemptId(null); setRetake(false) }
     const firstTry = data.attempts.filter((a) => a.phaseId === city.phaseId).length === 1
-    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} retake={retake} perfectFirst={firstTry && result.correct === result.total} />
+    return <BossResult cities={cities} cityIndex={cities.indexOf(city)} border={border} total={result.total} missed={result.missed} passed={result.passed} correct={result.correct} reward={data.reward?.text} retryNow={retryNow} onRetry={tryAgain} retake={retake} perfectFirst={firstTry && result.correct === result.total} mistakes={result.mistakes} />
   }
 
   /** Saves the attempt; the words the boss caught count as wrong answers (🔴, review right away). */
-  const record = async (correct: number, total: number, missedIds: string[], missed: Missed[]) => {
+  const record = async (correct: number, total: number, missedIds: string[], missed: Missed[], mistakes: ExamMistake[]) => {
     const passed = hasPassed(correct, total)
     const now = new Date()
     await db.transaction('rw', [db.bossAttempts, db.rewards, db.cards, db.reviews], async () => {
-      if (attemptId !== null) await finishAttempt(attemptId, correct, total, passed)
-      else await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed })
+      if (attemptId !== null) await finishAttempt(attemptId, correct, total, passed, mistakes)
+      else await db.bossAttempts.add({ phaseId: city.phaseId, at: now, correct, total, passed, mistakes })
       if (passed && !retake) await db.rewards.update(city.phaseId, { claimedAt: now })
       await markExamMisses(missedIds, now)
     })
-    setResult({ passed, correct, total, missed })
+    setResult({ passed, correct, total, missed, mistakes })
   }
 
   if (bossTalk && talk) {
@@ -104,7 +117,14 @@ export default function Boss() {
     const finishTalk = async (all: TurnResult[]) => {
       const wrong = all.filter((r) => r.check === 'wrong').map((r) => bossTalk.turns[r.turn])
       const ids = [...sensesForMissedLines(phase!, wrong).map((s) => s.id), ...(phase?.dialogues ?? []).map((d) => d.id)]
-      await record(rightCount(all), lines, wrong.some(Boolean) ? ids : [], wrong.map((t, i) => ({ key: String(i), text: filled(t), note: t.pt })))
+      const mistakes = all.filter((r) => r.check === 'wrong').map((r): ExamMistake => {
+        const turn = bossTalk.turns[r.turn]
+        const sense = senseOfLine(phase!, turn)
+        return isTyped(turn, true) && turn.answer
+          ? { senseId: sense?.id ?? '', expected: turn.answer, typed: r.given, kind: errorKind(sense?.lemma ?? turn.answer, r.given, turn.answer) }
+          : { senseId: sense?.id ?? '', expected: filled(turn), typed: r.given, kind: 'choice' }
+      })
+      await record(rightCount(all), lines, wrong.some(Boolean) ? ids : [], wrong.map((t, i) => ({ key: String(i), text: filled(t), note: t.pt })), mistakes)
     }
     return (
       <section className="screen">
@@ -129,7 +149,7 @@ export default function Boss() {
     const finish = async (all: Answer[]) => {
       const missed = all.filter((a) => a.check === 'wrong')
       await record(all.length - missed.length, all.length, missed.map((a) => a.question.sense.id),
-        missed.map((a) => ({ key: a.question.sense.id, text: a.question.answer, note: a.question.sense.translationPt })))
+        missed.map((a) => ({ key: a.question.sense.id, text: a.question.answer, note: a.question.sense.translationPt })), missed.map(mistakeOf))
     }
     if (answers.length >= questions.length) return <section className="screen"><p className="muted">Contando os acertos…</p></section>
     return (
@@ -280,8 +300,8 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
   )
 }
 
-function BossResult({ cities, cityIndex, border, total, missed, passed, correct, reward, retryNow, onRetry, retake, perfectFirst }: {
-  retryNow: boolean; onRetry: () => void; retake: boolean; perfectFirst: boolean
+function BossResult({ cities, cityIndex, border, total, missed, passed, correct, reward, retryNow, onRetry, retake, perfectFirst, mistakes }: {
+  retryNow: boolean; onRetry: () => void; retake: boolean; perfectFirst: boolean; mistakes: ExamMistake[]
   cities: City[]; cityIndex: number; border: boolean; total: number; missed: Missed[]; passed: boolean; correct: number; reward?: string
 }) {
   const city = cities[cityIndex]
@@ -302,6 +322,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
               </ul>
             </>
           )}
+          <TestPatterns mistakes={mistakes} />
           <SaveNudge />
           <button className="button primary" onClick={onRetry}>🔁 Refazer de novo</button>
           <Link className="button" to="/mapa">Voltar ao mapa</Link>
@@ -319,6 +340,7 @@ function BossResult({ cities, cityIndex, border, total, missed, passed, correct,
           </p>
         )}
         <p><strong>{correct}</strong> de {total} acertos ({Math.round((correct / total) * 100)}%). Precisava de {passMark(total)} (70%).</p>
+        <TestPatterns mistakes={mistakes} />
         <SaveNudge />
         {passed ? (
           <>
