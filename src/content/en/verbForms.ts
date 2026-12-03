@@ -605,4 +605,18 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   smoke: v('smokes', 'smoked', 'smoked', 'smoking', false),
   rub: v('rubs', 'rubbed', 'rubbed', 'rubbing', false),
   thrive: v('thrives', 'thrived', 'thrived', 'thriving', false),
+  // B1 · Santa Fe
+  hitchhike: v('hitchhikes', 'hitchhiked', 'hitchhiked', 'hitchhiking', false),
+  refuel: v('refuels', 'refueled', 'refueled', 'refueling', false),
+  brake: v('brakes', 'braked', 'braked', 'braking', false),
+  overtake: v('overtakes', 'overtook', 'overtaken', 'overtaking', true),
+  tow: v('tows', 'towed', 'towed', 'towing', false),
+  sculpt: v('sculpts', 'sculpted', 'sculpted', 'sculpting', false),
+  mold: v('molds', 'molded', 'molded', 'molding', false),
+  glaze: v('glazes', 'glazed', 'glazed', 'glazing', false),
+  dye: v('dyes', 'dyed', 'dyed', 'dyeing', false),
+  haggle: v('haggles', 'haggled', 'haggled', 'haggling', false),
+  sketch: v('sketches', 'sketched', 'sketched', 'sketching', false),
+  polish: v('polishes', 'polished', 'polished', 'polishing', false),
+  cherish: v('cherishes', 'cherished', 'cherished', 'cherishing', false),
 }

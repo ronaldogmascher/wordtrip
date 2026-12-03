@@ -278,4 +278,11 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Memphis is called the birthplace of rock and roll: in a tiny studio in the city, Elvis Presley recorded his first song in 1954. The city is also home to the Lorraine Motel, where Martin Luther King Jr. was assassinated in 1968, now the National Civil Rights Museum. And in a downtown hotel, ducks ride the elevator every day at 11 a.m. and walk on a red carpet to the fountain.',
     },
   },
+  'en:b1:15': {
+    boss: { name: "Dolores, a artista da estrada", icon: "👩🏽‍🎨", about: "Ela dirige uma picape velha pela Rota 66 há trinta anos, pintando o deserto e vendendo cerâmica nas feiras. Só deixa seguir viagem quem conversa com ela em inglês sobre a estrada, a arte dos povos Pueblo e a comida apimentada do Novo México." },
+    curiosity: {
+      pt: "Santa Fe é a capital estadual mais antiga dos Estados Unidos: foi fundada pelos espanhóis em 1610, antes até da chegada dos peregrinos do Mayflower. Por lei, quase todas as construções do centro precisam ter o estilo de adobe, e no restaurante a pergunta oficial do estado é \"Red or green?\", sobre a cor da pimenta. Quem quer as duas responde \"Christmas\".",
+      en: "Santa Fe is the oldest state capital in the United States: the Spanish founded it in 1610, even before the Mayflower pilgrims arrived. By law, almost every building downtown must have the adobe style, and in restaurants the official state question is \"Red or green?\", about the color of the chile. If you want both, you say \"Christmas\".",
+    },
+  },
 }
