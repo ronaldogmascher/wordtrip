@@ -34,6 +34,8 @@ export interface Settings {
   /** How long the learner plans to study per day; above POMODORO_GOAL_MINUTES the pomodoro is offered. */
   dailyGoalMinutes: number
   accent: Accent
+  /** Voice gender per accent; undefined = American woman and British man (DEFAULT_VOICES). */
+  voices?: Record<Accent, 'female' | 'male'>
   /** Pomodoro: study blocks of active time with short rests ("parada para descanso"). */
   pomodoro: { enabled?: boolean; studyMinutes: number; breakMinutes: number; longBreakMinutes: number; cyclesBeforeLongBreak: number }
   /** Interface language; the app suggests English when the learner reaches B1. */

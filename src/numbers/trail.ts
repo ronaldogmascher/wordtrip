@@ -29,7 +29,7 @@ export interface NumberStage {
 export const NUMBER_STAGES: NumberStage[] = [
   { id: 'numbers1', icon: '🔢', name: 'Números 1: até 100 e as centenas', category: 'numbers', challenge: 1,
     about: 'De zero a cem e as centenas até mil. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
-  { id: 'numbers2', icon: '🏙️', name: 'Números 2: milhares, milhões e o zero "oh"', category: 'numbers', challenge: 1, after: 'numbers1',
+  { id: 'numbers2', icon: '🧮', name: 'Números 2: milhares, milhões e o zero "oh"', category: 'numbers', challenge: 1, after: 'numbers1',
     about: 'Milhares, milhões, bilhões e trilhões, os decimais com point e os números falados algarismo por algarismo (quarto 204 = two oh four, telefone, 007).' },
   { id: 'prices', icon: '💵', name: 'Preços', category: 'prices', challenge: 2, after: 'numbers1',
     about: 'Dólares e centavos (ou libras e pence, no sotaque britânico), do jeito completo e do jeito do dia a dia (twelve ninety-nine), dos centavos aos milhares.' },
@@ -116,10 +116,12 @@ export const finalOpen = (lessons: SchoolLesson[]) => CORE_STAGES.every((s) => n
 /** Traffic-light counts of a stage's deck. */
 export function deckLights(stage: NumberStage, cards: { id: string; fsrs: FsrsCard }[]) {
   const byId = new Map(cards.map((c) => [c.id, c]))
-  const counts = { discovering: 0, learning: 0, learned: 0 }
+  // `unseen` counts the cards never answered; they are also counted as discovering.
+  const counts = { discovering: 0, learning: 0, learned: 0, unseen: 0 }
   for (const item of deckOf(stage, false)) {
     const card = byId.get(numberCardId(stage.id, item.id))
     counts[card ? lightOf(card.fsrs) : 'discovering']++
+    if (!card) counts.unseen++
   }
   return counts
 }

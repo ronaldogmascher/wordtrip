@@ -3,14 +3,14 @@ import { x, type ExtraExamples } from './helpers.ts'
 // Rio de Janeiro (A1 · 3): present simple, third person -s, plurals, imperatives and can.
 export const a1_03: ExtraExamples = {
   'en:run:v:1': [x('My dog ____ very fast.', 'runs', 'Meu cachorro corre muito rápido.', 'p'), x('Don\'t ____ near the pool!', 'run', 'Não corra perto da piscina!', 'i')],
-  'en:walk:v:1': [x('She ____ her dog twice a day.', 'walks', 'Ela passeia com o cachorro duas vezes por dia.', 'p'), x('We ____ to work when it\'s sunny.', 'walk', 'Nós vamos a pé para o trabalho quando faz sol.', 'p')],
+  'en:walk:v:1': [x("I ____ to school every morning.", "walk", "Eu vou a pé para a escola toda manhã.", 'p'), x('We ____ to work when it\'s sunny.', 'walk', 'Nós vamos a pé para o trabalho quando faz sol.', 'p')],
   'en:swim:v:1': [x('My little brother ____ like a fish.', 'swims', 'Meu irmãozinho nada como um peixe.', 'p'), x('Let\'s ____ in the lake!', 'swim', 'Vamos nadar no lago!', 'i')],
   'en:sleep:v:1': [x('The baby ____ ten hours a night.', 'sleeps', 'O bebê dorme dez horas por noite.', 'p'), x('I can\'t ____ when it\'s noisy.', 'sleep', 'Não consigo dormir quando está barulhento.', 'm')],
   'en:sit:v:1': [x('Can I ____ next to you?', 'sit', 'Posso me sentar ao seu lado?', 'm'), x('My grandma ____ by the window and reads.', 'sits', 'Minha avó se senta perto da janela e lê.', 'p')],
   'en:stand:v:1': [x('Please ____ up for the national anthem.', 'stand', 'Por favor, fiquem de pé para o hino nacional.', 'i'), x('He ____ at the bus stop every morning.', 'stands', 'Ele fica no ponto de ônibus toda manhã.', 'p')],
   'en:close:v:1': [x('The bank ____ at four.', 'closes', 'O banco fecha às quatro.', 'p'), x('____ your eyes and relax.', 'Close', 'Feche os olhos e relaxe.', 'i')],
-  'en:turn:v:1': [x('Please ____ off the lights when you leave.', 'turn', 'Por favor, apague as luzes quando sair.', 'i'), x('The road ____ right after the bridge.', 'turns', 'A estrada vira à direita depois da ponte.', 'p')],
-  'en:move:v:1': [x('Can you ____ your car, please?', 'move', 'Você pode tirar o seu carro, por favor?', 'm'), x('Many students ____ to big cities for college.', 'move', 'Muitos estudantes se mudam para cidades grandes para a faculdade.', 'p')],
+  'en:turn:v:1': [x("____ left at the next corner.", "Turn", "Vire à esquerda na próxima esquina.", 'i'), x('The road ____ right after the bridge.', 'turns', 'A estrada vira à direita depois da ponte.', 'p')],
+  'en:move:v:1': [x("My family wants to ____ to a bigger house.", "move", "Minha família quer se mudar para uma casa maior.", 'p'), x('Many students ____ to big cities for college.', 'move', 'Muitos estudantes se mudam para cidades grandes para a faculdade.', 'p')],
   'en:love:v:1': [x('My kids ____ the beach.', 'love', 'Meus filhos adoram a praia.', 'p'), x('She ____ cooking for her friends.', 'loves', 'Ela adora cozinhar para os amigos.', 'p')],
   'en:watch:v:1': [x('He ____ cartoons every morning.', 'watches', 'Ele assiste desenhos toda manhã.', 'p'), x('Let\'s ____ the sunset from the rocks.', 'watch', 'Vamos ver o pôr do sol das pedras.', 'i')],
   'en:listen:v:1': [x('She ____ to podcasts on the bus.', 'listens', 'Ela escuta podcasts no ônibus.', 'p'), x('____ carefully and repeat.', 'Listen', 'Escute com atenção e repita.', 'i')],

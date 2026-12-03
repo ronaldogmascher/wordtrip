@@ -113,7 +113,7 @@ function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
   const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
   const allWon = wonCount === c.stages.length
   return (
-    <details className={`card ipa-stage ${open ? '' : 'locked'}`} open={open && !allWon}>
+    <details className={`card ipa-stage ${open ? '' : 'locked'} ${allWon ? 'won' : ''}`} open={open && !allWon}>
       <summary>
         <span className="ipa-stage-icon" aria-hidden="true">{open ? c.icon : '🔒'}</span>
         <span>
@@ -137,7 +137,7 @@ function Level({ stage: s, single, open, lessons, cards, dev }: {
   const before = s.after ? stageById(s.after) : undefined
   const beforeWon = !before || numberBeaten(before.id, lessons)
   return (
-    <div className={`number-level ${open ? '' : 'locked'}`}>
+    <div className={`number-level ${open ? '' : 'locked'} ${won ? 'won' : ''}`}>
       {!single && (
         <h3>{open ? s.icon : '🔒'} {s.name} <span className="muted">· {won ? '🏆 mini chefão vencido' : open ? `${lights.learning + lights.learned} de ${DECK_SIZE} em 🟡 ou 🟢` : 'fechado'}</span></h3>
       )}
@@ -149,13 +149,14 @@ function Level({ stage: s, single, open, lessons, cards, dev }: {
       {open && (
         <>
           <p className="trail-counts">
-            <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering}</span>
+            <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering - lights.unseen}</span>
             <span className="state-learning">{LIGHTS.learning.icon} {lights.learning}</span>
             <span className="state-learned">{LIGHTS.learned.icon} {lights.learned}</span>
+            {lights.unseen > 0 && <span className="muted">⚪ {lights.unseen} {lights.unseen === 1 ? 'nunca visto' : 'nunca vistos'}</span>}
             <span className="muted">de {DECK_SIZE}</span>
           </p>
           <div className="stage-actions">
-            <Link className={`button ${ready && !won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
+            <Link className={`button ${ready || won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
             {ready
               ? <Link className={`button ${won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}&modo=chefao`}>⚔️ {won ? 'Enfrentar de novo' : 'Mini chefão'} ({BOSS_ROUND} perguntas)</Link>
               : <p className="muted">O mini chefão aparece quando {Math.ceil(DECK_SIZE * BOSS_READY_SHARE)} dos {DECK_SIZE} cards estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>}

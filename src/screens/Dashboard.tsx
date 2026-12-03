@@ -28,10 +28,12 @@ import { lightOf, type Light } from '../study/scheduler.ts'
 const ORDER: Light[] = ['discovering', 'learning', 'learned']
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
 
+/** Study time: minutes in the first hour (33 min), hours and minutes up to a day (2h45min), then hours only (73 horas). */
 function duration(seconds: number): string {
   const minutes = Math.round(seconds / 60)
   if (minutes < 60) return `${minutes} min`
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}min`
+  return `${Math.floor(minutes / 60)} horas`
 }
 
 export default function Dashboard() {

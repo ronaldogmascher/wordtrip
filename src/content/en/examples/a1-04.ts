@@ -10,7 +10,7 @@ export const a1_04: ExtraExamples = {
   'en:believe:v:1': [x('My little sister ____ in Santa Claus.', 'believes', 'Minha irmãzinha acredita em Papai Noel.', 'p'), x('Do you ____ in ghosts?', 'believe', 'Você acredita em fantasmas?', 'p')],
   'en:build:v:1': [x('Birds ____ their nests in spring.', 'build', 'Os pássaros constroem seus ninhos na primavera.', 'p'), x('My father ____ furniture in his garage.', 'builds', 'Meu pai constrói móveis na garagem.', 'p')],
   'en:change:v:1': [x('I want to ____ my hotel room. It\'s too noisy.', 'change', 'Quero trocar de quarto. Está barulhento demais.', 'p'), x('The city ____ a lot in summer.', 'changes', 'A cidade muda muito no verão.', 'p')],
-  'en:follow:v:1': [x('My cat ____ me everywhere.', 'follows', 'Meu gato me segue por toda parte.', 'p'), x('I ____ a lot of travel blogs.', 'follow', 'Sigo muitos blogs de viagem.', 'p')],
+  'en:follow:v:1': [x('My cat ____ me everywhere.', 'follows', 'Meu gato me segue por toda parte.', 'p'), x("____ me: I know the way.", "Follow", "Siga-me: eu sei o caminho.", 'i')],
   'en:keep:v:1': [x('She ____ all her old letters in a box.', 'keeps', 'Ela guarda todas as cartas antigas numa caixa.', 'p'), x('Please ____ the door closed.', 'keep', 'Por favor, mantenha a porta fechada.', 'i')],
   'en:lose:v:1': [x('My team always ____ on Sundays.', 'loses', 'Meu time sempre perde aos domingos.', 'p'), x('Don\'t ____ your passport!', 'lose', 'Não perca seu passaporte!', 'i')],
   'en:sell:v:1': [x('That shop ____ cheap sunglasses.', 'sells', 'Aquela loja vende óculos de sol baratos.', 'p'), x('Farmers ____ fresh fruit at the market.', 'sell', 'Os agricultores vendem frutas frescas na feira.', 'p')],

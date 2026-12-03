@@ -14,7 +14,7 @@ export const a2_03: ExtraExamples = {
   'en:disappear:v:1': [x("My keys ____ again!", "disappeared", "Minhas chaves sumiram de novo!", 's'), x("The road ____ into the fog.", "disappears", "A estrada some na neblina.", 'p')],
   'en:rise:v:1': [x("We got up early to watch the sun ____.", "rise", "Acordamos cedo para ver o sol nascer.", 's'), x("Prices always ____ in the summer.", "rise", "Os preços sempre sobem no verão.", 'p')],
   'en:avoid:v:1': [x("We left early to ____ the traffic.", "avoid", "Saímos cedo para evitar o trânsito.", 's'), x("He ____ sugar because of his health.", "avoids", "Ele evita açúcar por causa da saúde.", 'p')],
-  'en:lead:v:1': [x("This path ____ to the waterfall.", "leads", "Esta trilha leva até a cachoeira.", 'p'), x("An old man ____ us to the top of the hill.", "led", "Um senhor nos guiou até o alto do morro.", 's')],
+  'en:lead:v:1': [x("The guide ____ the group through the forest.", "leads", "O guia conduz o grupo pela floresta.", 'p'), x("An old man ____ us to the top of the hill.", "led", "Um senhor nos guiou até o alto do morro.", 's')],
   'en:set-up:v:1': [x("It took us an hour to ____ the camp.", "set up", "Levamos uma hora para montar o acampamento.", 's'), x("Can you help me ____ the new TV?", "set up", "Você pode me ajudar a instalar a TV nova?", 'm')],
   'en:glacier:n:1': [x("We walked on the ____ with special boots.", "glacier", "Andamos na geleira com botas especiais.", 's'), x("The ____ is getting smaller every year.", "glacier", "A geleira está ficando menor a cada ano.", 'c')],
   'en:tent:n:1': [x("It rained all night, but the ____ stayed dry.", "tent", "Choveu a noite toda, mas a barraca ficou seca.", 's'), x("Put the ____ under that tree.", "tent", "Monte a barraca embaixo daquela árvore.", 'i')],

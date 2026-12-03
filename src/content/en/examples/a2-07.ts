@@ -2,7 +2,7 @@ import { x, type ExtraExamples } from './helpers.ts'
 
 // Machu Picchu (A2 · 07): two more sentences per card, in the tenses the trip already uses.
 export const a2_07: ExtraExamples = {
-  'en:carve:v:1': [x("My grandfather ____ small animals from wood.", "carved", "Meu avô esculpia bichinhos de madeira.", 's'), x("Who ____ the turkey at Christmas in your family?", "carves", "Quem corta o peru no Natal na sua família?", 'p')],
+  'en:carve:v:1': [x("My grandfather ____ small animals from wood.", "carved", "Meu avô esculpia bichinhos de madeira.", 's'), x("The artist ____ a bird out of wood.", "carved", "O artista esculpiu um pássaro em madeira.", 's')],
   'en:fit:v:1': [x("These jeans don't ____ me anymore.", "fit", "Esta calça jeans não me serve mais.", 'p'), x("All our bags ____ in the car.", "fit", "Todas as nossas malas couberam no carro.", 's')],
   'en:prove:v:1': [x("Can you ____ that this is your bag?", "prove", "Você consegue provar que esta mala é sua?", 'm'), x("The photos ____ that he was there.", "proved", "As fotos provaram que ele estava lá.", 's')],
   'en:remain:v:1': [x("Please ____ in your seats until the plane stops.", "remain", "Por favor, permaneçam sentados até o avião parar.", 'i'), x("Only a few walls of the old castle ____.", "remain", "Só restam algumas paredes do castelo antigo.", 'p')],
