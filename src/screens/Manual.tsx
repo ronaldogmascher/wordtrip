@@ -72,7 +72,7 @@ export default function Manual() {
         </details>
         <details>
           <summary>📅 A sessão do dia</summary>
-          <p>Em Ajustes → Vozes você escolhe voz feminina ou masculina para cada sotaque, para variar. O padrão é americano feminino e britânico masculino. As vozes são as do seu celular ou computador: se o aparelho tiver só uma voz para um sotaque, ela é usada nas duas opções.</p>
+          <p>Em Ajustes → Vozes você escolhe voz feminina ou masculina para cada sotaque, para variar. O padrão é americano feminino e britânico masculino. As vozes são as do seu celular ou computador: se o aparelho tiver só uma voz para um sotaque, ela é usada nas duas opções. Embaixo de cada opção aparece o nome da voz que o app está usando, com um 🔊 para ouvir, e um aviso quando o aparelho não tem uma voz do tipo escolhido.</p>
           <p>Nos Ajustes você escolhe a meta de <strong>cards por dia</strong> (o padrão é 15). Até {Math.round(REVIEW_SHARE * 100)}% dela são <strong>revisões</strong> (palavras que estão na hora de relembrar), arredondado para baixo, e o resto são <strong>novas</strong> (as próximas palavras da cidade atual). Com 15, são {dailySplit(15).reviews} revisões e {dailySplit(15).fresh} novas; com 50, {dailySplit(50).reviews} e {dailySplit(50).fresh}. Mudou a meta, a divisão se ajusta sozinha.</p>
           <ul>
             <li>As revisões entram pela ordem de maior risco de esquecer. As que não couberem no dia ficam para o dia seguinte, de novo as mais arriscadas primeiro.</li>
