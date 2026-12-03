@@ -127,14 +127,14 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRang
             <summary>
               <span className="ipa-stage-icon" aria-hidden="true">{isOpen ? stage.icon : '🔒'}</span>
               <span>
-                <strong>Etapa {i + 1} · {stage.name}</strong>
+                <strong>Desafio {i + 1} · {stage.name}</strong>
                 <span className="muted"> · {beaten ? '🏆 chefão vencido' : `${ready} de ${total} sons em 🟡/🟢`}</span>
               </span>
             </summary>
             <p>{stage.about}</p>
             {!isOpen && (i > 0 && passed(STAGES[i - 1].id, lessons) && !trailAllows(i)
-              ? <p className="muted">🔒 Você venceu a etapa anterior! Para seguir para a Etapa {i + 1}, a trilha espera a viagem: ela abre ao <strong>{trailNeeds(i)}</strong>. Dá para espiar os sons aqui embaixo.</p>
-              : <p className="muted">🔒 Abre quando você vencer o chefão da etapa anterior{trailAllows(i) ? '' : ` e ${trailNeeds(i)}`}. Dá para espiar os sons aqui embaixo.</p>)}
+              ? <p className="muted">🔒 Você venceu o desafio anterior! Para seguir para o Desafio {i + 1}, a trilha espera a viagem: ela abre ao <strong>{trailNeeds(i)}</strong>. Dá para espiar os sons aqui embaixo.</p>
+              : <p className="muted">🔒 Abre quando você vencer o chefão do desafio anterior{trailAllows(i) ? '' : ` e ${trailNeeds(i)}`}. Dá para espiar os sons aqui embaixo.</p>)}
             {isOpen && !beaten && (
               <>
                 <div className="progress" aria-hidden="true"><div style={{ width: `${(ready / total) * 100}%` }} /></div>
@@ -142,7 +142,7 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRang
                   <button className="button primary" onClick={() => onBoss(stage)}>⚔️ Enfrentar o chefão da {stage.name}</button>
                 ) : (
                   <>
-                    <p className="muted">O chefão aparece quando {Math.round(BOSS_READY * 100)}% dos sons desta etapa estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>
+                    <p className="muted">O chefão aparece quando {Math.round(BOSS_READY * 100)}% dos sons deste desafio estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>
                     <button className="button" onClick={onTrain}>👂 Treinar estes sons</button>
                   </>
                 )}
@@ -158,12 +158,12 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRang
       <div className={`card ipa-stage ${rangerOpen(lessons) ? '' : 'locked'}`}>
         <h2>{rangerOpen(lessons) ? RANGER.icon : '🔒'} Chefão final · {RANGER.name}</h2>
         <p>
-          O guarda do parque testa todos os sons, de todas as etapas: {RANGER_QUESTIONS} perguntas. Vencendo, você ganha
+          O guarda do parque testa todos os sons, de todos os desafios: {RANGER_QUESTIONS} perguntas. Vencendo, você ganha
           o selo <strong>{RANGER.badge}</strong>.
         </p>
         {passed(RANGER.id, lessons)
           ? <p>🏆 Vencido! Pode enfrentar de novo quando quiser.</p>
-          : !rangerOpen(lessons) && <p className="muted">Aparece depois que você vencer os 5 chefões das etapas.</p>}
+          : !rangerOpen(lessons) && <p className="muted">Aparece depois que você vencer os 5 chefões dos desafios.</p>}
         {rangerOpen(lessons) && <button className="button primary" onClick={onRanger}>⚔️ Enfrentar o Guarda-florestal</button>}
       </div>
     </>
@@ -284,7 +284,7 @@ function BossRun({ boss, accent, soundEffects, onExit }: { boss: Boss; accent: A
             <p><strong>{score}</strong> de {total} certas.</p>
             <p className="muted">
               {score >= needed
-                ? boss.id === RANGER.id ? `Você ganhou o selo ${RANGER.badge}.` : 'A próxima etapa do camping está aberta.'
+                ? boss.id === RANGER.id ? `Você ganhou o selo ${RANGER.badge}.` : 'O próximo desafio do camping está aberto.'
                 : `Era preciso acertar ${needed}. Treine mais um pouco e tente de novo quando quiser.`}
             </p>
             <button className="button primary" disabled={!saved} onClick={onExit}>Voltar ao camping</button>

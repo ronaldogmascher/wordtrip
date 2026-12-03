@@ -6,7 +6,7 @@ import { phraseIpa } from './ipa.ts'
 import { answerNumberCard, resetOldNumbersTrail, saveNumberBoss } from './store.ts'
 import {
   askItem, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckOf, FINAL_ROUND, finalOpen, finalQuestions, NUMBER_STAGES, numberBeaten,
-  numberLessonId, numberStageOpen, trainingRound,
+  numberLessonId, numberStageOpen, NUMBER_CHALLENGES, opensAfter, stageById, trainingRound,
 } from './trail.ts'
 
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -14,16 +14,25 @@ const beaten = (...ids: string[]): SchoolLesson[] => ids.map((id) => ({ id: numb
 const noTrip = { reachedCefr: new Set<'A2' | 'B1'>(), km: 0 }
 
 describe('numbers trail', () => {
-  it('has ten stages that open one after the other; the last two also wait for the trip', () => {
-    expect(NUMBER_STAGES.map((s) => s.id)).toEqual(['numbers1', 'numbers2', 'times', 'dates', 'years', 'prices', 'measures', 'math1', 'math2', 'geometry'])
-    expect(numberStageOpen(0, [])).toBe(true)
-    expect(numberStageOpen(1, [])).toBe(false)
-    expect(numberStageOpen(1, beaten('numbers1'))).toBe(true)
+  it('has six challenges with ten levels, each opened by the mini boss before it; the last two also wait for the trip', () => {
+    expect(NUMBER_STAGES.map((s) => s.id)).toEqual(['numbers1', 'numbers2', 'prices', 'times', 'dates', 'years', 'measures', 'math1', 'math2', 'geometry'])
+    expect(NUMBER_CHALLENGES.map((c) => c.stages.map((s) => s.id))).toEqual([['numbers1', 'numbers2'], ['prices'], ['times'], ['dates', 'years'], ['measures'], ['math1', 'math2', 'geometry']])
+    const open = (id: string, lessons: SchoolLesson[], trip = noTrip) => numberStageOpen(stageById(id)!, lessons, trip)
+    expect(open('numbers1', [])).toBe(true)
+    expect(open('numbers2', [])).toBe(false)
+    expect(open('prices', [])).toBe(false)
+    expect(open('numbers2', beaten('numbers1'))).toBe(true)
+    expect(open('prices', beaten('numbers1'))).toBe(true)
+    expect(open('times', beaten('numbers1'))).toBe(false)
+    expect(open('measures', beaten('numbers1', 'prices', 'times', 'dates'))).toBe(true)
+    expect(open('years', beaten('numbers1', 'prices', 'times', 'dates'))).toBe(true)
+    expect(opensAfter('numbers1').map((s) => s.id)).toEqual(['numbers2', 'prices'])
     const core = beaten(...CORE_STAGES.map((s) => s.id))
-    expect(numberStageOpen(8, core, noTrip)).toBe(false)
-    expect(numberStageOpen(8, core, { reachedCefr: new Set(['A2']), km: 0 })).toBe(true)
-    expect(numberStageOpen(8, core, { reachedCefr: new Set(), km: 6000 })).toBe(true)
-    expect(numberStageOpen(9, [...core, ...beaten('math2')], { reachedCefr: new Set(['A2']), km: 7000 })).toBe(false)
+    expect(CORE_STAGES).toHaveLength(8)
+    expect(open('math2', core, noTrip)).toBe(false)
+    expect(open('math2', core, { reachedCefr: new Set(['A2']), km: 0 })).toBe(true)
+    expect(open('math2', core, { reachedCefr: new Set(), km: 6000 })).toBe(true)
+    expect(open('geometry', [...core, ...beaten('math2')], { reachedCefr: new Set(['A2']), km: 7000 })).toBe(false)
     expect(finalOpen(core.slice(1))).toBe(false)
     expect(finalOpen(core)).toBe(true)
   })

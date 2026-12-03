@@ -63,7 +63,7 @@ export default function DictationCard({ item, accent, soundEffects, onDone, slow
           {(slow || check) && <button onClick={() => play(true)} disabled={!check && playsLeft <= 0}>🐢 Devagar</button>}
         </div>
       ) : <p className="muted">Este navegador não tem voz. Leia a frase no fim e siga em frente.</p>}
-      {maxPlays !== undefined && !check && <p className="muted">Nesta etapa cada frase toca no máximo {maxPlays} vezes, como numa conversa de verdade.</p>}
+      {maxPlays !== undefined && !check && <p className="muted">Neste desafio cada frase toca no máximo {maxPlays} vezes, como numa conversa de verdade.</p>}
 
       {!check ? (
         <form className="typing dictation-form" onSubmit={(e) => { e.preventDefault(); submit() }}>

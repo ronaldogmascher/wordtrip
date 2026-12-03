@@ -3,6 +3,8 @@ import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import Flag from '../components/Flag.tsx'
 import Fold from '../components/Fold.tsx'
+import RoundSize from '../components/RoundSize.tsx'
+import { clampSize, FREE_CAP, FREE_MIN } from '../components/roundSize.ts'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { getSettings, type Accent } from '../db/db.ts'
@@ -19,7 +21,6 @@ import { useTripState } from '../game/useTrip.ts'
 type Topic = GrammarTopic | RuleTopic
 const ALL_TOPICS = [...TOPICS, ...RULE_TOPICS]
 
-const SESSION_SIZE = 10
 
 export default function Grammar() {
   // Practice time counts for the day's streak (10 minutes make the day).
@@ -40,6 +41,9 @@ export default function Grammar() {
   const [session, setSession] = useState<GrammarQuestion[] | null>(null)
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
+  const [size, setSize] = useState(FREE_MIN)
+  // How many different sentences the chosen topics can make right now (up to FREE_CAP).
+  const max = makeSession(selected, FREE_CAP).length
 
   useEffect(() => {
     void getSettings().then((s) => {
@@ -52,7 +56,7 @@ export default function Grammar() {
     setSelected(() => (selected.includes(t) ? (selected.length > 1 ? selected.filter((x) => x !== t) : selected) : [...selected, t]))
 
   function start() {
-    setSession(makeSession(selected, SESSION_SIZE))
+    setSession(makeSession(selected, clampSize(size, max)))
     setIndex(0)
     setScore(0)
   }
@@ -102,7 +106,8 @@ export default function Grammar() {
             <button aria-pressed={mode === 'choice'} onClick={() => setMode('choice')}>Escolher</button>
             <button aria-pressed={mode === 'type'} onClick={() => setMode('type')}>Digitar</button>
           </div>
-          <button className="button primary" onClick={start}>Começar ({SESSION_SIZE} frases)</button>
+          <RoundSize value={size} max={max} unit="frases" onChange={setSize} />
+          <button className="button primary" onClick={start}>Começar ({clampSize(size, max)} frases)</button>
         </div>
         <Link className="button" to="/">Voltar</Link>
       </section>

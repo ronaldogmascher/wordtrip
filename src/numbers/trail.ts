@@ -4,11 +4,11 @@ import { lightOf } from '../study/scheduler.ts'
 import { DECKS, mainWords, type AskMode, type DeckItem } from './deck.ts'
 import type { Category, Exercise } from './exercises.ts'
 
-// The numbers trail: ten stages, each a deck of 30 cards with its own traffic light (like a shop
+// The numbers trail: six challenges with ten levels in all, each level a deck of 30 cards with its own traffic light (like a shop
 // pack). Training goes through the whole deck; when 80% of it is yellow or green, the stage's mini
-// boss shows up (20 questions, 70% to win) and beating it opens the next stage. The last two math
-// stages also wait for the trip (A2 and B1, or enough km), so the content grows step by step.
-// After the eight core stages comes the final boss, which puts a badge on the Mural de conquistas.
+// boss shows up (20 questions, 70% to win) and beating it opens the levels that come after it
+// (`after`). The last two math levels also wait for the trip (A2 and B1, or enough km).
+// After the eight core levels comes the final boss, which puts a badge on the Mural de conquistas.
 // Kept free of React and of the database so it is easy to test.
 
 export interface NumberStage {
@@ -18,41 +18,57 @@ export interface NumberStage {
   /** One or two lines for the trail page. */
   about: string
   category: Category
-  /** Opens only after the trip reaches this point (besides the previous mini boss). */
+  /** The challenge (a folding block on the trail page) this level belongs to, from 1. */
+  challenge: number
+  /** The level whose mini boss opens this one (none for the very first). */
+  after?: string
+  /** Opens only after the trip reaches this point (besides the mini boss before it). */
   gate?: { cefr: 'A2' | 'B1'; km: number; text: string }
 }
 
 export const NUMBER_STAGES: NumberStage[] = [
-  { id: 'numbers1', icon: '🔢', name: 'Números 1: até 100 e as centenas', category: 'numbers',
+  { id: 'numbers1', icon: '🔢', name: 'Números 1: até 100 e as centenas', category: 'numbers', challenge: 1,
     about: 'De zero a cem e as centenas até mil. Cuidado com as pegadinhas: thirteen × thirty, fifteen × fifty.' },
-  { id: 'numbers2', icon: '🏙️', name: 'Números 2: milhares, milhões e o zero "oh"', category: 'numbers',
+  { id: 'numbers2', icon: '🏙️', name: 'Números 2: milhares, milhões e o zero "oh"', category: 'numbers', challenge: 1, after: 'numbers1',
     about: 'Milhares, milhões, bilhões e trilhões, os decimais com point e os números falados algarismo por algarismo (quarto 204 = two oh four, telefone, 007).' },
-  { id: 'times', icon: '🕒', name: 'Horas', category: 'times',
-    about: 'Horas cheias, e meia, e quinze, de 5 em 5 minutos, a.m. e p.m., meio-dia e meia-noite, do jeito digital (seven forty-five) e do tradicional (a quarter to eight).' },
-  { id: 'dates', icon: '📅', name: 'Datas 1: dia, mês e ordinais', category: 'dates',
-    about: 'Dia e mês com os ordinais (first, second, third, twenty-first…), os andares e os endereços.' },
-  { id: 'years', icon: '🗓️', name: 'Datas 2: anos, décadas e séculos', category: 'dates',
-    about: 'Anos em pares (1985 = nineteen eighty-five, 1905 = nineteen oh five), since e between, décadas, séculos, BC e AD.' },
-  { id: 'prices', icon: '💵', name: 'Preços', category: 'prices',
+  { id: 'prices', icon: '💵', name: 'Preços', category: 'prices', challenge: 2, after: 'numbers1',
     about: 'Dólares e centavos (ou libras e pence, no sotaque britânico), do jeito completo e do jeito do dia a dia (twelve ninety-nine), dos centavos aos milhares.' },
-  { id: 'measures', icon: '📏', name: 'Medidas', category: 'measures',
+  { id: 'times', icon: '🕒', name: 'Horas', category: 'times', challenge: 3, after: 'prices',
+    about: 'Horas cheias, e meia, e quinze, de 5 em 5 minutos, a.m. e p.m., meio-dia e meia-noite, do jeito digital (seven forty-five) e do tradicional (a quarter to eight).' },
+  { id: 'dates', icon: '📅', name: 'Datas 1: dia, mês e ordinais', category: 'dates', challenge: 4, after: 'times',
+    about: 'Dia e mês com os ordinais (first, second, third, twenty-first…), os andares e os endereços.' },
+  { id: 'years', icon: '🗓️', name: 'Datas 2: anos, décadas e séculos', category: 'dates', challenge: 4, after: 'dates',
+    about: 'Anos em pares (1985 = nineteen eighty-five, 1905 = nineteen oh five), since e between, décadas, séculos, BC e AD.' },
+  { id: 'measures', icon: '📏', name: 'Medidas', category: 'measures', challenge: 5, after: 'dates',
     about: 'Quilômetros e milhas, metros e jardas, altura, peso, litros e galões, temperatura e velocidade, sempre com a conversão.' },
-  { id: 'math1', icon: '➕', name: 'Contas 1: as quatro operações', category: 'math',
+  { id: 'math1', icon: '➕', name: 'Contas 1: as quatro operações', category: 'math', challenge: 6, after: 'measures',
     about: 'Contas fáceis faladas (plus, minus, times, divided by), com os algarismos na tela, e as frações (a half, a quarter, two thirds).' },
-  { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math',
+  { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math', challenge: 6, after: 'math1',
     about: 'Porcentagem, ao quadrado e ao cubo, potência, raiz, média, decimais, negativos e os sinais > < ≠.',
     gate: { cefr: 'A2', km: 6000, text: 'chegar ao A2 (vencer o chefão da fronteira do Brasil) ou rodar 6.000 km' } },
-  { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math',
+  { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math', challenge: 6, after: 'math2',
     about: 'Metros quadrados e cúbicos, as formas, os sólidos e as medidas de comprimento, largura, altura e profundidade.',
     gate: { cefr: 'B1', km: 15000, text: 'chegar ao B1 (vencer o chefão da fronteira da América do Sul) ou rodar 15.000 km' } },
 ]
+
+/** The challenges of the trail page, each a folding block with its levels inside. */
+export const NUMBER_CHALLENGES = [
+  { number: 1, icon: '🔢', name: 'Números' },
+  { number: 2, icon: '💵', name: 'Preços' },
+  { number: 3, icon: '🕒', name: 'Horas' },
+  { number: 4, icon: '📅', name: 'Datas' },
+  { number: 5, icon: '📏', name: 'Medidas' },
+  { number: 6, icon: '➕', name: 'Contas' },
+].map((c) => ({ ...c, stages: NUMBER_STAGES.filter((s) => s.challenge === c.number) }))
+
+export const stageById = (id: string) => NUMBER_STAGES.find((s) => s.id === id)
 
 /** The stages the final boss asks about: the ones that don't wait for the trip. */
 export const CORE_STAGES = NUMBER_STAGES.filter((s) => !s.gate)
 
 export const FINAL_BOSS = {
   id: 'final', icon: '🏆', name: 'Chefão dos números',
-  about: `Um pouco de cada uma das ${NUMBER_STAGES.filter((s) => !s.gate).length} primeiras etapas. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.`,
+  about: `Um pouco de cada nível dos ${NUMBER_CHALLENGES.length} desafios (menos Contas 2 e Contas 3, que esperam a viagem). Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.`,
 }
 export const NUMBERS_BADGE = '🔢 Selo dos números'
 
@@ -78,9 +94,12 @@ export interface TrailTrip { reachedCefr: Set<'A2' | 'B1'>; km: number }
 
 export const gateOpen = (stage: NumberStage, trip: TrailTrip) => !stage.gate || trip.reachedCefr.has(stage.gate.cefr) || trip.km >= stage.gate.km
 
-/** Whether the stage at this index is open: the first one always, the others after the previous mini boss (and the trip, when gated). */
-export const numberStageOpen = (index: number, lessons: SchoolLesson[], trip: TrailTrip = { reachedCefr: new Set(), km: 0 }) =>
-  index >= 0 && index < NUMBER_STAGES.length && gateOpen(NUMBER_STAGES[index], trip) && (index === 0 || numberBeaten(NUMBER_STAGES[index - 1].id, lessons))
+/** Whether a level is open: the first one always, the others after the mini boss before them (and the trip, when gated). */
+export const numberStageOpen = (stage: NumberStage, lessons: SchoolLesson[], trip: TrailTrip = { reachedCefr: new Set(), km: 0 }) =>
+  gateOpen(stage, trip) && (!stage.after || numberBeaten(stage.after, lessons))
+
+/** The levels a mini boss opens (they may still wait for the trip). */
+export const opensAfter = (stageId: string) => NUMBER_STAGES.filter((s) => s.after === stageId)
 
 /** The final boss opens when the core mini bosses are beaten. */
 export const finalOpen = (lessons: SchoolLesson[]) => CORE_STAGES.every((s) => numberBeaten(s.id, lessons))
