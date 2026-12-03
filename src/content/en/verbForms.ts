@@ -647,4 +647,18 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   vanish: v('vanishes', 'vanished', 'vanished', 'vanishing', false),
   shoot: v('shoots', 'shot', 'shot', 'shooting', true),
   photograph: v('photographs', 'photographed', 'photographed', 'photographing', false),
+  // B1 · Las Vegas
+  gamble: v('gambles', 'gambled', 'gambled', 'gambling', false),
+  bet: v('bets', 'bet', 'bet', 'betting', true),
+  shuffle: v('shuffles', 'shuffled', 'shuffled', 'shuffling', false),
+  deal: v('deals', 'dealt', 'dealt', 'dealing', true),
+  bluff: v('bluffs', 'bluffed', 'bluffed', 'bluffing', false),
+  cheat: v('cheats', 'cheated', 'cheated', 'cheating', false),
+  elope: v('elopes', 'eloped', 'eloped', 'eloping', false),
+  glitter: v('glitters', 'glittered', 'glittered', 'glittering', false),
+  illuminate: v('illuminates', 'illuminated', 'illuminated', 'illuminating', false),
+  impersonate: v('impersonates', 'impersonated', 'impersonated', 'impersonating', false),
+  squander: v('squanders', 'squandered', 'squandered', 'squandering', false),
+  tempt: v('tempts', 'tempted', 'tempted', 'tempting', false),
+  double: v('doubles', 'doubled', 'doubled', 'doubling', false),
 }

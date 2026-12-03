@@ -299,4 +299,11 @@ export const STORIES: Record<string, CityStory> = {
       en: "Monument Valley is inside the Navajo Nation, on the border between Utah and Arizona, and its Navajo name means “valley between the rocks”. Director John Ford filmed seven westerns there, starting with Stagecoach (1939), and it was on the road to the valley that Forrest Gump decided to stop running. Fun fact: in summer, the Navajo Nation moves its clocks forward and the rest of Arizona does not, so the time changes when you enter the reservation.",
     },
   },
+  'en:b1:18': {
+    boss: { name: "Vinnie, o mágico da Strip", icon: "🎩", about: "Ele faz mágica nos palcos de Las Vegas há quarenta anos e conhece todos os truques dos cassinos. Só deixa seguir viagem quem conversa com ele em inglês sobre jogos, shows e a vida que nunca para na cidade das luzes, sem perder a cabeça (nem o dinheiro)." },
+    curiosity: {
+      pt: "Las Vegas quer dizer “as campinas” em espanhol: no século 19, era um ponto de descanso com fontes de água no meio do deserto de Mojave. Hoje, a cidade celebra dezenas de milhares de casamentos por ano, muitos em capelinhas onde um imitador do Elvis pode conduzir a cerimônia. E os cassinos quase não têm relógios nem janelas, para ninguém perceber as horas passando.",
+      en: "Las Vegas means “the meadows” in Spanish: in the 19th century, it was a resting place with springs of water in the middle of the Mojave Desert. Today, the city celebrates tens of thousands of weddings every year, many in little chapels where an Elvis impersonator can lead the ceremony. And casinos have almost no clocks or windows, so nobody notices the hours go by.",
+    },
+  },
 }

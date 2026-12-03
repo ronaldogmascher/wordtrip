@@ -36,7 +36,7 @@ export default function Manual() {
               </li>
             ))}
           </ol>
-          <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, Cancún, Tulum, a Cidade do México e Acapulco, no México, Houston e San Antonio, já no Texas, Nova Orleans, na Luisiana, Miami, Key West e Orlando, na Flórida, e Nashville e Memphis, no Tennessee; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
+          <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, Cancún, Tulum, a Cidade do México e Acapulco, no México, Houston e San Antonio, já no Texas, Nova Orleans, na Luisiana, Miami, Key West e Orlando, na Flórida, Nashville e Memphis, no Tennessee, Santa Fe, no Novo México, o Grand Canyon, no Arizona, Monument Valley, em Utah, e Las Vegas, em Nevada; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
         </details>
         <details>
           <summary>🚗 Autoescola</summary>

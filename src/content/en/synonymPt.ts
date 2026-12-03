@@ -675,4 +675,10 @@ export const SYNONYM_PT: Record<string, string> = {
   "rudely": "com grosseria, mal-educadamente",
   "west": "para o oeste",
   "eastward": "rumo ao leste",
+  "darken": "escurecer",
+  "prize": "prêmio",
+  "token": "ficha",
+  "dancer": "dançarina, dançarino",
+  "chances": "chances",
+  "porter": "carregador",
 }
