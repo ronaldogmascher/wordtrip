@@ -1,4 +1,5 @@
 import { State } from 'ts-fsrs'
+import { pickWeakWords, WORKSHOP_SIZE } from '../workshop/workshop.ts'
 import { allSenses, cities, packs, phaseCards, phases } from '../content/index.ts'
 import type { Sense } from '../content/types.ts'
 import { db, getSettings, type ReviewEntry, type StudyCard } from '../db/db.ts'
@@ -136,7 +137,7 @@ export async function dayPlan(now: Date): Promise<DayPlan> {
   return { reviewsDue: reviews.length, reviewsPlanned, newToday, newRoom, newRemaining, recovery, estimatedMinutes }
 }
 
-export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack' | 'revisit'
+export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack' | 'revisit' | 'workshop'
 
 /** New words a shop-pack session brings at most (they also count toward the daily limit). */
 export const PACK_NEW_PER_SESSION = 10
@@ -198,6 +199,19 @@ async function buildRevisitQueue(phaseId: string | undefined, now: Date): Promis
 }
 
 /**
+ * "Treinar estas palavras" in the Oficina: the words in it now, as ordinary cards, due or not.
+ * Answers count like any review (km, traffic light, next review by FSRS).
+ */
+async function buildWorkshopQueue(now: Date): Promise<QueueItem[]> {
+  const [cards, reviews, workshops, senses] = await Promise.all([db.cards.toArray(), db.reviews.toArray(), db.workshops.toArray(), senseMap()])
+  const ids = new Set(pickWeakWords(cards, reviews, now, WORKSHOP_SIZE, workshops))
+  const items = cards
+    .filter((c) => ids.has(c.senseId) && c.fsrs.state !== State.New && senses.has(c.senseId))
+    .map((card) => ({ card, sense: senses.get(card.senseId) as Sense, isNew: false }))
+  return shuffled(items)
+}
+
+/**
  * A shop pack's session: its due reviews, then up to PACK_NEW_PER_SESSION new words. New pack
  * words share the daily limit with the route (and pause in recovery mode, like the route's).
  */
@@ -247,6 +261,7 @@ export async function buildQueue(kind: SessionKind, now: Date, detourId?: number
   if (kind === 'detour') return detourId === undefined ? [] : buildDetourQueue(detourId, now)
   if (kind === 'city') return buildCityQueue(phaseId, now)
   if (kind === 'revisit') return buildRevisitQueue(phaseId, now)
+  if (kind === 'workshop') return buildWorkshopQueue(now)
   if (kind === 'pack') return buildPackQueue(packId, now)
   const plan = await dayPlan(now)
   // The daily session brings the day's share of reviews (most at risk first); "Só revisão" brings them all.

@@ -34,11 +34,11 @@ export default function Home() {
   })
   const today = useLiveQuery(() => db.days.get(localDate(new Date())))
   const workshop = useLiveQuery(async () => {
-    const [cards, reviews, last, bosses] = await Promise.all([
-      db.cards.toArray(), db.reviews.toArray(), db.workshops.orderBy('at').last(), db.bossAttempts.toArray(),
+    const [cards, reviews, workshops, bosses] = await Promise.all([
+      db.cards.toArray(), db.reviews.toArray(), db.workshops.orderBy('at').toArray(), db.bossAttempts.toArray(),
     ])
     const now = new Date()
-    return workshopReason(pickWeakWords(cards, reviews, now).length, last, bosses, now)
+    return workshopReason(pickWeakWords(cards, reviews, now, undefined, workshops).length, workshops.at(-1), bosses, now)
   })
 
   const trip = useLiveQuery(async () => {

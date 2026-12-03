@@ -3,7 +3,7 @@ import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import { SUGGESTED_ANCHORS } from '../content/en/anchorsA1.ts'
 import Flag from '../components/Flag.tsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { variants } from '../grammar/exercises.ts'
@@ -12,7 +12,7 @@ import type { Sense } from '../content/types.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { checkAnswer } from '../study/answer.ts'
 import { canSpeak, speak } from '../study/speech.ts'
-import { pickWeakWords, usesWord, WORKSHOP_SIZE } from '../workshop/workshop.ts'
+import { FIXED_AFTER, pickWeakWords, usesWord, WORKSHOP_SIZE } from '../workshop/workshop.ts'
 import { RivalBanner } from './Rival.tsx'
 
 // "Oficina" 🔧: reinforcement for the words the learner forgets the most. Each word goes through
@@ -38,6 +38,7 @@ export default function Workshop() {
   const [index, setIndex] = useState(0)
   const [station, setStation] = useState(0)
   const [produced, setProduced] = useState<string[]>([])
+  const sessionId = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     void getSettings().then((s) => {
@@ -45,8 +46,8 @@ export default function Workshop() {
       setSoundEffects(s.soundEffects)
     })
     void (async () => {
-      const [cards, reviews] = await Promise.all([db.cards.toArray(), db.reviews.toArray()])
-      const ids = pickWeakWords(cards, reviews, new Date(), WORKSHOP_SIZE)
+      const [cards, reviews, workshops] = await Promise.all([db.cards.toArray(), db.reviews.toArray(), db.workshops.toArray()])
+      const ids = pickWeakWords(cards, reviews, new Date(), WORKSHOP_SIZE, workshops)
       setWords(ids.map((id) => getSense(id)).filter((s): s is Sense => !!s && s.kind !== 'dialogue'))
     })()
   }, [])
@@ -63,10 +64,14 @@ export default function Workshop() {
   function next() {
     if (station < STATIONS.length - 1) setStation((s) => s + 1)
     else {
-      // The session is saved when the last word is finished, to know when to suggest the next one.
-      if (words && index === words.length - 1) {
-        void db.workshops.add({ at: new Date(), senseIds: words.map((w) => w.id), produced })
-        void markExerciseDone()
+      // The session is saved after each finished word: the words that went through the Oficina
+      // feed Zé Ferrugem's bank, and the date says when to suggest the next session.
+      if (words) {
+        const done = { at: new Date(), senseIds: words.slice(0, index + 1).map((w) => w.id), produced }
+        void (sessionId.current === undefined
+          ? db.workshops.add(done).then((id) => { sessionId.current = id })
+          : db.workshops.update(sessionId.current, done))
+        if (index === words.length - 1) void markExerciseDone()
       }
       setStation(0)
       setIndex((i) => i + 1)
@@ -97,8 +102,9 @@ export default function Workshop() {
         <div className="card">
           <h2>Revisão completa! 🚐✨</h2>
           <p>Você reforçou <strong>{words.length}</strong> palavras e lembrou de <strong>{produced.length}</strong> só pelo português.</p>
-          <p className="muted">As âncoras que você escreveu aparecem nos cards dessas palavras, quando elas voltarem nas revisões.</p>
-          <Link className="button primary" to="/">Voltar ao início</Link>
+          <p className="muted">As âncoras que você escreveu aparecem nos cards dessas palavras, quando elas voltarem nas revisões. Cada palavra sai da Oficina quando você acertar ela {FIXED_AFTER} vezes seguidas nas revisões.</p>
+          <Link className="button primary" to="/estudar?tipo=workshop">🎯 Treinar estas palavras nos cards</Link>
+          <Link className="button" to="/">Voltar ao início</Link>
         </div>
       </section>
     )
@@ -129,7 +135,19 @@ export default function Workshop() {
       )}
       {station === 2 && <Dictation key={word.id} sense={word} accent={accent} onAnswer={feedback} onNext={next} />}
       {station === 3 && <OwnSentence key={word.id} sense={word} onAnswer={feedback} onNext={next} />}
+      <TrainWords count={words.length} />
     </section>
+  )
+}
+
+/** A card session with only the Oficina's words (counts like any review). */
+function TrainWords({ count }: { count: number }) {
+  return (
+    <div className="card">
+      <h2>🎯 Treinar estas palavras</h2>
+      <p className="muted">Uma sessão de cards só com {count === 1 ? 'a palavra' : `as ${count} palavras`} da Oficina. Vale como revisão: dá km e mexe no semáforo. Cada palavra sai da Oficina quando você acertar ela {FIXED_AFTER} vezes seguidas nas revisões.</p>
+      <Link className="button" to="/estudar?tipo=workshop">🎯 Treinar nos cards</Link>
+    </div>
   )
 }
 

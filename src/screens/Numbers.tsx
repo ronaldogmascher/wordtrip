@@ -15,7 +15,7 @@ import { CATEGORIES, LEVELS, makeSession, maskTime, type Category, type Exercise
 import { answerNumberCard, saveNumberBoss, type NumberRating } from '../numbers/store.ts'
 import {
   BOSS_PASS, BOSS_READY_SHARE, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckLights, FINAL_BOSS, finalOpen, finalQuestions,
-  NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, numberBeaten, numberStageOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
+  ADVANCED_CHALLENGE, NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, stageTitle, numberBeaten, numberStageOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
 } from '../numbers/trail.ts'
 import { cities } from '../content/index.ts'
 import { totalKm } from '../game/progress.ts'
@@ -77,32 +77,18 @@ function Trail() {
     <section className="screen">
       <p className="eyebrow">🚗 Autoescola · Prática livre</p>
       <h1>🔢 Trilha dos números</h1>
-      <p className="muted">Números, horas, datas, preços, medidas e contas em inglês, com áudio. São {NUMBER_CHALLENGES.length} desafios com {NUMBER_STAGES.length} níveis ao todo, cada nível com um baralho de {DECK_SIZE} cards e o semáforo de cada card, como nos pacotes da lojinha. O treino passa pelo baralho inteiro, misturando ouvir, escolher e escrever. Quando {Math.round(BOSS_READY_SHARE * 100)}% do baralho estiver em 🟡 ou 🟢, aparece o mini chefão ({BOSS_ROUND} perguntas); vencendo com {Math.round(BOSS_PASS * 100)}%, abre o que vem depois.</p>
-      {NUMBER_CHALLENGES.map((c) => {
-        const open = c.stages.some(isOpen)
-        const allWon = c.stages.every((s) => numberBeaten(s.id, lessons))
-        const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
-        return (
-          <details key={c.number} className={`card ipa-stage ${open ? '' : 'locked'}`} open={open && !allWon}>
-            <summary>
-              <span className="ipa-stage-icon" aria-hidden="true">{open ? c.icon : '🔒'}</span>
-              <span>
-                <strong>Desafio {c.number} · {c.name}</strong>
-                <span className="muted"> · {allWon ? '🏆 vencido' : open ? (c.stages.length > 1 ? `${wonCount} de ${c.stages.length} níveis vencidos` : 'aberto') : 'fechado'}</span>
-              </span>
-            </summary>
-            {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} lessons={lessons} cards={cards} dev={dev} />)}
-          </details>
-        )
-      })}
+      <p className="muted">Números, horas, datas, preços, medidas e contas em inglês, com áudio. São {NUMBER_CHALLENGES.length} desafios e o {ADVANCED_CHALLENGE.title}, cada nível com um baralho de {DECK_SIZE} cards e o semáforo de cada card, como nos pacotes da lojinha. O treino passa pelo baralho inteiro, misturando ouvir, escolher e escrever. Quando {Math.round(BOSS_READY_SHARE * 100)}% do baralho estiver em 🟡 ou 🟢, aparece o mini chefão ({BOSS_ROUND} perguntas); vencendo com {Math.round(BOSS_PASS * 100)}%, abre o que vem depois.</p>
+      {NUMBER_CHALLENGES.map((c) => <ChallengeBlock key={c.number} challenge={c} isOpen={isOpen} lessons={lessons} cards={cards} dev={dev} />)}
       <div className={`card ipa-stage ${finalReady ? '' : 'locked'}`}>
         <h2>{finalReady ? FINAL_BOSS.icon : '🔒'} {FINAL_BOSS.name}</h2>
         <p>{FINAL_BOSS.about}</p>
         {finalWon && <p>🏅 Você já tem o <strong>{NUMBERS_BADGE}</strong>.</p>}
         {finalReady
           ? <Link className="button primary" to={`/numeros?etapa=${FINAL_BOSS.id}`}>⚔️ {finalWon ? 'Enfrentar de novo' : 'Enfrentar o chefão final'}</Link>
-          : <p className="muted">🔒 Abre quando você vencer os mini chefões dos {NUMBER_CHALLENGES.length} desafios ({CORE_STAGES.length} níveis: Contas 2 e Contas 3 não entram, porque esperam a viagem).</p>}
+          : <p className="muted">🔒 Abre quando você vencer os mini chefões dos {NUMBER_CHALLENGES.length} desafios ({CORE_STAGES.length} níveis).</p>}
       </div>
+      <ChallengeBlock challenge={ADVANCED_CHALLENGE} isOpen={isOpen} lessons={lessons} cards={cards} dev={dev}
+        intro="Os níveis que esperam a viagem chegar mais longe. Ficam fora do chefão final." />
       <div className="card">
         <h2>🎨 Treino livre</h2>
         <p className="muted">Escolha o que treinar, o nível e a quantidade, incluindo as cores. Não mexe na trilha.</p>
@@ -110,6 +96,30 @@ function Trail() {
       </div>
       <Link className="button" to="/">Voltar ao início</Link>
     </section>
+  )
+}
+
+type Challenge = typeof NUMBER_CHALLENGES[number]
+
+/** A folding block of the trail page with its levels inside. */
+function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
+  challenge: Challenge; isOpen: (s: NumberStage) => boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean; intro?: string
+}) {
+  const open = c.stages.some(isOpen)
+  const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
+  const allWon = wonCount === c.stages.length
+  return (
+    <details className={`card ipa-stage ${open ? '' : 'locked'}`} open={open && !allWon}>
+      <summary>
+        <span className="ipa-stage-icon" aria-hidden="true">{open ? c.icon : '🔒'}</span>
+        <span>
+          <strong>{c.title}</strong>
+          <span className="muted"> · {allWon ? '🏆 vencido' : open ? (c.stages.length > 1 ? `${wonCount} de ${c.stages.length} níveis vencidos` : 'aberto') : 'fechado'}</span>
+        </span>
+      </summary>
+      {intro && <p className="muted">{intro}</p>}
+      {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} lessons={lessons} cards={cards} dev={dev} />)}
+    </details>
   )
 }
 
@@ -200,7 +210,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
       setQuestions(!stage ? finalQuestions(uk) : boss ? bossRound(stage, uk) : trainingRound(stage, uk, cards))
     })
   }, [stage, boss, round])
-  const name = stage ? `Desafio ${stage.challenge} · ${stage.name}` : FINAL_BOSS.name
+  const name = stage ? stageTitle(stage) : FINAL_BOSS.name
   const icon = stage?.icon ?? FINAL_BOSS.icon
   if (!questions) return <section className="screen"><p className="muted">Preparando as perguntas…</p></section>
   if (end) {

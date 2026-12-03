@@ -56,6 +56,7 @@ export default function Study() {
   // A shop pack's session goes back to the pack's page.
   const back = packSlug ? { to: `/loja/${packSlug}`, label: 'Voltar ao pacote' }
     : kind === 'revisit' && phaseId ? { to: `/revisitar/${phaseId}`, label: 'Voltar à cidade' }
+    : kind === 'workshop' ? { to: '/oficina', label: 'Voltar à Oficina' }
     : { to: '/', label: 'Voltar ao início' }
   const [queue, setQueue] = useState<QueueItem[] | null>(null)
   const [index, setIndex] = useState(0)

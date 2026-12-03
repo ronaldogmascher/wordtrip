@@ -6,7 +6,7 @@ import { phraseIpa } from './ipa.ts'
 import { answerNumberCard, resetOldNumbersTrail, saveNumberBoss } from './store.ts'
 import {
   askItem, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckOf, FINAL_ROUND, finalOpen, finalQuestions, NUMBER_STAGES, numberBeaten,
-  numberLessonId, numberStageOpen, NUMBER_CHALLENGES, opensAfter, stageById, trainingRound,
+  numberLessonId, numberStageOpen, ADVANCED_CHALLENGE, NUMBER_CHALLENGES, opensAfter, stageById, trainingRound,
 } from './trail.ts'
 
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -16,7 +16,8 @@ const noTrip = { reachedCefr: new Set<'A2' | 'B1'>(), km: 0 }
 describe('numbers trail', () => {
   it('has six challenges with ten levels, each opened by the mini boss before it; the last two also wait for the trip', () => {
     expect(NUMBER_STAGES.map((s) => s.id)).toEqual(['numbers1', 'numbers2', 'prices', 'times', 'dates', 'years', 'measures', 'math1', 'math2', 'geometry'])
-    expect(NUMBER_CHALLENGES.map((c) => c.stages.map((s) => s.id))).toEqual([['numbers1', 'numbers2'], ['prices'], ['times'], ['dates', 'years'], ['measures'], ['math1', 'math2', 'geometry']])
+    expect(NUMBER_CHALLENGES.map((c) => c.stages.map((s) => s.id))).toEqual([['numbers1', 'numbers2'], ['prices'], ['times'], ['dates', 'years'], ['measures'], ['math1']])
+    expect(ADVANCED_CHALLENGE.stages.map((s) => s.id)).toEqual(['math2', 'geometry'])
     const open = (id: string, lessons: SchoolLesson[], trip = noTrip) => numberStageOpen(stageById(id)!, lessons, trip)
     expect(open('numbers1', [])).toBe(true)
     expect(open('numbers2', [])).toBe(false)
