@@ -292,4 +292,11 @@ export const STORIES: Record<string, CityStory> = {
       en: "The Grand Canyon is 446 kilometers long and almost 2 kilometers deep, and the rocks at the bottom are almost two billion years old. Down in the village of Supai, home of the Havasupai people, the mail still arrives on the backs of mules: it is the only route of the US Postal Service that still works this way.",
     },
   },
+  'en:b1:17': {
+    boss: { name: "Grace, a tecelã navajo", icon: "🧶", about: "Ela tece tapetes como a mãe e a avó, cria ovelhas perto das grandes rochas e conhece todas as histórias do vale. Só deixa seguir viagem quem conversa com ela em inglês, com respeito, sobre a terra, as tradições e o cinema do Velho Oeste." },
+    curiosity: {
+      pt: "Monument Valley fica dentro da Nação Navajo, na divisa entre Utah e Arizona, e o nome navajo quer dizer “vale entre as rochas”. O diretor John Ford filmou sete faroestes ali, a partir de No Tempo das Diligências (1939), e foi na estrada que leva ao vale que Forrest Gump decidiu parar de correr. Curiosidade: no verão, a Nação Navajo adianta o relógio e o resto do Arizona não, então o horário muda quando você entra na reserva.",
+      en: "Monument Valley is inside the Navajo Nation, on the border between Utah and Arizona, and its Navajo name means “valley between the rocks”. Director John Ford filmed seven westerns there, starting with Stagecoach (1939), and it was on the road to the valley that Forrest Gump decided to stop running. Fun fact: in summer, the Navajo Nation moves its clocks forward and the rest of Arizona does not, so the time changes when you enter the reservation.",
+    },
+  },
 }

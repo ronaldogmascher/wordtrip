@@ -666,4 +666,13 @@ export const SYNONYM_PT: Record<string, string> = {
   "solid": "sólido, firme",
   "carelessly": "sem cuidado, descuidadamente",
   "midway": "no meio do caminho",
+  "shepherd": "pastor (de ovelhas)",
+  "narrator": "narrador",
+  "criminal": "criminoso",
+  "dramatic": "dramático",
+  "worn": "gasto, desgastado",
+  "politely": "educadamente",
+  "rudely": "com grosseria, mal-educadamente",
+  "west": "para o oeste",
+  "eastward": "rumo ao leste",
 }

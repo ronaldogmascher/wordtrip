@@ -633,4 +633,18 @@ export const VERB_FORMS: Record<string, VerbForms> = {
   raft: v('rafts', 'rafted', 'rafted', 'rafting', false),
   overheat: v('overheats', 'overheated', 'overheated', 'overheating', false),
   glimpse: v('glimpses', 'glimpsed', 'glimpsed', 'glimpsing', false),
+  // B1 · Monument Valley
+  shimmer: v('shimmers', 'shimmered', 'shimmered', 'shimmering', false),
+  tower: v('towers', 'towered', 'towered', 'towering', false),
+  trot: v('trots', 'trotted', 'trotted', 'trotting', false),
+  mount: v('mounts', 'mounted', 'mounted', 'mounting', false),
+  dismount: v('dismounts', 'dismounted', 'dismounted', 'dismounting', false),
+  inherit: v('inherits', 'inherited', 'inherited', 'inheriting', false),
+  narrate: v('narrates', 'narrated', 'narrated', 'narrating', false),
+  chant: v('chants', 'chanted', 'chanted', 'chanting', false),
+  bless: v('blesses', 'blessed', 'blessed', 'blessing', false),
+  howl: v('howls', 'howled', 'howled', 'howling', false),
+  vanish: v('vanishes', 'vanished', 'vanished', 'vanishing', false),
+  shoot: v('shoots', 'shot', 'shot', 'shooting', true),
+  photograph: v('photographs', 'photographed', 'photographed', 'photographing', false),
 }
