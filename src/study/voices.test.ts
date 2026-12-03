@@ -12,6 +12,13 @@ describe('voice gender', () => {
     expect(pickVoice(voices, 'en-GB', 'female')?.name).toBe('Google UK English Female')
     expect(pickVoice(voices, 'en-GB', 'male')?.name).toBe('Google UK English Male')
   })
+  it('knows the Android voice codes', () => {
+    const android = [v('en-us-x-sfg-local', 'en-US'), v('en-us-x-iom-network', 'en-US'), v('en-gb-x-gba-local', 'en-GB'), v('en-gb-x-rjs-network', 'en-GB')]
+    expect(pickVoice(android, 'en-US', 'male')?.name).toBe('en-us-x-iom-network')
+    expect(pickVoice(android, 'en-US', 'female')?.name).toBe('en-us-x-sfg-local')
+    expect(pickVoice(android, 'en-GB', 'male')?.name).toBe('en-gb-x-rjs-network')
+    expect(pickVoice(android, 'en-GB', 'female')?.name).toBe('en-gb-x-gba-local')
+  })
   it('falls back to any voice of the accent', () => {
     expect(pickVoice([v('Daniel', 'en-GB')], 'en-GB', 'female')?.name).toBe('Daniel')
   })

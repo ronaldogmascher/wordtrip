@@ -18,9 +18,10 @@ export function setVoiceGenders(next: VoiceGenders | undefined) {
 }
 
 // Browsers don't say a voice's gender, so it is guessed from the name of the common voices
-// (Chrome, Edge/Windows, Android, iPhone/Mac). Unknown names are left for the fallback.
-const FEMALE = /female|woman|zira|aria|jenny|michelle|ana\b|emma|libby|sonia|maisie|hazel|susan|samantha|allison|ava|kate|serena|stephanie|karen|moira|tessa|victoria|nicky|joelle|zoe|fiona|martha|catherine|amy/i
-const MALE = /\bmale|\bman\b|david|mark|guy|eric|christopher|roger|steffan|ryan|thomas|george|alex\b|daniel|arthur|oliver|fred|aaron|tom\b|rishi|gordon|lee\b|evan|nathan|reed|rocko|grandpa/i
+// (Chrome, Edge/Windows, Android, iPhone/Mac). Android's Google voices only have codes
+// (en-us-x-iom-local), so the known codes are listed too. Unknown names are left for the fallback.
+const FEMALE = /-x-(sfg|iob|iog|tpc|tpf|gba|gbc|gbg)\b|female|woman|zira|aria|jenny|michelle|ana\b|emma|libby|sonia|maisie|hazel|susan|samantha|allison|ava|kate|serena|stephanie|karen|moira|tessa|victoria|nicky|joelle|zoe|fiona|martha|catherine|amy/i
+const MALE = /-x-(iol|iom|tpd|gbb|gbd|rjs)\b|\bmale|\bman\b|david|mark|guy|eric|christopher|roger|steffan|ryan|thomas|george|alex\b|daniel|arthur|oliver|fred|aaron|tom\b|rishi|gordon|lee\b|evan|nathan|reed|rocko|grandpa/i
 
 /** The voice for an accent, of the chosen gender when one can be found. */
 export function pickVoice(voices: SpeechSynthesisVoice[], lang: string, gender: VoiceGender): SpeechSynthesisVoice | undefined {
@@ -31,6 +32,17 @@ export function pickVoice(voices: SpeechSynthesisVoice[], lang: string, gender: 
 }
 
 const voiceFor = (accent: Accent, lang: string) => pickVoice(window.speechSynthesis.getVoices(), lang, genders[accent])
+
+/** For Ajustes: which voice an accent uses now, and whether it has the chosen gender. */
+export function voiceInUse(accent: Accent): { name: string; matched: boolean } | null {
+  if (!canSpeak()) return null
+  const lang = accent === 'UK' ? 'en-GB' : 'en-US'
+  const voice = voiceFor(accent, lang)
+  if (!voice) return null
+  const female = FEMALE.test(voice.name)
+  const matched = genders[accent] === 'female' ? female : !female && MALE.test(voice.name)
+  return { name: voice.name, matched }
+}
 
 /** Speaking rates: normal (slightly slower than native) and slow. */
 export const RATE = { normal: 0.9, slow: 0.6 } as const

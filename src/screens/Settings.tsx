@@ -1,8 +1,8 @@
-import { DEFAULT_VOICES, setVoiceGenders } from '../study/speech.ts'
+import { DEFAULT_VOICES, setVoiceGenders, speak, voiceInUse, type VoiceGender } from '../study/speech.ts'
 import { resetOldNumbersTrail } from '../numbers/store.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from '../game/kmMigration.ts'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { APP_VERSION } from '../version.ts'
 import { Link } from 'react-router-dom'
 import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Recording, type Settings as AppSettings } from '../db/db.ts'
@@ -145,8 +145,8 @@ export default function Settings() {
             <div className="settings-group">
               <h3>Vozes</h3>
               {(['US', 'UK'] as const).map((a) => (
+                <div key={a}>
                 <Segmented
-                  key={a}
                   label={a === 'US' ? 'Voz americana' : 'Voz britânica'}
                   value={(settings.voices ?? DEFAULT_VOICES)[a]}
                   options={[
@@ -155,6 +155,8 @@ export default function Settings() {
                   ]}
                   onChange={(g) => { const voices = { ...(settings.voices ?? DEFAULT_VOICES), [a]: g }; setVoiceGenders(voices); void update({ voices }) }}
                 />
+                <VoiceStatus accent={a} gender={(settings.voices ?? DEFAULT_VOICES)[a]} />
+                </div>
               ))}
               <p className="muted">Troque quando quiser, para variar. As vozes vêm do seu celular ou computador: se o aparelho só tiver uma voz para o sotaque, ela é usada nas duas opções.</p>
             </div>
@@ -515,5 +517,26 @@ function VersionLine() {
       )}
       <p className="version muted" onClick={tap}>WordTrip · versão piloto {APP_VERSION}</p>
     </>
+  )
+}
+
+/** Which voice the device gives for an accent, with a button to hear it; warns when the chosen gender isn't available. */
+function VoiceStatus({ accent, gender }: { accent: 'US' | 'UK'; gender: VoiceGender }) {
+  const [, refresh] = useState(0)
+  // The browser loads its voices a moment after the page opens.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    const onChange = () => refresh((n) => n + 1)
+    window.speechSynthesis.addEventListener('voiceschanged', onChange)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', onChange)
+  }, [])
+  const voice = voiceInUse(accent)
+  if (!voice) return null
+  return (
+    <p className="muted">
+      Voz usada: {voice.name}
+      <span className="inline-audio"><button type="button" className="icon" aria-label="Ouvir a voz" onClick={() => speak(accent === 'US' ? 'Hello! Nice to meet you.' : 'Hello! Lovely to meet you.', accent)}>🔊</button></span>
+      {!voice.matched && ` · este aparelho não tem uma voz ${gender === 'male' ? 'masculina' : 'feminina'} reconhecida para este sotaque, então o app usa a que existe.`}
+    </p>
   )
 }
