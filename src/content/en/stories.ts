@@ -278,4 +278,32 @@ export const STORIES: Record<string, CityStory> = {
       en: 'Memphis is called the birthplace of rock and roll: in a tiny studio in the city, Elvis Presley recorded his first song in 1954. The city is also home to the Lorraine Motel, where Martin Luther King Jr. was assassinated in 1968, now the National Civil Rights Museum. And in a downtown hotel, ducks ride the elevator every day at 11 a.m. and walk on a red carpet to the fountain.',
     },
   },
+  'en:b1:15': {
+    boss: { name: "Dolores, a artista da estrada", icon: "👩🏽‍🎨", about: "Ela dirige uma picape velha pela Rota 66 há trinta anos, pintando o deserto e vendendo cerâmica nas feiras. Só deixa seguir viagem quem conversa com ela em inglês sobre a estrada, a arte dos povos Pueblo e a comida apimentada do Novo México." },
+    curiosity: {
+      pt: "Santa Fe é a capital estadual mais antiga dos Estados Unidos: foi fundada pelos espanhóis em 1610, antes até da chegada dos peregrinos do Mayflower. Por lei, quase todas as construções do centro precisam ter o estilo de adobe, e no restaurante a pergunta oficial do estado é \"Red or green?\", sobre a cor da pimenta. Quem quer as duas responde \"Christmas\".",
+      en: "Santa Fe is the oldest state capital in the United States: the Spanish founded it in 1610, even before the Mayflower pilgrims arrived. By law, almost every building downtown must have the adobe style, and in restaurants the official state question is \"Red or green?\", about the color of the chile. If you want both, you say \"Christmas\".",
+    },
+  },
+  'en:b1:16': {
+    boss: { name: "Nina, a guarda-parque do cânion", icon: "🥾", about: "Ela trabalha no Grand Canyon há vinte anos e já desceu e subiu o cânion mais de mil vezes. Só deixa seguir viagem quem conversa com ela em inglês sobre as rochas, os animais e a segurança na trilha." },
+    curiosity: {
+      pt: "O Grand Canyon tem 446 quilômetros de comprimento e quase 2 quilômetros de profundidade, e as rochas do fundo têm quase dois bilhões de anos. Lá embaixo, na aldeia de Supai, do povo havasupai, a correspondência ainda chega no lombo de mulas: é a única rota dos correios dos Estados Unidos feita assim até hoje.",
+      en: "The Grand Canyon is 446 kilometers long and almost 2 kilometers deep, and the rocks at the bottom are almost two billion years old. Down in the village of Supai, home of the Havasupai people, the mail still arrives on the backs of mules: it is the only route of the US Postal Service that still works this way.",
+    },
+  },
+  'en:b1:17': {
+    boss: { name: "Grace, a tecelã navajo", icon: "🧶", about: "Ela tece tapetes como a mãe e a avó, cria ovelhas perto das grandes rochas e conhece todas as histórias do vale. Só deixa seguir viagem quem conversa com ela em inglês, com respeito, sobre a terra, as tradições e o cinema do Velho Oeste." },
+    curiosity: {
+      pt: "Monument Valley fica dentro da Nação Navajo, na divisa entre Utah e Arizona, e o nome navajo quer dizer “vale entre as rochas”. O diretor John Ford filmou sete faroestes ali, a partir de No Tempo das Diligências (1939), e foi na estrada que leva ao vale que Forrest Gump decidiu parar de correr. Curiosidade: no verão, a Nação Navajo adianta o relógio e o resto do Arizona não, então o horário muda quando você entra na reserva.",
+      en: "Monument Valley is inside the Navajo Nation, on the border between Utah and Arizona, and its Navajo name means “valley between the rocks”. Director John Ford filmed seven westerns there, starting with Stagecoach (1939), and it was on the road to the valley that Forrest Gump decided to stop running. Fun fact: in summer, the Navajo Nation moves its clocks forward and the rest of Arizona does not, so the time changes when you enter the reservation.",
+    },
+  },
+  'en:b1:18': {
+    boss: { name: "Vinnie, o mágico da Strip", icon: "🎩", about: "Ele faz mágica nos palcos de Las Vegas há quarenta anos e conhece todos os truques dos cassinos. Só deixa seguir viagem quem conversa com ele em inglês sobre jogos, shows e a vida que nunca para na cidade das luzes, sem perder a cabeça (nem o dinheiro)." },
+    curiosity: {
+      pt: "Las Vegas quer dizer “as campinas” em espanhol: no século 19, era um ponto de descanso com fontes de água no meio do deserto de Mojave. Hoje, a cidade celebra dezenas de milhares de casamentos por ano, muitos em capelinhas onde um imitador do Elvis pode conduzir a cerimônia. E os cassinos quase não têm relógios nem janelas, para ninguém perceber as horas passando.",
+      en: "Las Vegas means “the meadows” in Spanish: in the 19th century, it was a resting place with springs of water in the middle of the Mojave Desert. Today, the city celebrates tens of thousands of weddings every year, many in little chapels where an Elvis impersonator can lead the ceremony. And casinos have almost no clocks or windows, so nobody notices the hours go by.",
+    },
+  },
 }
