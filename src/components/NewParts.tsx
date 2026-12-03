@@ -18,8 +18,8 @@ export default function NewParts({ milestone }: { milestone: Milestone }) {
       <h3>🆕 Peças novas no painel</h3>
       <ul>
         {features.map((f) => <li key={f.id}><Link to={f.to}>{f.icon} {f.name}</Link>: {f.about}</li>)}
-        {stage >= 0 && <li><Link to="/ipa">🏕️ Trilha de IPA</Link>: a Etapa {stage + 1} ({STAGES[stage].name}) já pode abrir, depois do chefão da etapa anterior.</li>}
-        {dictation > 0 && <li><Link to="/ditado">🎧 Ditado</Link>: a Etapa {dictation + 1} ({DICTATION_STAGES[dictation].name}) já pode abrir, depois do mini chefão da etapa anterior.</li>}
+        {stage >= 0 && <li><Link to="/ipa">🏕️ Trilha de IPA</Link>: o Desafio {stage + 1} ({STAGES[stage].name}) já pode abrir, depois do chefão do desafio anterior.</li>}
+        {dictation > 0 && <li><Link to="/ditado">🎧 Ditado</Link>: o Desafio {dictation + 1} ({DICTATION_STAGES[dictation].name}) já pode abrir, depois do mini chefão do desafio anterior.</li>}
         {topics.length > 0 && <li><Link to="/gramatica">📝 Gramática</Link>: {topics.map((t) => t.label).join(', ')}.</li>}
       </ul>
       <p className="muted"><Link to="/garagem">🎛️ Ver a Garagem</Link></p>

@@ -40,7 +40,7 @@ export default function Garage() {
           })}
         </ul>
       </Fold>
-      <Fold title="🏕️ Etapas da trilha de IPA">
+      <Fold title="🏕️ Desafios da trilha de IPA">
         <p className="muted">A trilha de pronúncia acompanha a viagem, para o aprendizado ficar equilibrado.</p>
         <ul className="garage-list">
           {STAGES.map((stage, i) => {
@@ -48,21 +48,21 @@ export default function Garage() {
             return (
               <li key={stage.id}>
                 <span className="garage-icon" aria-hidden="true">{reached(m, trip) || dev ? stage.icon : '🔒'}</span>
-                <span><strong>Etapa {i + 1} · {stage.name}</strong>
-                  <span className="muted"> · {i === 0 ? 'livre desde o começo' : `abre ao ${milestoneText(m, homeCity)} (e depois do chefão da etapa anterior)`}</span></span>
+                <span><strong>Desafio {i + 1} · {stage.name}</strong>
+                  <span className="muted"> · {i === 0 ? 'livre desde o começo' : `abre ao ${milestoneText(m, homeCity)} (e depois do chefão do desafio anterior)`}</span></span>
               </li>
             )
           })}
         </ul>
       </Fold>
-      <Fold title="🎧 Etapas da trilha do ditado">
-        <p className="muted">Cada etapa termina num mini chefão e acompanha a viagem: o ditado só usa palavras que você já estudou.</p>
+      <Fold title="🎧 Desafios da trilha do ditado">
+        <p className="muted">Cada desafio termina num mini chefão e acompanha a viagem: o ditado só usa palavras que você já estudou.</p>
         <ul className="garage-list">
           {DICTATION_STAGES.map((stage, i) => (
             <li key={stage.id}>
               <span className="garage-icon" aria-hidden="true">{reached(stage.opens, trip) || dev ? stage.icon : '🔒'}</span>
-              <span><strong>Etapa {i + 1} · {stage.name}</strong>
-                <span className="muted"> · abre ao {milestoneText(stage.opens, homeCity)}{i > 0 ? ' (e depois do mini chefão da etapa anterior)' : ''}</span></span>
+              <span><strong>Desafio {i + 1} · {stage.name}</strong>
+                <span className="muted"> · abre ao {milestoneText(stage.opens, homeCity)}{i > 0 ? ' (e depois do mini chefão do desafio anterior)' : ''}</span></span>
             </li>
           ))}
         </ul>

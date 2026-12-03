@@ -2,18 +2,20 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { phraseIpa } from '../numbers/ipa.ts'
 import Flag from '../components/Flag.tsx'
 import SaveNudge from '../components/SaveNudge.tsx'
-import { useEffect, useState } from 'react'
+import RoundSize from '../components/RoundSize.tsx'
+import { clampSize, FREE_CAP, FREE_MIN } from '../components/roundSize.ts'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
 import { playCorrect, playWrong } from '../audio/effects.ts'
-import { db, getSettings, type Accent } from '../db/db.ts'
+import { db, getSettings, type Accent, type NumberCard, type SchoolLesson } from '../db/db.ts'
 import { useDevMode } from '../dev.ts'
 import { CATEGORIES, LEVELS, makeSession, maskTime, type Category, type Exercise, type Level } from '../numbers/exercises.ts'
 import { answerNumberCard, saveNumberBoss, type NumberRating } from '../numbers/store.ts'
 import {
   BOSS_PASS, BOSS_READY_SHARE, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckLights, FINAL_BOSS, finalOpen, finalQuestions,
-  NUMBER_STAGES, NUMBERS_BADGE, numberBeaten, numberStageOpen, trainingRound, type NumberStage, type TrailTrip,
+  NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, numberBeaten, numberStageOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
 } from '../numbers/trail.ts'
 import { cities } from '../content/index.ts'
 import { totalKm } from '../game/progress.ts'
@@ -27,7 +29,6 @@ import { canSpeak, speak } from '../study/speech.ts'
 // URLs: /numeros (the trail) · ?etapa=times (training) · ?etapa=times&modo=chefao (mini boss) ·
 // ?etapa=final (final boss) · ?livre=1 (free practice).
 
-const SESSION_SIZE = 10
 
 function useAudioSettings() {
   const [accent, setAccent] = useState<Accent>('US')
@@ -69,49 +70,28 @@ function Trail() {
   })
   if (!data) return <section className="screen"><p className="muted">Carregando a trilha…</p></section>
   const { lessons, cards, trip } = data
-  const isOpen = (i: number) => dev || numberStageOpen(i, lessons, trip)
+  const isOpen = (s: NumberStage) => dev || numberStageOpen(s, lessons, trip)
   const finalWon = numberBeaten(FINAL_BOSS.id, lessons)
   const finalReady = dev || finalOpen(lessons)
   return (
     <section className="screen">
       <p className="eyebrow">🚗 Autoescola · Prática livre</p>
       <h1>🔢 Trilha dos números</h1>
-      <p className="muted">Números, horas, datas, preços, medidas e contas em inglês, com áudio. São {NUMBER_STAGES.length} etapas, cada uma com um baralho de {DECK_SIZE} cards e o semáforo de cada card, como nos pacotes da lojinha. O treino passa pelo baralho inteiro, misturando ouvir, escolher e escrever. Quando {Math.round(BOSS_READY_SHARE * 100)}% do baralho estiver em 🟡 ou 🟢, aparece o mini chefão ({BOSS_ROUND} perguntas); vencendo com {Math.round(BOSS_PASS * 100)}%, a próxima etapa abre.</p>
-      {NUMBER_STAGES.map((s, i) => {
-        const open = isOpen(i)
-        const won = numberBeaten(s.id, lessons)
-        const lights = deckLights(s, cards)
-        const ready = won || dev || bossReady(s, cards)
-        const previousWon = i === 0 || numberBeaten(NUMBER_STAGES[i - 1].id, lessons)
+      <p className="muted">Números, horas, datas, preços, medidas e contas em inglês, com áudio. São {NUMBER_CHALLENGES.length} desafios com {NUMBER_STAGES.length} níveis ao todo, cada nível com um baralho de {DECK_SIZE} cards e o semáforo de cada card, como nos pacotes da lojinha. O treino passa pelo baralho inteiro, misturando ouvir, escolher e escrever. Quando {Math.round(BOSS_READY_SHARE * 100)}% do baralho estiver em 🟡 ou 🟢, aparece o mini chefão ({BOSS_ROUND} perguntas); vencendo com {Math.round(BOSS_PASS * 100)}%, abre o que vem depois.</p>
+      {NUMBER_CHALLENGES.map((c) => {
+        const open = c.stages.some(isOpen)
+        const allWon = c.stages.every((s) => numberBeaten(s.id, lessons))
+        const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
         return (
-          <details key={s.id} className={`card ipa-stage ${open ? '' : 'locked'}`} open={open && !won}>
+          <details key={c.number} className={`card ipa-stage ${open ? '' : 'locked'}`} open={open && !allWon}>
             <summary>
-              <span className="ipa-stage-icon" aria-hidden="true">{open ? s.icon : '🔒'}</span>
+              <span className="ipa-stage-icon" aria-hidden="true">{open ? c.icon : '🔒'}</span>
               <span>
-                <strong>Etapa {i + 1} · {s.name}</strong>
-                <span className="muted"> · {won ? '🏆 mini chefão vencido' : open ? `${lights.learning + lights.learned} de ${DECK_SIZE} em 🟡 ou 🟢` : 'fechada'}</span>
+                <strong>Desafio {c.number} · {c.name}</strong>
+                <span className="muted"> · {allWon ? '🏆 vencido' : open ? (c.stages.length > 1 ? `${wonCount} de ${c.stages.length} níveis vencidos` : 'aberto') : 'fechado'}</span>
               </span>
             </summary>
-            <p>{s.about}</p>
-            {!open && (
-              <p className="muted">🔒 Abre {!previousWon ? `quando você vencer o mini chefão da etapa ${i}` : ''}{!previousWon && s.gate ? ' e ' : ''}{s.gate ? `ao ${s.gate.text}` : ''}.</p>
-            )}
-            {open && (
-              <>
-                <p className="trail-counts">
-                  <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering}</span>
-                  <span className="state-learning">{LIGHTS.learning.icon} {lights.learning}</span>
-                  <span className="state-learned">{LIGHTS.learned.icon} {lights.learned}</span>
-                  <span className="muted">de {DECK_SIZE}</span>
-                </p>
-                <div className="stage-actions">
-                  <Link className={`button ${ready && !won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
-                  {ready
-                    ? <Link className={`button ${won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}&modo=chefao`}>⚔️ {won ? 'Enfrentar de novo' : 'Mini chefão'} ({BOSS_ROUND} perguntas)</Link>
-                    : <p className="muted">O mini chefão aparece quando {Math.ceil(DECK_SIZE * BOSS_READY_SHARE)} dos {DECK_SIZE} cards estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>}
-                </div>
-              </>
-            )}
+            {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} lessons={lessons} cards={cards} dev={dev} />)}
           </details>
         )
       })}
@@ -121,15 +101,54 @@ function Trail() {
         {finalWon && <p>🏅 Você já tem o <strong>{NUMBERS_BADGE}</strong>.</p>}
         {finalReady
           ? <Link className="button primary" to={`/numeros?etapa=${FINAL_BOSS.id}`}>⚔️ {finalWon ? 'Enfrentar de novo' : 'Enfrentar o chefão final'}</Link>
-          : <p className="muted">🔒 Abre quando você vencer os mini chefões das {CORE_STAGES.length} primeiras etapas.</p>}
+          : <p className="muted">🔒 Abre quando você vencer os mini chefões dos {NUMBER_CHALLENGES.length} desafios ({CORE_STAGES.length} níveis: Contas 2 e Contas 3 não entram, porque esperam a viagem).</p>}
       </div>
       <div className="card">
         <h2>🎨 Treino livre</h2>
-        <p className="muted">Escolha o que treinar e o nível, incluindo as cores. Não mexe na trilha.</p>
+        <p className="muted">Escolha o que treinar, o nível e a quantidade, incluindo as cores. Não mexe na trilha.</p>
         <Link className="button" to="/numeros?livre=1">Abrir o treino livre</Link>
       </div>
       <Link className="button" to="/">Voltar ao início</Link>
     </section>
+  )
+}
+
+/** One level inside a challenge block: its deck, its lights and the way to its mini boss. */
+function Level({ stage: s, single, open, lessons, cards, dev }: {
+  stage: NumberStage; single: boolean; open: boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean
+}) {
+  const won = numberBeaten(s.id, lessons)
+  const lights = deckLights(s, cards)
+  const ready = won || dev || bossReady(s, cards)
+  const before = s.after ? stageById(s.after) : undefined
+  const beforeWon = !before || numberBeaten(before.id, lessons)
+  return (
+    <div className={`number-level ${open ? '' : 'locked'}`}>
+      {!single && (
+        <h3>{open ? s.icon : '🔒'} {s.name} <span className="muted">· {won ? '🏆 mini chefão vencido' : open ? `${lights.learning + lights.learned} de ${DECK_SIZE} em 🟡 ou 🟢` : 'fechado'}</span></h3>
+      )}
+      {single && won && <p className="muted">🏆 mini chefão vencido</p>}
+      <p>{s.about}</p>
+      {!open && (
+        <p className="muted">🔒 Abre {!beforeWon && before ? `quando você vencer o mini chefão de ${before.name.split(':')[0]}` : ''}{!beforeWon && s.gate ? ' e ' : ''}{s.gate ? `ao ${s.gate.text}` : ''}.</p>
+      )}
+      {open && (
+        <>
+          <p className="trail-counts">
+            <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering}</span>
+            <span className="state-learning">{LIGHTS.learning.icon} {lights.learning}</span>
+            <span className="state-learned">{LIGHTS.learned.icon} {lights.learned}</span>
+            <span className="muted">de {DECK_SIZE}</span>
+          </p>
+          <div className="stage-actions">
+            <Link className={`button ${ready && !won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
+            {ready
+              ? <Link className={`button ${won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}&modo=chefao`}>⚔️ {won ? 'Enfrentar de novo' : 'Mini chefão'} ({BOSS_ROUND} perguntas)</Link>
+              : <p className="muted">O mini chefão aparece quando {Math.ceil(DECK_SIZE * BOSS_READY_SHARE)} dos {DECK_SIZE} cards estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>}
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -174,27 +193,26 @@ function Run({ questions, trail, boss, rate, eyebrow, onAnswer, onEnd }: {
 function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
   const [round, setRound] = useState(0)
   const [questions, setQuestions] = useState<Exercise[] | null>(null)
-  const [end, setEnd] = useState<{ right: number; won?: boolean; bossReady?: boolean } | null>(null)
+  const [end, setEnd] = useState<{ right: number; won?: boolean; bossReady?: boolean; finalOpened?: boolean } | null>(null)
   useEffect(() => {
     void Promise.all([getSettings(), db.numberCards.toArray()]).then(([{ accent }, cards]) => {
       const uk = accent === 'UK'
       setQuestions(!stage ? finalQuestions(uk) : boss ? bossRound(stage, uk) : trainingRound(stage, uk, cards))
     })
   }, [stage, boss, round])
-  const index = stage ? NUMBER_STAGES.indexOf(stage) : -1
-  const name = stage ? `Etapa ${index + 1} · ${stage.name}` : FINAL_BOSS.name
+  const name = stage ? `Desafio ${stage.challenge} · ${stage.name}` : FINAL_BOSS.name
   const icon = stage?.icon ?? FINAL_BOSS.icon
   if (!questions) return <section className="screen"><p className="muted">Preparando as perguntas…</p></section>
   if (end) {
-    const next = NUMBER_STAGES[index + 1]
+    const opened = stage ? opensAfter(stage.id) : []
     return (
       <section className="screen">
         <p className="eyebrow">{icon} {name}</p>
         <h1>{boss ? (end.won ? (stage ? '🏆 Mini chefão vencido!' : '🏅 Chefão final vencido!') : 'Quase lá!') : 'Treino concluído! 🔢'}</h1>
         <div className="card">
           <p><strong>{end.right}</strong> de {questions.length} certas{boss ? ` (para vencer: ${Math.round(BOSS_PASS * 100)}%)` : ''}.</p>
-          {boss && end.won && next && <p>Abriu a próxima etapa{next.gate ? ' (ela também espera a viagem chegar lá)' : ''}: <strong>{next.icon} {next.name}</strong>.</p>}
-          {boss && end.won && stage && CORE_STAGES.at(-1) === stage && <p>Abriu o <strong>{FINAL_BOSS.icon} {FINAL_BOSS.name}</strong>!</p>}
+          {boss && end.won && opened.map((o) => <p key={o.id}>Abriu: <strong>{o.icon} {o.name}</strong>{o.gate ? ' (também espera a viagem chegar lá)' : ''}.</p>)}
+          {boss && end.won && end.finalOpened && <p>Abriu o <strong>{FINAL_BOSS.icon} {FINAL_BOSS.name}</strong>!</p>}
           {boss && end.won && !stage && <p>O <strong>{NUMBERS_BADGE}</strong> foi para o Mural de conquistas, no fim do mapa. 🎉</p>}
           {boss && !end.won && <p>Treine mais um pouco e tente de novo quando quiser.</p>}
           <SaveNudge />
@@ -212,7 +230,12 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
       onAnswer={(exercise, rating) => (!boss && stage && exercise.itemId ? answerNumberCard(stage.id, exercise.itemId, rating) : undefined)}
       onEnd={(right) => {
         if (!boss && stage) return void db.numberCards.toArray().then((cards) => setEnd({ right, bossReady: bossReady(stage, cards) }))
-        void saveNumberBoss(stage?.id ?? FINAL_BOSS.id, right, questions.length).then((won) => setEnd({ right, won }))
+        void (async () => {
+          const wasOpen = finalOpen(await db.schoolLessons.toArray())
+          const won = await saveNumberBoss(stage?.id ?? FINAL_BOSS.id, right, questions.length)
+          const finalOpened = !!stage && !wasOpen && finalOpen(await db.schoolLessons.toArray())
+          setEnd({ right, won, finalOpened })
+        })()
       }} />
   )
 }
@@ -225,12 +248,15 @@ function FreePractice() {
   const [session, setSession] = useState<Exercise[] | null>(null)
   const [round, setRound] = useState(0)
   const [right, setRight] = useState<number | null>(null)
+  const [size, setSize] = useState(FREE_MIN)
+  // How many different questions these choices can make right now (up to FREE_CAP).
+  const max = useMemo(() => makeSession(selected, level, accent === 'UK', FREE_CAP).length, [selected, level, accent])
 
   const toggle = (c: Category) =>
     setSelected((cur) => (cur.includes(c) ? (cur.length > 1 ? cur.filter((x) => x !== c) : cur) : [...cur, c]))
 
   function start() {
-    setSession(makeSession(selected, level, accent === 'UK', SESSION_SIZE))
+    setSession(makeSession(selected, level, accent === 'UK', clampSize(size, max)))
     setRight(null)
     setRound((r) => r + 1)
   }
@@ -257,7 +283,8 @@ function FreePractice() {
             ))}
           </div>
           <p className="muted">Fácil: números até 100 e horas cheias. Médio: até 1.000 e de 5 em 5 minutos. Difícil: até 1 milhão e qualquer minuto. Cores: as básicas no fácil, mais tons no médio e digitando o nome no difícil.</p>
-          <button className="button primary" onClick={start}>Começar ({SESSION_SIZE} perguntas)</button>
+          <RoundSize value={size} max={max} unit="perguntas" onChange={setSize} />
+          <button className="button primary" onClick={start}>Começar ({clampSize(size, max)} perguntas)</button>
         </div>
         <Link className="button" to="/numeros">Voltar à trilha</Link>
       </section>

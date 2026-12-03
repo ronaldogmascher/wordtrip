@@ -379,6 +379,10 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .ipa-stage.locked { opacity: 0.75; }
 .ipa-stage-icon { font-size: 1.8rem; }
 .ipa-stage .progress { margin: 8px 0 12px; }
+.number-level + .number-level { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 4px; }
+.number-level h3 { font-size: 1rem; margin: 10px 0 4px; }
+.number-level h3 .muted { font-weight: normal; font-size: 0.9rem; }
+.ipa-stage:not(.locked) .number-level.locked { opacity: 0.75; }
 .ipa-card-symbol { text-align: center; font-size: 4.5rem; margin: 8px 0; }
 .ipa-huge { font-size: 5rem; text-align: center; }
 .ipa-options-symbols { grid-template-columns: repeat(3, 1fr); }
@@ -707,3 +711,6 @@ button.recording { border-color: var(--red); color: var(--red); }
 .grammar-legend .warning { margin: 4px 0; }
 .save-nudge { margin: 10px 0; }
 .save-nudge p { margin: 4px 0; }
+.round-size-row { display: flex; align-items: center; gap: 8px; }
+.round-size-row input[type='range'] { flex: 1; accent-color: var(--primary); }
+.round-size-row .button { width: 44px; min-width: 44px; padding: 0; margin: 0; }

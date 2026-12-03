@@ -9,10 +9,10 @@ import { FINAL_BOSS, NUMBER_STAGES, NUMBERS_BADGE, numberLessonId } from '../num
 export interface TrailBoss { id: string; trail: 'IPA' | 'Ditado' | 'Números'; name: string }
 
 export const TRAIL_BOSSES: TrailBoss[] = [
-  ...IPA_STAGES.map((s, i) => ({ id: lessonId(s.id), trail: 'IPA' as const, name: `Etapa ${i + 1} · ${s.name}` })),
+  ...IPA_STAGES.map((s, i) => ({ id: lessonId(s.id), trail: 'IPA' as const, name: `Desafio ${i + 1} · ${s.name}` })),
   { id: lessonId(RANGER.id), trail: 'IPA', name: `Chefão final · ${RANGER.name}` },
-  ...DICTATION_STAGES.map((s, i) => ({ id: stageLessonId(s.id), trail: 'Ditado' as const, name: `Etapa ${i + 1} · ${s.name}` })),
-  ...NUMBER_STAGES.map((s, i) => ({ id: numberLessonId(s.id), trail: 'Números' as const, name: `Etapa ${i + 1} · ${s.name}` })),
+  ...DICTATION_STAGES.map((s, i) => ({ id: stageLessonId(s.id), trail: 'Ditado' as const, name: `Desafio ${i + 1} · ${s.name}` })),
+  ...NUMBER_STAGES.map((s) => ({ id: numberLessonId(s.id), trail: 'Números' as const, name: `Desafio ${s.challenge} · ${s.name}` })),
   { id: numberLessonId(FINAL_BOSS.id), trail: 'Números', name: `Chefão final · ${FINAL_BOSS.name}` },
 ]
 
