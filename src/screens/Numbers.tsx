@@ -1,3 +1,4 @@
+import { useExamGuard } from '../game/examGuard.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { phraseIpa } from '../numbers/ipa.ts'
 import Flag from '../components/Flag.tsx'
@@ -220,6 +221,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
   const [round, setRound] = useState(0)
   const [questions, setQuestions] = useState<Exercise[] | null>(null)
   const [end, setEnd] = useState<{ right: number; won?: boolean; bossReady?: boolean; finalOpened?: boolean } | null>(null)
+  useExamGuard(boss && questions !== null && end === null, true)
   useEffect(() => {
     void Promise.all([getSettings(), db.numberCards.toArray()]).then(([{ accent }, cards]) => {
       const uk = accent === 'UK'

@@ -1,3 +1,4 @@
+import { useExamGuard } from '../game/examGuard.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
@@ -259,6 +260,7 @@ function BossRun({ boss, accent, soundEffects, onExit }: { boss: Boss; accent: A
   const total = boss.questions.length
   const needed = Math.ceil(Math.round(total * BOSS_PASS * 1000) / 1000)
   const [saved, setSaved] = useState(false)
+  useExamGuard(!saved, true)
 
   async function save(score: number) {
     const id = lessonId(boss.id)
