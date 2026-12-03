@@ -112,6 +112,7 @@ function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
   const open = c.stages.some(isOpen)
   const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
   const allWon = wonCount === c.stages.length
+  const focus = c.stages.find((s) => isOpen(s) && !numberBeaten(s.id, lessons))
   return (
     <details className={`card ipa-stage ${open ? '' : 'locked'} ${allWon ? 'won' : ''}`} open={open && !allWon}>
       <summary>
@@ -122,25 +123,24 @@ function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
         </span>
       </summary>
       {intro && <p className="muted">{intro}</p>}
-      {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} lessons={lessons} cards={cards} dev={dev} />)}
+      {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} focus={s.id === focus?.id} lessons={lessons} cards={cards} dev={dev} />)}
     </details>
   )
 }
 
-/** One level inside a challenge block: its deck, its lights and the way to its mini boss. */
-function Level({ stage: s, single, open, lessons, cards, dev }: {
-  stage: NumberStage; single: boolean; open: boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean
+/** One level inside a challenge block: its deck, its lights and the way to its mini boss. In a
+ * challenge with several levels each one folds, and only the level in focus (the first open one
+ * whose mini boss is not beaten yet) starts unfolded, so the eye goes straight to it. */
+function Level({ stage: s, single, open, focus, lessons, cards, dev }: {
+  stage: NumberStage; single: boolean; open: boolean; focus: boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean
 }) {
   const won = numberBeaten(s.id, lessons)
   const lights = deckLights(s, cards)
   const ready = won || dev || bossReady(s, cards)
   const before = s.after ? stageById(s.after) : undefined
   const beforeWon = !before || numberBeaten(before.id, lessons)
-  return (
-    <div className={`number-level ${open ? '' : 'locked'} ${won ? 'won' : ''}`}>
-      {!single && (
-        <h3>{open ? s.icon : '🔒'} {s.name} <span className="muted">· {won ? '🏆 mini chefão vencido' : open ? `${lights.learning + lights.learned} de ${DECK_SIZE} em 🟡 ou 🟢` : 'fechado'}</span></h3>
-      )}
+  const body = (
+    <>
       {single && won && <p className="muted">🏆 mini chefão vencido</p>}
       <p>{s.about}</p>
       {!open && (
@@ -149,21 +149,29 @@ function Level({ stage: s, single, open, lessons, cards, dev }: {
       {open && (
         <>
           <p className="trail-counts">
-            <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering - lights.unseen}</span>
+            <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering}</span>
             <span className="state-learning">{LIGHTS.learning.icon} {lights.learning}</span>
             <span className="state-learned">{LIGHTS.learned.icon} {lights.learned}</span>
-            {lights.unseen > 0 && <span className="muted">⚪ {lights.unseen} {lights.unseen === 1 ? 'nunca visto' : 'nunca vistos'}</span>}
-            <span className="muted">de {DECK_SIZE}</span>
+            <span className="muted">– {DECK_SIZE - lights.unseen} de {DECK_SIZE} vistos</span>
           </p>
           <div className="stage-actions">
             <Link className={`button ${ready || won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
-            {ready
-              ? <Link className={`button ${won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}&modo=chefao`}>⚔️ {won ? 'Enfrentar de novo' : 'Mini chefão'} ({BOSS_ROUND} perguntas)</Link>
-              : <p className="muted">O mini chefão aparece quando {Math.ceil(DECK_SIZE * BOSS_READY_SHARE)} dos {DECK_SIZE} cards estiverem em 🟡 Aprendendo ou 🟢 Aprendido.</p>}
+            {ready && <Link className={`button ${won ? 'boss-again' : 'primary'}`} to={`/numeros?etapa=${s.id}&modo=chefao`}>⚔️ {won ? 'Enfrentar de novo' : 'Mini chefão'} ({BOSS_ROUND} perguntas)</Link>}
           </div>
         </>
       )}
-    </div>
+    </>
+  )
+  const classes = `number-level ${open ? '' : 'locked'} ${won ? 'won' : ''}`
+  if (single) return <div className={classes}>{body}</div>
+  return (
+    <details className={classes} open={focus}>
+      <summary>
+        <span className="level-icon" aria-hidden="true">{open ? s.icon : '🔒'}</span>
+        <span>{s.name} <span className="muted">· {won ? '🏆 mini chefão vencido' : open ? 'aberto' : 'fechado'}</span></span>
+      </summary>
+      {body}
+    </details>
   )
 }
 

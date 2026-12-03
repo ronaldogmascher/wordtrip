@@ -106,10 +106,7 @@ button.icon { border: 0; background: none; font-size: 1.2rem; padding: 0 4px; }
 .traffic { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .traffic p { margin: 4px 0 0; }
 .state { display: flex; gap: 12px; align-items: flex-start; }
-.state .dot { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.9rem; }
-.state-discovering .dot { background: var(--red); }
-.state-learning .dot { background: var(--yellow); }
-.state-learned .dot { background: var(--green); }
+.state .dot { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-size: 1.5rem; line-height: 1; }
 
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; font-size: 0.75rem; color: var(--muted); text-decoration: none; border-radius: 10px; }
@@ -148,13 +145,10 @@ details.readme li { margin: 4px 0; }
 .study-meta { align-items: center; flex-wrap: wrap; }
 .study-meta-light { margin-left: auto; }
 .light-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-.light-dot { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.65rem; }
+.light-dot { width: 18px; height: 18px; display: grid; place-items: center; font-size: 0.85rem; line-height: 1; }
 .light-discovering { background: color-mix(in srgb, var(--red) 15%, transparent); }
-.light-discovering .light-dot { background: var(--red); }
 .light-learning { background: color-mix(in srgb, var(--yellow) 18%, transparent); }
-.light-learning .light-dot { background: var(--yellow); }
 .light-learned { background: color-mix(in srgb, var(--green) 15%, transparent); }
-.light-learned .light-dot { background: var(--green); }
 .light-change { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
 
 /* Dictionary */
@@ -381,11 +375,11 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .ipa-stage-icon { font-size: 1.8rem; }
 .ipa-stage .progress { margin: 8px 0 12px; }
 .number-level + .number-level { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 4px; }
-.number-level h3 { font-size: 1rem; margin: 10px 0 4px; }
-.number-level h3 .muted { font-weight: normal; font-size: 0.9rem; }
 .ipa-stage:not(.locked) .number-level.locked { opacity: 0.75; }
 /* A level or challenge already beaten fades back, so the eye goes to what is still open. */
-.number-level.won, .ipa-stage.won > summary { filter: saturate(0.35); opacity: 0.8; }
+.number-level.won .level-icon, .number-level.won .boss-again, .ipa-stage.won > summary .ipa-stage-icon { filter: saturate(0.35); opacity: 0.8; }
+.number-level > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.number-level > summary .muted { font-weight: normal; font-size: 0.9rem; }
 .ipa-card-symbol { text-align: center; font-size: 4.5rem; margin: 8px 0; }
 .ipa-huge { font-size: 5rem; text-align: center; }
 .ipa-options-symbols { grid-template-columns: repeat(3, 1fr); }
