@@ -29,8 +29,12 @@ export function useActiveTime(enabled: boolean) {
       const seconds = pending
       pending = 0
       const date = localDate(new Date())
-      const day = (await db.days.get(date)) ?? { date, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
-      await db.days.put({ ...day, activeSeconds: day.activeSeconds + seconds })
+      // In a transaction, so a flag written at the same moment (the session just finished) isn't
+      // overwritten by a stale copy of the day.
+      await db.transaction('rw', db.days, async () => {
+        const day = (await db.days.get(date)) ?? { date, activeSeconds: 0, cardsReviewed: 0, newCards: 0, xp: 0 }
+        await db.days.put({ ...day, activeSeconds: day.activeSeconds + seconds })
+      })
     }
     const flusher = setInterval(flush, 15000)
 

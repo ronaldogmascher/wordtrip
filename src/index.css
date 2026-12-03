@@ -384,6 +384,8 @@ details.leg[open] > summary { margin-bottom: 12px; }
 .number-level h3 { font-size: 1rem; margin: 10px 0 4px; }
 .number-level h3 .muted { font-weight: normal; font-size: 0.9rem; }
 .ipa-stage:not(.locked) .number-level.locked { opacity: 0.75; }
+/* A level or challenge already beaten fades back, so the eye goes to what is still open. */
+.number-level.won, .ipa-stage.won > summary { filter: saturate(0.35); opacity: 0.8; }
 .ipa-card-symbol { text-align: center; font-size: 4.5rem; margin: 8px 0; }
 .ipa-huge { font-size: 5rem; text-align: center; }
 .ipa-options-symbols { grid-template-columns: repeat(3, 1fr); }

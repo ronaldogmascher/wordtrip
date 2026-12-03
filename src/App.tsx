@@ -2,8 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from './game/kmMigration.ts'
 import { useEffect } from 'react'
 import { useLongText } from './longText.ts'
+import { setVoiceGenders } from './study/speech.ts'
 import { NavLink, Route, Routes } from 'react-router-dom'
-import { db } from './db/db.ts'
+import { db, getSettings } from './db/db.ts'
 import ScrollToTop from './components/ScrollToTop.tsx'
 import Boss from './screens/Boss.tsx'
 import JourneyMap from './screens/Map.tsx'
@@ -54,6 +55,7 @@ const tabs = [
 
 export default function App() {
   useLongText()
+  useEffect(() => { void getSettings().then((s) => setVoiceGenders(s.voices)) }, [])
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.

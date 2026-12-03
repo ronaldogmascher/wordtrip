@@ -1,3 +1,4 @@
+import { DEFAULT_VOICES, setVoiceGenders } from '../study/speech.ts'
 import { resetOldNumbersTrail } from '../numbers/store.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from '../game/kmMigration.ts'
@@ -140,6 +141,22 @@ export default function Settings() {
                 onChange={(accent) => update({ accent })}
               />
               <p className="muted">É o sotaque do áudio automático e o primeiro IPA mostrado. O outro continua disponível em cada card.</p>
+            </div>
+            <div className="settings-group">
+              <h3>Vozes</h3>
+              {(['US', 'UK'] as const).map((a) => (
+                <Segmented
+                  key={a}
+                  label={a === 'US' ? 'Voz americana' : 'Voz britânica'}
+                  value={(settings.voices ?? DEFAULT_VOICES)[a]}
+                  options={[
+                    { value: 'female', label: `${a === 'US' ? '🇺🇸' : '🇬🇧'} Feminina` },
+                    { value: 'male', label: `${a === 'US' ? '🇺🇸' : '🇬🇧'} Masculina` },
+                  ]}
+                  onChange={(g) => { const voices = { ...(settings.voices ?? DEFAULT_VOICES), [a]: g }; setVoiceGenders(voices); void update({ voices }) }}
+                />
+              ))}
+              <p className="muted">Troque quando quiser, para variar. As vozes vêm do seu celular ou computador: se o aparelho só tiver uma voz para o sotaque, ela é usada nas duas opções.</p>
             </div>
             <div className="settings-group">
               <h3>Sons</h3>
