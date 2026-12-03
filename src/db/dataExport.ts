@@ -64,7 +64,7 @@ export function wordRows(cards: StudyCard[], getSense: (id: string) => Sense | u
       cefr: sense?.cefr ?? null,
       translationPt: sense?.translationPt ?? null,
       definition: sense?.definition ?? null,
-      light: LIGHT_PT[lightOf(card.fsrs)],
+      light: ((light) => (light ? LIGHT_PT[light] : 'Nunca vista'))(lightOf(card.fsrs)),
       reps: card.fsrs.reps,
       lapses: card.fsrs.lapses,
       intervalDays: card.fsrs.scheduled_days,

@@ -18,9 +18,8 @@ import { bonusKm } from '../game/bossBonus.ts'
 import { TRAIL_ICON, trailBossRecords } from '../game/trailBosses.ts'
 import { coveredDates, sparesLeft, sparesUsed } from '../game/shop.ts'
 import { accuracy, forecast, lastWeek, hardestWords, lightCounts, minutesPerDay, streak, topicStats, type DayBar } from '../game/stats.ts'
-import { SOUNDS } from '../ipa/sounds.ts'
 import { LIGHTS } from '../study/lights.ts'
-import { lightOf, type Light } from '../study/scheduler.ts'
+import { addLight, lightOf, type Light } from '../study/scheduler.ts'
 
 // Dashboard: how the learner is doing — words by traffic light, streak, study time, upcoming
 // reviews, accuracy, hardest words and topics. Everything comes from the local database.
@@ -58,9 +57,9 @@ export default function Dashboard() {
   const acc = accuracy(reviews, now)
   const hard = hardestWords(cards, reviews, senses)
   const topics = topicStats(cards, reviews, senses)
-  // Sounds never trained count as red, like new words.
-  const ipaCounts: Record<Light, number> = { discovering: SOUNDS.length - ipaCards.length, learning: 0, learned: 0 }
-  for (const c of ipaCards) ipaCounts[lightOf(c.fsrs)]++
+  // Sounds never trained have no light, like words never seen.
+  const ipaCounts: Record<Light, number> = { discovering: 0, learning: 0, learned: 0 }
+  for (const c of ipaCards) addLight(ipaCounts, c.fsrs)
 
   return (
     <section className="screen">

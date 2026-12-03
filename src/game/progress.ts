@@ -1,6 +1,6 @@
 import type { City, Phase } from '../content/types.ts'
 import type { BossAttempt, EnglishLevel, StudyCard, StudyDay } from '../db/db.ts'
-import { lightOf } from '../study/scheduler.ts'
+import { addLight, countsForBoss } from '../study/scheduler.ts'
 
 // The road trip: how far the learner has driven (Km), the fuel they have (⛽) and where each
 // city of the route stands. Kept free of the database so it is easy to test.
@@ -55,12 +55,14 @@ export function routeProgress(cities: City[], phases: Phase[], cards: StudyCard[
   return cities.map((city) => {
     const senses = phases.find((p) => p.id === city.phaseId)?.senses ?? []
     const counts = { discovering: 0, learning: 0, learned: 0 }
+    let ready = 0
     for (const s of senses) {
       const card = bySense.get(s.id)
-      if (card) counts[lightOf(card.fsrs)]++
+      if (card) addLight(counts, card.fsrs)
+      if (card && countsForBoss(card.fsrs)) ready++
     }
     const total = senses.length
-    const share = total ? (counts.learning + counts.learned) / total : 0
+    const share = total ? ready / total : 0
     let status: CityStatus = 'ahead'
     if (beaten.has(city.phaseId)) status = 'done'
     else if (!currentFound) {

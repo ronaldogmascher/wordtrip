@@ -72,8 +72,16 @@ describe('scheduling', () => {
     expect(card.mode).toBe('choice')
   })
 
-  it('starts as a red (discovering) card', () => {
-    expect(lightOf(newStudyCard('en:go:v:1', 'route', now).fsrs)).toBe('discovering')
+  it('has no light before the first answer', () => {
+    expect(lightOf(newStudyCard('en:go:v:1', 'route', now).fsrs)).toBeUndefined()
+  })
+
+  it('goes yellow after a right first answer and red after a wrong one', () => {
+    const fresh = newStudyCard('en:go:v:1', 'route', now)
+    expect(lightOf(applyReview(fresh, Rating.Good, 8, true, now).fsrs)).toBe('learning')
+    const wrong = applyReview(fresh, Rating.Again, 2, false, now)
+    expect(lightOf(wrong.fsrs)).toBe('discovering')
+    expect(lightOf(applyReview(wrong, Rating.Good, 8, true, now).fsrs)).toBe('learning')
   })
 
   it('sends a "Já sei" card out of the red state', () => {

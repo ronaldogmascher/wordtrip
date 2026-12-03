@@ -1,6 +1,6 @@
 import type { Card as FsrsCard } from 'ts-fsrs'
 import type { SchoolLesson } from '../db/db.ts'
-import { lightOf } from '../study/scheduler.ts'
+import { countsForBoss, lightOf } from '../study/scheduler.ts'
 import { DECKS, mainWords, type AskMode, type DeckItem } from './deck.ts'
 import type { Category, Exercise } from './exercises.ts'
 
@@ -116,12 +116,14 @@ export const finalOpen = (lessons: SchoolLesson[]) => CORE_STAGES.every((s) => n
 /** Traffic-light counts of a stage's deck. */
 export function deckLights(stage: NumberStage, cards: { id: string; fsrs: FsrsCard }[]) {
   const byId = new Map(cards.map((c) => [c.id, c]))
-  // `unseen` counts the cards never answered; they are also counted as discovering.
-  const counts = { discovering: 0, learning: 0, learned: 0, unseen: 0 }
+  // Cards never answered have no light; `unseen` counts them, `ready` counts the cards that count for the mini boss.
+  const counts = { discovering: 0, learning: 0, learned: 0, unseen: 0, ready: 0 }
   for (const item of deckOf(stage, false)) {
     const card = byId.get(numberCardId(stage.id, item.id))
-    counts[card ? lightOf(card.fsrs) : 'discovering']++
-    if (!card) counts.unseen++
+    const light = card && lightOf(card.fsrs)
+    if (light) counts[light]++
+    else if (!card) counts.unseen++
+    if (card && countsForBoss(card.fsrs)) counts.ready++
   }
   return counts
 }
@@ -129,7 +131,7 @@ export function deckLights(stage: NumberStage, cards: { id: string; fsrs: FsrsCa
 /** Whether 80% of the deck is yellow or green. */
 export function bossReady(stage: NumberStage, cards: { id: string; fsrs: FsrsCard }[]) {
   const c = deckLights(stage, cards)
-  return c.learning + c.learned >= Math.ceil(DECK_SIZE * BOSS_READY_SHARE)
+  return c.ready >= Math.ceil(DECK_SIZE * BOSS_READY_SHARE)
 }
 
 type Rng = () => number
@@ -179,7 +181,7 @@ export function trainingRound(stage: NumberStage, uk: boolean, cards: { id: stri
   const byId = new Map(cards.map((c) => [c.id, c]))
   const rank = (item: DeckItem) => {
     const card = byId.get(numberCardId(stage.id, item.id))
-    return card ? { discovering: 0, learning: 1, learned: 2 }[lightOf(card.fsrs)] : 0
+    return card ? { discovering: 0, learning: 1, learned: 2 }[lightOf(card.fsrs) ?? 'discovering'] : 0
   }
   const ordered = shuffle(deck, rng).sort((a, b) => rank(a) - rank(b))
   return ordered.map((item) => askItem(stage, item, deck, pickMode(item, rng), rng))

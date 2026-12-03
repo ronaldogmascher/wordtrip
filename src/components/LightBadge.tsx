@@ -1,8 +1,10 @@
 import { LIGHTS } from '../study/lights.ts'
 import type { Light } from '../study/scheduler.ts'
 
-/** Small pill with the traffic-light color of a word; `compact` shows only the dot (label on hover and for screen readers). */
-export default function LightBadge({ light, compact = false }: { light: Light; compact?: boolean }) {
+/** Small pill (nothing for a card never answered) with the traffic-light color of a word; `compact` shows only the dot (label on hover and for screen readers). */
+export default function LightBadge({ light, compact = false }: { light?: Light; compact?: boolean }) {
+  // A word never answered has no light yet.
+  if (!light) return null
   const { icon, label } = LIGHTS[light]
   if (compact) {
     return (

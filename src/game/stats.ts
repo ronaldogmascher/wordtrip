@@ -1,6 +1,6 @@
 import type { Sense, Topic } from '../content/types.ts'
 import { type ReviewEntry, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
-import { lightOf, type Light } from '../study/scheduler.ts'
+import { addLight, type Light } from '../study/scheduler.ts'
 import { localDate } from '../study/session.ts'
 
 // Numbers for the Painel (stats screen). Pure functions over the local data, so they are easy to test.
@@ -9,7 +9,7 @@ const DAY = 86_400_000
 
 export function lightCounts(cards: StudyCard[]): Record<Light, number> {
   const counts: Record<Light, number> = { discovering: 0, learning: 0, learned: 0 }
-  for (const c of cards) counts[lightOf(c.fsrs)]++
+  for (const c of cards) addLight(counts, c.fsrs)
   return counts
 }
 
@@ -118,7 +118,7 @@ export function topicStats(cards: StudyCard[], reviews: ReviewEntry[], senses: M
     for (const topic of senses.get(card.senseId)?.topics ?? []) {
       const s = get(topic)
       s.total++
-      s.counts[lightOf(card.fsrs)]++
+      addLight(s.counts, card.fsrs)
     }
   }
   for (const r of reviews) {

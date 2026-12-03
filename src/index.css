@@ -274,6 +274,7 @@ html, body { overflow-x: clip; } /* clip, not hidden: hidden would break the sti
 .trail-counts .state-discovering { color: var(--red); }
 .trail-counts .state-learning { color: var(--yellow); }
 .trail-counts .state-learned { color: var(--green); }
+.trail-counts .trail-seen { color: var(--muted); opacity: 0.75; }
 .hero a { color: var(--primary); font-weight: 600; }
 
 /* Bosses, postcards and rewards */
