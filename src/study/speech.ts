@@ -60,3 +60,23 @@ export function speakAll(lines: string[], accent: Accent = 'US'): void {
     window.speechSynthesis.speak(utterance)
   }
 }
+
+/**
+ * Reads the ways of saying something ("one thousand, or a thousand") with a clear pause around
+ * "or": each part is its own utterance, so a beginner doesn't hear "or" as part of the number.
+ */
+export function speakWays(words: string, accent: Accent = 'US', slow = false): void {
+  if (!canSpeak()) return
+  const ways = words.split(', or ')
+  if (ways.length === 1) return speak(words, accent, slow)
+  const lang = accent === 'UK' ? 'en-GB' : 'en-US'
+  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-') === lang)
+  window.speechSynthesis.cancel()
+  ways.flatMap((way, i) => (i ? ['or', way] : [way])).forEach((part) => {
+    const utterance = new SpeechSynthesisUtterance(part)
+    utterance.lang = lang
+    utterance.rate = slow ? RATE.slow : RATE.normal
+    if (voice) utterance.voice = voice
+    window.speechSynthesis.speak(utterance)
+  })
+}
