@@ -1,13 +1,22 @@
 import { createEmptyCard, fsrs, Rating, State, type Card as FsrsCard, type Grade } from 'ts-fsrs'
-import type { AnswerMode, CardSource, StudyCard } from '../db/db.ts'
+import type { AnswerMode, CardSource, FsrsCard as StoredCard, StudyCard } from '../db/db.ts'
 
 const scheduler = fsrs({ enable_fuzz: true })
 
 /** Interval (days) from which a sense counts as learned (green). */
 export const LEARNED_DAYS = 21
 
-/** Traffic light: red = discovering, yellow = learning, green = learned. */
+/** Traffic light: red = discovering (answered wrong or forgotten), yellow = learning, green = learned.
+ * A card never answered has no light at all. */
 export type Light = 'discovering' | 'learning' | 'learned'
+
+/** The stored FSRS card, plus whether its last answer was wrong. */
+export type TrackedCard = StoredCard
+
+/** One FSRS step that also remembers whether the answer was wrong. */
+function step(card: FsrsCard, now: Date, rating: Grade): TrackedCard {
+  return { ...scheduler.next(card, now, rating).card, missed: rating === Rating.Again }
+}
 
 export function newStudyCard(senseId: string, source: CardSource, now: Date, mode: AnswerMode = 'choice'): StudyCard {
   return {
@@ -23,11 +32,24 @@ export function newStudyCard(senseId: string, source: CardSource, now: Date, mod
   }
 }
 
-/** Traffic-light state of a card. */
-export function lightOf(card: FsrsCard): Light {
-  if (card.state === State.New || card.state === State.Learning || card.state === State.Relearning) return 'discovering'
-  return card.scheduled_days >= LEARNED_DAYS ? 'learned' : 'learning'
+/** Traffic-light state of a card: none while it was never answered, red after a wrong answer
+ * (until the next right one), then yellow, and green from an interval of 21 days. */
+export function lightOf(card: TrackedCard): Light | undefined {
+  if (card.state === State.New) return undefined
+  // Older cards don't know their last answer: keep the old rule for them until they are answered again.
+  if (card.missed ?? card.state !== State.Review) return 'discovering'
+  return card.state === State.Review && card.scheduled_days >= LEARNED_DAYS ? 'learned' : 'learning'
 }
+
+/** Whether a card counts toward a boss: answered right and past its first steps (about two right
+ * answers in a row for a new card), so a boss still needs the same practice as before 1.24. */
+/** Adds a card to traffic-light counts; a card never answered is left out. */
+export function addLight(counts: Record<Light, number>, card: TrackedCard) {
+  const light = lightOf(card)
+  if (light) counts[light]++
+}
+
+export const countsForBoss = (card: FsrsCard) => card.state === State.Review
 
 /** Probability (0–1) that the learner still remembers the card now. */
 export function retrievability(card: FsrsCard, now: Date): number {
@@ -50,7 +72,7 @@ export function applyReview(
   correct: boolean,
   now: Date,
 ): StudyCard {
-  const next = scheduler.next(card.fsrs, now, rating).card
+  const next = step(card.fsrs, now, rating)
   let { mode, choiceStreak, typingFailStreak } = card
 
   if (mode === 'choice') {
@@ -73,12 +95,12 @@ export function applyReview(
 }
 
 /** Plain FSRS step, for cards outside the word route (e.g. IPA sounds). */
-export function scheduleFsrs(card: FsrsCard, now: Date, rating: Grade): FsrsCard {
-  return scheduler.next(card, now, rating).card
+export function scheduleFsrs(card: FsrsCard, now: Date, rating: Grade): TrackedCard {
+  return step(card, now, rating)
 }
 
 /** "Já sei": the learner answered a new card right on the first try, without help. */
 export function applyKnownShortcut(card: StudyCard, now: Date): StudyCard {
-  const once = scheduler.next(card.fsrs, now, Rating.Easy).card
+  const once = step(card.fsrs, now, Rating.Easy)
   return { ...card, fsrs: once, mode: 'typing', choiceStreak: 0, typingFailStreak: 0 }
 }

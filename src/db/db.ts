@@ -1,5 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Card as FsrsCard } from 'ts-fsrs'
+import type { Card } from 'ts-fsrs'
+
+/** The stored FSRS card, plus whether its last answer was wrong (cards saved before 1.24 lack it). */
+export type FsrsCard = Card & { missed?: boolean }
 import type { GapSentence, PartOfSpeech } from '../content/types.ts'
 
 // Everything the learner produces lives here, in the browser's IndexedDB.

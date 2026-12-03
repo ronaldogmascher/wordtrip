@@ -217,7 +217,7 @@ export default function Home() {
       )}
 
       <div className="card">
-        <h2>🚦 Como ler o semáforo <InfoIcon>Cada palavra tem uma cor: vermelho é descobrindo (nova ou esquecida), amarelo é aprendendo (revisões de 1 a 20 dias) e verde é aprendida (21 dias ou mais).</InfoIcon></h2>
+        <h2>🚦 Como ler o semáforo <InfoIcon>Cada palavra tem uma cor: vermelho é descobrindo (errou ou esqueceu), amarelo é aprendendo (acertou, revisões de até 20 dias) e verde é aprendida (21 dias ou mais). Palavra que você ainda não viu fica sem cor.</InfoIcon></h2>
         <TrafficLight />
         <p><Link to="/manual">📘 Como funciona o WordTrip</Link></p>
       </div>

@@ -152,7 +152,7 @@ function Level({ stage: s, single, open, focus, lessons, cards, dev }: {
             <span className="state-discovering">{LIGHTS.discovering.icon} {lights.discovering}</span>
             <span className="state-learning">{LIGHTS.learning.icon} {lights.learning}</span>
             <span className="state-learned">{LIGHTS.learned.icon} {lights.learned}</span>
-            <span className="muted">– {DECK_SIZE - lights.unseen} de {DECK_SIZE} vistos</span>
+            <span className="trail-seen">{DECK_SIZE - lights.unseen} de {DECK_SIZE} vistos</span>
           </p>
           <div className="stage-actions">
             <Link className={`button ${ready || won ? '' : 'primary'}`} to={`/numeros?etapa=${s.id}`}>✍️ Treinar o baralho ({DECK_SIZE} cards)</Link>
@@ -405,7 +405,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
       )}
       {cardId && !answered && (
         <div className="study-meta">
-          <LightBadge light={card ? lightOf(card.fsrs) : 'discovering'} compact />
+          <LightBadge light={card && lightOf(card.fsrs)} compact />
           {!card && <span className="badge badge-new">nova</span>}
         </div>
       )}

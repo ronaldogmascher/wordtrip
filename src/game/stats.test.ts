@@ -25,7 +25,8 @@ const senses = new Map<string, Sense>([
 
 describe('stats', () => {
   it('counts cards by traffic light', () => {
-    const counts = lightCounts([card('a'), card('b', { state: State.Review, scheduled_days: 30 })])
+    const counts = lightCounts([card('a'), card('b', { state: State.Review, scheduled_days: 30 }), card('c', { state: State.Relearning, missed: true })])
+    // A card never answered ('a') has no light.
     expect(counts).toEqual({ discovering: 1, learning: 0, learned: 1 })
   })
 

@@ -1,5 +1,5 @@
 import type { IpaCard, SchoolLesson } from '../db/db.ts'
-import { lightOf } from '../study/scheduler.ts'
+import { countsForBoss } from '../study/scheduler.ts'
 import { soundById, type Sound } from './sounds.ts'
 
 // Trilha no camping: the IPA sounds split into five stages around the campsite.
@@ -60,7 +60,7 @@ export function stageProgress(stage: Stage, cards: IpaCard[]): { ready: number; 
   const byId = new Map(cards.map((c) => [c.id, c]))
   const ready = stage.soundIds.filter((id) => {
     const card = byId.get(id)
-    return card && lightOf(card.fsrs) !== 'discovering'
+    return card && countsForBoss(card.fsrs)
   }).length
   return { ready, total: stage.soundIds.length }
 }

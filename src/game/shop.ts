@@ -3,7 +3,7 @@ import { cities } from '../content/index.ts'
 import { legStartKm } from './km.ts'
 import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
-import { lightOf } from '../study/scheduler.ts'
+import { addLight, countsForBoss } from '../study/scheduler.ts'
 import { fuel, totalKm, BOSS_READY_SHARE } from './progress.ts'
 import { HOTEL, hotelFuel, hotelLedger } from './vacation.ts'
 import { bonusKm, testFuel } from './bossBonus.ts'
@@ -112,14 +112,16 @@ export function packProgress(pack: Pack, cards: StudyCard[]): PackProgress {
   const bySense = new Map(cards.map((c) => [c.senseId, c]))
   const counts = { discovering: 0, learning: 0, learned: 0 }
   let studied = 0
+  let ready = 0
   for (const s of pack.senses) {
     const card = bySense.get(s.id)
     if (!card) continue
     studied++
-    counts[lightOf(card.fsrs)]++
+    addLight(counts, card.fsrs)
+    if (countsForBoss(card.fsrs)) ready++
   }
   const total = pack.senses.length
-  const share = total ? (counts.learning + counts.learned) / total : 0
+  const share = total ? ready / total : 0
   return { total, studied, counts, share, bossReady: share >= BOSS_READY_SHARE }
 }
 
