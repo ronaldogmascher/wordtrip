@@ -1,7 +1,7 @@
 import type { SchoolLesson } from '../db/db.ts'
 import { lessonId, RANGER, STAGES as IPA_STAGES } from '../ipa/camping.ts'
 import { stageLessonId, STAGES as DICTATION_STAGES } from '../dictation/trail.ts'
-import { FINAL_BOSS, NUMBER_STAGES, NUMBERS_BADGE, numberLessonId } from '../numbers/trail.ts'
+import { FINAL_BOSS, NUMBER_STAGES, NUMBERS_BADGE, numberLessonId, stageTitle } from '../numbers/trail.ts'
 
 // The mini bosses of the side trails (IPA, dictation and numbers), for the Dashboard and the monthly report.
 // They keep only the best score and when they were first beaten.
@@ -12,7 +12,7 @@ export const TRAIL_BOSSES: TrailBoss[] = [
   ...IPA_STAGES.map((s, i) => ({ id: lessonId(s.id), trail: 'IPA' as const, name: `Desafio ${i + 1} · ${s.name}` })),
   { id: lessonId(RANGER.id), trail: 'IPA', name: `Chefão final · ${RANGER.name}` },
   ...DICTATION_STAGES.map((s, i) => ({ id: stageLessonId(s.id), trail: 'Ditado' as const, name: `Desafio ${i + 1} · ${s.name}` })),
-  ...NUMBER_STAGES.map((s) => ({ id: numberLessonId(s.id), trail: 'Números' as const, name: `Desafio ${s.challenge} · ${s.name}` })),
+  ...NUMBER_STAGES.map((s) => ({ id: numberLessonId(s.id), trail: 'Números' as const, name: stageTitle(s) })),
   { id: numberLessonId(FINAL_BOSS.id), trail: 'Números', name: `Chefão final · ${FINAL_BOSS.name}` },
 ]
 

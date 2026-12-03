@@ -21,9 +21,34 @@ export function weakness(card: StudyCard, reviews: ReviewEntry[], now: Date): nu
   return card.fsrs.lapses * 3 + wrong
 }
 
-/** The weakest words, worst first; ties go to the card least likely to be remembered (lowest stability). */
-export function pickWeakWords(cards: StudyCard[], reviews: ReviewEntry[], now: Date, size = WORKSHOP_SIZE): string[] {
+/** Right answers in a row, after going through the Oficina, that take a word out of it. */
+export const FIXED_AFTER = 2
+
+/**
+ * Words already fixed: they went through the Oficina and the last FIXED_AFTER reviews since then
+ * were right. They leave the Oficina list (and stay in Zé Ferrugem's bank, see rival.ts).
+ */
+export function fixedWords(cards: StudyCard[], reviews: ReviewEntry[], workshops: Pick<WorkshopSession, 'at' | 'senseIds'>[]): Set<string> {
+  const lastWorkshop = new Map<string, number>()
+  for (const w of workshops) for (const id of w.senseIds) lastWorkshop.set(id, Math.max(lastWorkshop.get(id) ?? 0, w.at.getTime()))
+  const fixed = new Set<string>()
+  for (const card of cards) {
+    const since = lastWorkshop.get(card.senseId)
+    if (since === undefined) continue
+    const after = reviews.filter((r) => r.cardId === card.id && r.at.getTime() > since).sort((a, b) => a.at.getTime() - b.at.getTime())
+    if (after.length >= FIXED_AFTER && after.slice(-FIXED_AFTER).every((r) => r.correct)) fixed.add(card.senseId)
+  }
+  return fixed
+}
+
+/**
+ * The weakest words, worst first; ties go to the card least likely to be remembered (lowest
+ * stability). Words fixed after the Oficina (see fixedWords) are left out.
+ */
+export function pickWeakWords(cards: StudyCard[], reviews: ReviewEntry[], now: Date, size = WORKSHOP_SIZE, workshops: Pick<WorkshopSession, 'at' | 'senseIds'>[] = []): string[] {
+  const fixed = fixedWords(cards, reviews, workshops)
   return cards
+    .filter((card) => !fixed.has(card.senseId))
     .map((card) => ({ card, score: weakness(card, reviews, now) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || a.card.fsrs.stability - b.card.fsrs.stability)

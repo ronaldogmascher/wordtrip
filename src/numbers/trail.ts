@@ -18,7 +18,7 @@ export interface NumberStage {
   /** One or two lines for the trail page. */
   about: string
   category: Category
-  /** The challenge (a folding block on the trail page) this level belongs to, from 1. */
+  /** The challenge (a folding block on the trail page) this level belongs to, from 1; 7 is the advanced box. */
   challenge: number
   /** The level whose mini boss opens this one (none for the very first). */
   after?: string
@@ -43,32 +43,41 @@ export const NUMBER_STAGES: NumberStage[] = [
     about: 'Quilômetros e milhas, metros e jardas, altura, peso, litros e galões, temperatura e velocidade, sempre com a conversão.' },
   { id: 'math1', icon: '➕', name: 'Contas 1: as quatro operações', category: 'math', challenge: 6, after: 'measures',
     about: 'Contas fáceis faladas (plus, minus, times, divided by), com os algarismos na tela, e as frações (a half, a quarter, two thirds).' },
-  { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math', challenge: 6, after: 'math1',
+  { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math', challenge: 7, after: 'math1',
     about: 'Porcentagem, ao quadrado e ao cubo, potência, raiz, média, decimais, negativos e os sinais > < ≠.',
     gate: { cefr: 'A2', km: 6000, text: 'chegar ao A2 (vencer o chefão da fronteira do Brasil) ou rodar 6.000 km' } },
-  { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math', challenge: 6, after: 'math2',
+  { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math', challenge: 7, after: 'math2',
     about: 'Metros quadrados e cúbicos, as formas, os sólidos e as medidas de comprimento, largura, altura e profundidade.',
     gate: { cefr: 'B1', km: 15000, text: 'chegar ao B1 (vencer o chefão da fronteira da América do Sul) ou rodar 15.000 km' } },
 ]
 
-/** The challenges of the trail page, each a folding block with its levels inside. */
-export const NUMBER_CHALLENGES = [
-  { number: 1, icon: '🔢', name: 'Números' },
-  { number: 2, icon: '💵', name: 'Preços' },
-  { number: 3, icon: '🕒', name: 'Horas' },
-  { number: 4, icon: '📅', name: 'Datas' },
-  { number: 5, icon: '📏', name: 'Medidas' },
-  { number: 6, icon: '➕', name: 'Contas' },
+/**
+ * The challenges of the trail page, each a folding block with its levels inside. The advanced box
+ * holds the levels that wait for the trip (more advanced content goes there too); it stays out of
+ * the final boss.
+ */
+const ALL_CHALLENGES = [
+  { number: 1, icon: '🔢', name: 'Números', title: 'Desafio 1 · Números' },
+  { number: 2, icon: '💵', name: 'Preços', title: 'Desafio 2 · Preços' },
+  { number: 3, icon: '🕒', name: 'Horas', title: 'Desafio 3 · Horas' },
+  { number: 4, icon: '📅', name: 'Datas', title: 'Desafio 4 · Datas' },
+  { number: 5, icon: '📏', name: 'Medidas', title: 'Desafio 5 · Medidas' },
+  { number: 6, icon: '➕', name: 'Contas', title: 'Desafio 6 · Contas' },
+  { number: 7, icon: '🏔️', name: 'Desafio avançado', title: 'Desafio avançado', advanced: true },
 ].map((c) => ({ ...c, stages: NUMBER_STAGES.filter((s) => s.challenge === c.number) }))
+export const NUMBER_CHALLENGES = ALL_CHALLENGES.filter((c) => !c.advanced)
+export const ADVANCED_CHALLENGE = ALL_CHALLENGES.find((c) => c.advanced)!
+/** "Desafio 4 · Datas 2: …" or "Desafio avançado · Contas 3: …", for Provas and headers. */
+export const stageTitle = (stage: NumberStage) => `${stage.challenge === ADVANCED_CHALLENGE.number ? 'Desafio avançado' : `Desafio ${stage.challenge}`} · ${stage.name}`
 
 export const stageById = (id: string) => NUMBER_STAGES.find((s) => s.id === id)
 
-/** The stages the final boss asks about: the ones that don't wait for the trip. */
-export const CORE_STAGES = NUMBER_STAGES.filter((s) => !s.gate)
+/** The stages the final boss asks about: all but the advanced box. */
+export const CORE_STAGES = NUMBER_STAGES.filter((s) => s.challenge !== ADVANCED_CHALLENGE.number)
 
 export const FINAL_BOSS = {
   id: 'final', icon: '🏆', name: 'Chefão dos números',
-  about: `Um pouco de cada nível dos ${NUMBER_CHALLENGES.length} desafios (menos Contas 2 e Contas 3, que esperam a viagem). Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.`,
+  about: `Um pouco de cada nível dos ${NUMBER_CHALLENGES.length} desafios. Quem vence ganha o 🔢 Selo dos números no Mural de conquistas.`,
 }
 export const NUMBERS_BADGE = '🔢 Selo dos números'
 
