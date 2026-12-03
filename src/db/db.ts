@@ -116,6 +116,8 @@ export interface ReviewEntry {
   /** "Já sei" shortcut used on a new card. */
   knownShortcut: boolean
   durationMs: number
+  /** A word a boss or mini-boss caught: counts as a mistake, but gives no km and stays out of the accuracy reports. */
+  exam?: boolean
 }
 
 /** A word the learner wrote themselves (Explorer mode, kept in the "Diário de bordo"). */

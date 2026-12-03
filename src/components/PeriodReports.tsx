@@ -4,16 +4,18 @@ import { db } from '../db/db.ts'
 import { monthName } from '../game/cheers.ts'
 import { monthReport, reportMonths, reportYears, totalReport, yearReport, type MonthReport } from '../game/reports.ts'
 import { coveredDates } from '../game/shop.ts'
+import { studyTime } from '../game/duration.ts'
 
 // Dashboard: the all-time total on top, then the reports per period: one per month and one per
 // year, the newest open, each compared with the period before.
 
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
 
-function Delta({ now, before, unit = '' }: { now: number; before?: number; unit?: string }) {
+function Delta({ now, before, unit = '', format }: { now: number; before?: number; unit?: string; format?: (n: number) => string }) {
   if (before === undefined || now === before) return null
   const up = now > before
-  return <span className={up ? 'delta up' : 'delta down'}> {up ? '▲' : '▼'} {Math.abs(now - before).toLocaleString('pt-BR')}{unit}</span>
+  const diff = Math.abs(now - before)
+  return <span className={up ? 'delta up' : 'delta down'}> {up ? '▲' : '▼'} {format ? format(diff) : `${diff.toLocaleString('pt-BR')}${unit}`}</span>
 }
 
 function Report({ r, prev, label }: { r: MonthReport; prev?: MonthReport; label?: string }) {
@@ -21,7 +23,7 @@ function Report({ r, prev, label }: { r: MonthReport; prev?: MonthReport; label?
     <ul className="report-list">
       <li>📅 <strong>{r.studyDays}</strong> {r.studyDays === 1 ? 'dia' : 'dias'} de estudo<Delta now={r.studyDays} before={prev?.studyDays} />{r.coveredDays > 0 && <span className="muted"> · {r.coveredDays} salvos por estepe ou parada</span>}</li>
       <li>🔥 Maior sequência{label ? ` ${label}` : ''}: <strong>{r.bestStreak}</strong> {r.bestStreak === 1 ? 'dia' : 'dias'}</li>
-      <li>⏱️ <strong>{r.minutes}</strong> minutos de estudo<Delta now={r.minutes} before={prev?.minutes} unit=" min" /></li>
+      <li>⏱️ <strong>{studyTime(r.minutes)}</strong> de estudo<Delta now={r.minutes} before={prev?.minutes} format={studyTime} /></li>
       <li>🛣️ <strong>{r.km.toLocaleString('pt-BR')}</strong> km rodados<Delta now={r.km} before={prev?.km} unit=" km" /></li>
       <li>🆕 <strong>{r.newWords}</strong> palavras novas<Delta now={r.newWords} before={prev?.newWords} /></li>
       <li>🎯 <strong>{r.answers}</strong> respostas, {pct(r.correct, r.answers)}% de acertos</li>
