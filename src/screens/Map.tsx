@@ -11,6 +11,7 @@ import Postcard from '../components/Postcard.tsx'
 import { cities, packs, phases } from '../content/index.ts'
 import { packBossId, packSlug } from '../game/shop.ts'
 import { db, type BossAttempt, type Reward } from '../db/db.ts'
+import { bestPct } from '../game/testStats.ts'
 import { nextTryAt, upgradesEarned } from '../game/boss.ts'
 import { cityPreview } from '../game/preview.ts'
 import { BOSS_READY_SHARE, routeProgress, type CityProgress } from '../game/progress.ts'
@@ -163,6 +164,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
   const tryAt = reached ? nextTryAt(city.phaseId, bosses, now) : null
   const phase = phases.find((ph) => ph.id === city.phaseId)
   const arrival = phase?.arrival
+  const best = status === 'done' ? bestPct(city.phaseId, bosses) : undefined
   const preview = phase && cityPreview(phase)
   const dev = useDevMode()
   const story = STORIES[city.phaseId]
@@ -228,7 +230,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
         )}
         {status === 'done' && (
           <>
-            <p className="muted">🏆 Cidade concluída · cartão-postal conquistado</p>
+            <p className="muted">🏆 Cidade concluída · cartão-postal conquistado{best !== undefined && <> · melhor nota no chefão: <strong>{best}%</strong></>}</p>
             {reward && <p className="reward">🎁 Recompensa conquistada: <strong>{reward.text}</strong></p>}
             {city.available && <Link className="button" to={`/revisitar/${city.phaseId}`}>🗺️ Revisitar a cidade</Link>}
           </>

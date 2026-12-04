@@ -36,6 +36,8 @@ export default function Ipa() {
   const [accent, setAccent] = useState<Accent>('US')
   const [soundEffects, setSoundEffects] = useState(true)
   const [tab, setTab] = useState<'trail' | 'train'>('trail')
+  // A beaten challenge can be trained on its own sounds, without facing its boss again.
+  const [focus, setFocus] = useState<Stage | null>(null)
   const [boss, setBoss] = useState<Boss | null>(null)
   const cards = useLiveQuery(() => db.ipaCards.toArray())
   const lessons = useLiveQuery(() => db.schoolLessons.toArray())
@@ -97,16 +99,16 @@ export default function Ipa() {
       )}
       <div className="segmented" role="group" aria-label="Seção">
         <button aria-pressed={tab === 'trail'} onClick={() => setTab('trail')}>🏕️ Trilha</button>
-        <button aria-pressed={tab === 'train'} onClick={() => setTab('train')}>👂 Treinar</button>
+        <button aria-pressed={tab === 'train'} onClick={() => { setFocus(null); setTab('train') }}>👂 Treinar</button>
       </div>
       {tab === 'trail'
-        ? <Trail accent={accent} cards={cards} lessons={lessons} trailAllows={trailAllows} trailNeeds={trailNeeds} early={early} onBoss={startStageBoss} onRanger={startRanger} onTrain={() => setTab('train')} />
-        : <EarTraining accent={accent} soundEffects={soundEffects} lessons={lessons} trailAllows={trailAllows} />}
+        ? <Trail accent={accent} cards={cards} lessons={lessons} trailAllows={trailAllows} trailNeeds={trailNeeds} early={early} onBoss={startStageBoss} onRanger={startRanger} onTrain={() => { setFocus(null); setTab('train') }} onTrainStage={(stage) => { setFocus(stage); setTab('train') }} />
+        : <EarTraining key={focus?.id ?? 'all'} accent={accent} soundEffects={soundEffects} lessons={lessons} trailAllows={trailAllows} focus={focus} onAll={() => setFocus(null)} />}
     </section>
   )
 }
 
-function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss, onRanger, onTrain }: {
+function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss, onRanger, onTrain, onTrainStage }: {
   early: (stageIndex: number) => boolean
   accent: Accent
   cards: IpaCard[]
@@ -114,11 +116,16 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss,
   trailAllows: (stageIndex: number) => boolean
   trailNeeds: (stageIndex: number) => string
   onBoss: (stage: Stage) => void
+  onTrainStage: (stage: Stage) => void
   onRanger: () => void
   onTrain: () => void
 }) {
   const open = new Set(openStages(lessons, trailAllows).map((s) => s.id))
   const byId = new Map(cards.map((c) => [c.id, c]))
+  const bestOf = (stage: Stage) => {
+    const record = lessons.find((l) => l.id === lessonId(stage.id))
+    return record?.total ? `${Math.floor((record.best / record.total) * 100)}%` : '—'
+  }
   return (
     <>
       <p className="muted ipa-legend">
@@ -156,7 +163,10 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss,
               </>
             )}
             {isOpen && beaten && (
-              <button className="button" onClick={() => onBoss(stage)}>🔁 Refazer o chefão da {stage.name} (melhor nota: {lessons.find((l) => l.id === lessonId(stage.id))?.best ?? 0})</button>
+              <>
+                <button className="button primary" onClick={() => onTrainStage(stage)}>👂 Treinar os sons deste desafio</button>
+                <button className="button" onClick={() => onBoss(stage)}>🔁 Refazer o chefão da {stage.name} (melhor nota: {bestOf(stage)})</button>
+              </>
             )}
             {stageSounds(stage).map((s) => <SoundItem key={s.id} sound={s} accent={accent} card={byId.get(s.id)} />)}
           </details>
@@ -225,14 +235,19 @@ function SoundItem({ sound, accent, card }: { sound: Sound; accent: Accent; card
   )
 }
 
-function EarTraining({ accent, soundEffects, lessons, trailAllows }: { accent: Accent; soundEffects: boolean; lessons: SchoolLesson[]; trailAllows: (stageIndex: number) => boolean }) {
+function EarTraining({ accent, soundEffects, lessons, trailAllows, focus, onAll }: { accent: Accent; soundEffects: boolean; lessons: SchoolLesson[]; trailAllows: (stageIndex: number) => boolean; focus: Stage | null; onAll: () => void }) {
   const [questions, setQuestions] = useState<IpaQuestion[] | null>(null)
   const [round, setRound] = useState(0)
 
   // Build the session once; "Treinar de novo" builds a new one with the current cards.
   useEffect(() => {
-    if (questions === null) void db.ipaCards.toArray().then((all) => setQuestions(makeSession(all, accent, openSoundIds(lessons, trailAllows))))
-  }, [questions, accent, lessons, trailAllows])
+    if (questions === null) {
+      void db.ipaCards.toArray().then((all) => setQuestions(focus
+        // Only this challenge's sounds: its cards, and the ones never trained.
+        ? makeSession(all.filter((c) => focus.soundIds.includes(c.id)), accent, focus.soundIds)
+        : makeSession(all, accent, openSoundIds(lessons, trailAllows))))
+    }
+  }, [questions, accent, lessons, trailAllows, focus])
 
   if (!questions) return <div className="card"><p className="muted">Carregando…</p></div>
 
@@ -244,6 +259,13 @@ function EarTraining({ accent, soundEffects, lessons, trailAllows }: { accent: A
   }
 
   return (
+    <>
+    {focus && (
+      <div className="card">
+        <p>👂 Treinando só os sons do desafio <strong>{focus.name}</strong>.</p>
+        <button className="button" onClick={onAll}>Treinar todos os sons abertos</button>
+      </div>
+    )}
     <QuizRun
       key={round}
       questions={questions}
@@ -259,6 +281,7 @@ function EarTraining({ accent, soundEffects, lessons, trailAllows }: { accent: A
         </>
       )}
     />
+    </>
   )
 }
 

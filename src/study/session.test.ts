@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { phases } from '../content/index.ts'
 import { db, DEFAULT_SETTINGS } from '../db/db.ts'
 import { applyReview, newStudyCard } from './scheduler.ts'
-import { buildQueue, dailySplit, dayPlan, distractors, interleave, nextRecovery, planToday } from './session.ts'
+import { buildQueue, dailySplit, dayPlan, distractors, interleave, nextRecovery, packNewRoom, planToday } from './session.ts'
 
 const now = new Date('2026-11-27T10:00:00')
 
@@ -87,5 +87,17 @@ describe('multiple choice', () => {
     expect(opts).toHaveLength(3)
     expect(opts).not.toContain(s.lemma)
     expect(new Set(opts).size).toBe(3)
+  })
+})
+
+describe('pack tasting', () => {
+  it('gives 10 new words the first time, even past the daily limit', () => {
+    expect(packNewRoom(0, false)).toBe(10)
+    expect(packNewRoom(4, false)).toBe(10)
+  })
+  it('follows the daily limit once the pack was started', () => {
+    expect(packNewRoom(0, true)).toBe(0)
+    expect(packNewRoom(4, true)).toBe(4)
+    expect(packNewRoom(30, true)).toBe(10)
   })
 })
