@@ -6,7 +6,7 @@ import { phraseIpa } from './ipa.ts'
 import { answerNumberCard, resetOldNumbersTrail, saveNumberBoss } from './store.ts'
 import {
   askItem, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckOf, FINAL_ROUND, finalOpen, finalQuestions, NUMBER_STAGES, numberBeaten,
-  numberLessonId, numberStageOpen, ADVANCED_CHALLENGE, NUMBER_CHALLENGES, opensAfter, stageById, trainingRound,
+  numberLessonId, numberStageOpen, gateOpen, ADVANCED_CHALLENGE, NUMBER_CHALLENGES, opensAfter, stageById, trainingRound,
 } from './trail.ts'
 
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -18,7 +18,7 @@ describe('numbers trail', () => {
     expect(NUMBER_STAGES.map((s) => s.id)).toEqual(['numbers1', 'numbers2', 'prices', 'times', 'dates', 'years', 'measures', 'math1', 'math2', 'geometry'])
     expect(NUMBER_CHALLENGES.map((c) => c.stages.map((s) => s.id))).toEqual([['numbers1', 'numbers2'], ['prices'], ['times'], ['dates', 'years'], ['measures'], ['math1']])
     expect(ADVANCED_CHALLENGE.stages.map((s) => s.id)).toEqual(['math2', 'geometry'])
-    const open = (id: string, lessons: SchoolLesson[], trip = noTrip) => numberStageOpen(stageById(id)!, lessons, trip)
+    const open = (id: string, lessons: SchoolLesson[]) => numberStageOpen(stageById(id)!, lessons)
     expect(open('numbers1', [])).toBe(true)
     expect(open('numbers2', [])).toBe(false)
     expect(open('prices', [])).toBe(false)
@@ -30,10 +30,13 @@ describe('numbers trail', () => {
     expect(opensAfter('numbers1').map((s) => s.id)).toEqual(['numbers2', 'prices'])
     const core = beaten(...CORE_STAGES.map((s) => s.id))
     expect(CORE_STAGES).toHaveLength(8)
-    expect(open('math2', core, noTrip)).toBe(false)
-    expect(open('math2', core, { reachedCefr: new Set(['A2']), km: 0 })).toBe(true)
-    expect(open('math2', core, { reachedCefr: new Set(), km: 6000 })).toBe(true)
-    expect(open('geometry', [...core, ...beaten('math2')], { reachedCefr: new Set(['A2']), km: 7000 })).toBe(false)
+    // The trip never locks a level: it only shows a recommendation.
+    expect(open('math2', core)).toBe(true)
+    expect(open('geometry', core)).toBe(false)
+    expect(open('geometry', [...core, ...beaten('math2')])).toBe(true)
+    expect(gateOpen(stageById('math2')!, noTrip)).toBe(false)
+    expect(gateOpen(stageById('math2')!, { reachedCefr: new Set(['A2']), km: 0 })).toBe(true)
+    expect(gateOpen(stageById('math2')!, { reachedCefr: new Set(), km: 6000 })).toBe(true)
     expect(finalOpen(core.slice(1))).toBe(false)
     expect(finalOpen(core)).toBe(true)
   })

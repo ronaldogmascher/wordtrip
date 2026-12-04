@@ -2,21 +2,19 @@ import { describe, expect, it } from 'vitest'
 import type { SchoolLesson } from '../db/db.ts'
 import { phases, phaseCards } from '../content/index.ts'
 import { dictationSentences } from './dictation.ts'
-import { bossAccuracy, freeModeOpen, hasContraction, STAGES, stageLessonId, stageOpen, stageRound } from './trail.ts'
+import { bossAccuracy, freeModeOpen, hasContraction, STAGES, stageLessonId, stageOnTime, stageOpen, stageRound } from './trail.ts'
 
 const beaten = (...ids: string[]): SchoolLesson[] => ids.map((id) => ({ id: stageLessonId(id), best: 8, total: 8, passedAt: new Date() }))
 const trip = (...bosses: string[]) => ({ license: true, beaten: new Set(bosses) })
 const item = (text: string, extra = {}) => ({ senseId: 'x', text, ...extra })
 
 describe('dictation trail', () => {
-  it('opens a stage only after the previous mini boss and the trip milestone', () => {
-    expect(stageOpen(0, [], trip())).toBe(false)
-    expect(stageOpen(0, [], trip('en:a1:04'))).toBe(true)
-    // Trip far enough, but the previous mini boss is not beaten.
-    expect(stageOpen(1, [], trip('en:a1:04', 'en:a1:06'))).toBe(false)
-    // Mini boss beaten, but the trip has not reached the stage yet.
-    expect(stageOpen(1, beaten('short'), trip('en:a1:04'))).toBe(false)
-    expect(stageOpen(1, beaten('short'), trip('en:a1:04', 'en:a1:06'))).toBe(true)
+  it('opens a stage after the previous mini boss; the trip is only a recommendation', () => {
+    expect(stageOpen(0, [])).toBe(true)
+    expect(stageOpen(1, [])).toBe(false)
+    expect(stageOpen(1, beaten('short'))).toBe(true)
+    expect(stageOnTime(1, trip('en:a1:04'))).toBe(false)
+    expect(stageOnTime(1, trip('en:a1:04', 'en:a1:06'))).toBe(true)
   })
 
   it('grows the free practice with the mini bosses', () => {

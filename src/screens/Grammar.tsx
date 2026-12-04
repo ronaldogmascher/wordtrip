@@ -1,3 +1,4 @@
+import Recommend from '../components/Recommend.tsx'
 import { useEffect, useState } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
@@ -33,13 +34,11 @@ export default function Grammar() {
   const [chosen, setChosen] = useState<Topic[]>(linked ? [linked] : ['present-simple', 'past-simple'])
   const tripInfo = useTripState()
   const dev = useDevMode()
-  // Each topic opens at its point of the trip; locked ones show what opens them.
-  const isOpen = (t: Topic) => dev || (!!tripInfo && reached(grammarTopicOpens(t), tripInfo.trip))
+  // Every topic is open; a topic ahead of the trip shows when it is recommended.
+  const early = (t: Topic) => !dev && !!tripInfo && !reached(grammarTopicOpens(t), tripInfo.trip)
   const opensAt = (t: Topic) => milestoneText(grammarTopicOpens(t), tripInfo?.homeCity)
-  const openChosen = chosen.filter(isOpen)
-  const selected: Topic[] = openChosen.length ? openChosen : ['present-simple']
+  const selected: Topic[] = chosen.length ? chosen : ['present-simple']
   const setSelected = setChosen
-  const [peek, setPeek] = useState('')
   const [mode, setMode] = useState<GrammarMode>('choice')
   const [session, setSession] = useState<GrammarQuestion[] | null>(null)
   const [index, setIndex] = useState(0)
@@ -71,20 +70,19 @@ export default function Grammar() {
         <h1>📝 Treino de gramática</h1>
         <p className="muted">Pratique os tempos verbais com os verbos da sua rota e as regrinhas que mais confundem (in/on/at, a/an…). Escolha um ou mais temas e misture à vontade.</p>
         <div className="grammar-legend" role="status">
-          <p>Os assuntos com 🔒 abrem mais adiante na viagem: toque num deles para ver quando.</p>
-          {peek && <p className="warning">{peek}</p>}
+          <p>Todos os assuntos estão abertos. Os marcados com 💡 ficam mais fáceis mais adiante na viagem: escolha um para ver quando.</p>
         </div>
         <Fold title="Tempos verbais">
           <div className="chips">
             {TOPICS.map((t) => (
-              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} early={early(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} />
             ))}
           </div>
         </Fold>
         <Fold title="Regrinhas">
           <div className="chips">
             {RULE_TOPICS.filter((t) => !t.id.startsWith('link-')).map((t) => (
-              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} early={early(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} />
             ))}
           </div>
         </Fold>
@@ -92,7 +90,7 @@ export default function Grammar() {
           <p className="muted">As palavras que ligam frases e ideias, do nível 1 (and, but) ao 5 (nevertheless, whereas). São elas que fazem a fala de iniciante virar conversa de avançado.</p>
           <div className="chips">
             {RULE_TOPICS.filter((t) => t.id.startsWith('link-')).map((t) => (
-              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} open={isOpen(t.id)} opensAt={opensAt(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} onPeek={setPeek} />
+              <TopicChip key={t.id} label={`${t.icon} ${t.label}`} early={early(t.id)} pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} />
             ))}
           </div>
         </Fold>
@@ -100,7 +98,7 @@ export default function Grammar() {
           <h2>Temas escolhidos</h2>
           <ul className="grammar-rules">
             {ALL_TOPICS.filter((t) => selected.includes(t.id)).map((t) => (
-              <li key={t.id}><strong>{t.label}:</strong> {t.rule}</li>
+              <li key={t.id}><strong>{t.label}:</strong> {t.rule}{early(t.id) && <Recommend when={opensAt(t.id)} />}</li>
             ))}
           </ul>
           <h2>Como responder</h2>
@@ -229,8 +227,7 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
 
 const label = (answer: string) => (answer === NOTHING ? 'sem artigo' : answer)
 
-/** A topic chip: pressable when open, or locked with what opens it. */
-function TopicChip({ label, open, opensAt, pressed, onClick, onPeek }: { label: string; open: boolean; opensAt: string; pressed: boolean; onClick: () => void; onPeek: (text: string) => void }) {
-  if (!open) return <button className="chip chip-locked" title={`Abre ao ${opensAt}`} onClick={() => onPeek(`🔒 ${label} abre ao ${opensAt}.`)}>🔒 {label}</button>
-  return <button className="chip" aria-pressed={pressed} onClick={onClick}>{label}</button>
+/** A topic chip; 💡 marks a topic that is recommended later in the trip. */
+function TopicChip({ label, early, pressed, onClick }: { label: string; early: boolean; pressed: boolean; onClick: () => void }) {
+  return <button className="chip" aria-pressed={pressed} onClick={onClick}>{label}{early ? ' 💡' : ''}</button>
 }

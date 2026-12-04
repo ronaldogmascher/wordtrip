@@ -3,8 +3,8 @@ import { reached, type Milestone, type TripState } from '../game/features.ts'
 import { words, type DictationItem } from './dictation.ts'
 
 // The dictation trail: eight stages from short sentences to two sentences in a row, each one
-// closed by a mini boss. Like the IPA trail, a stage opens when the previous mini boss is beaten
-// AND the trip has reached the stage's milestone, so it never dictates words not studied yet.
+// closed by a mini boss. A stage opens when the previous mini boss is beaten; the trip milestone
+// is only a recommendation (the sentences always come from the words already studied).
 // Kept free of React and of the database so it is easy to test.
 
 export interface DictationStage {
@@ -13,7 +13,7 @@ export interface DictationStage {
   name: string
   /** One or two lines for the trail page. */
   about: string
-  /** The trip milestone (a beaten boss) the stage waits for. */
+  /** The trip milestone (a beaten boss) recommended for the stage: a hint, never a lock. */
   opens: Milestone
   /** Whether a sentence fits the stage. */
   fits: (item: DictationItem) => boolean
@@ -69,12 +69,14 @@ export const stageLessonId = (stageId: string) => `dict:${stageId}`
 export const stageBeaten = (stageId: string, lessons: SchoolLesson[]) =>
   !!lessons.find((l) => l.id === stageLessonId(stageId))?.passedAt
 
-/** Whether the stage at this index is open: previous mini boss beaten and the trip far enough. */
-export function stageOpen(index: number, lessons: SchoolLesson[], trip: TripState): boolean {
-  const stage = STAGES[index]
-  if (!stage || !reached(stage.opens, trip)) return false
+/** Whether the stage at this index is open: the first always, the others after the previous mini boss. */
+export function stageOpen(index: number, lessons: SchoolLesson[]): boolean {
+  if (!STAGES[index]) return false
   return index === 0 || stageBeaten(STAGES[index - 1].id, lessons)
 }
+
+/** Whether the trip has reached the point recommended for the stage. */
+export const stageOnTime = (index: number, trip: TripState) => reached(STAGES[index].opens, trip)
 
 /**
  * A round for a stage: the sentences that fit it, shuffled; for the two-sentence stage, pairs of

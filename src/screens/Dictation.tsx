@@ -1,3 +1,4 @@
+import Recommend from '../components/Recommend.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveTime } from '../study/activeTime.ts'
@@ -12,7 +13,7 @@ import { clampSize, FREE_CAP, FREE_MIN } from '../components/roundSize.ts'
 import { DICTATION_ROUND, type DictationCheck, type DictationItem } from '../dictation/dictation.ts'
 import { dictationOpen, dictationsFor, hardestRound, packBest, saveStageBoss, stageTrained, studiedPool, studiedTopics } from '../dictation/store.ts'
 import { dictationPacks, dictationPackSlug, masteredCount, packRound } from '../dictation/packs.ts'
-import { BOSS_AFTER, BOSS_PASS, BOSS_ROUND, bossAccuracy, FREE_MODES, freeModeOpen, STAGES, stageBeaten, stageOpen, stageRound, TRAIN_ROUND, type DictationStage, type FreeMode } from '../dictation/trail.ts'
+import { BOSS_AFTER, BOSS_PASS, BOSS_ROUND, bossAccuracy, FREE_MODES, freeModeOpen, STAGES, stageBeaten, stageOnTime, stageOpen, stageRound, TRAIN_ROUND, type DictationStage, type FreeMode } from '../dictation/trail.ts'
 import { milestoneText } from '../game/features.ts'
 import { TOPIC_PT } from '../game/preview.ts'
 import { ownsPack } from '../game/shop.ts'
@@ -61,20 +62,11 @@ function Trail() {
   const [trained, setTrained] = useState<Map<string, number>>(new Map())
   useEffect(() => { void stageTrained().then(setTrained) }, [])
   if (!tripInfo || !lessons) return <section className="screen"><p className="muted">Carregando a trilha…</p></section>
-  const isOpen = (i: number) => dev || stageOpen(i, lessons, tripInfo.trip)
+  const isOpen = (i: number) => dev || stageOpen(i, lessons)
+  const early = (i: number) => !dev && !stageOnTime(i, tripInfo.trip)
   const beaten = (id: string) => stageBeaten(id, lessons)
   const opensAt = (s: DictationStage) => milestoneText(s.opens, tripInfo.homeCity)
 
-  if (!isOpen(0))
-    return (
-      <section className="screen">
-        <h1>🎧 Ditado</h1>
-        <div className="card">
-          <p>O ditado abre ao <strong>{opensAt(STAGES[0])}</strong>. Ele tem uma trilha própria de {STAGES.length} desafios com mini chefões, que acompanha a viagem: as frases saem das palavras que você já estudou.</p>
-          <Link className="button primary" to="/">Voltar ao início</Link>
-        </div>
-      </section>
-    )
 
   return (
     <section className="screen">
@@ -95,7 +87,8 @@ function Trail() {
               </span>
             </summary>
             <p>{s.about}</p>
-            {!open && <p className="muted">🔒 {i > 0 && !beaten(STAGES[i - 1].id) ? `Abre quando você vencer o mini chefão do desafio ${i}` : 'A trilha espera a viagem: abre'} ao <strong>{opensAt(s)}</strong>{i > 0 && !beaten(STAGES[i - 1].id) ? ' (e depois desse chefão da viagem)' : ''}.</p>}
+            {!open && <p className="muted">🔒 Abre quando você vencer o mini chefão do desafio {i}.</p>}
+            {open && !won && early(i) && <Recommend when={opensAt(s)} why="As frases ficam mais variadas quando você já estudou as palavras até lá; antes disso, a rodada pode vir curta." />}
             {open && (
               <div className="stage-actions">
                 <Link className="button" to={`/ditado?etapa=${s.id}`}>✍️ Treinar ({TRAIN_ROUND} frases)</Link>
