@@ -21,6 +21,7 @@ import ExplorerForm from './screens/ExplorerForm.tsx'
 import Home from './screens/Home.tsx'
 import Ipa from './screens/Ipa.tsx'
 import Grammar from './screens/Grammar.tsx'
+import Directions from './screens/Directions.tsx'
 import Workshop from './screens/Workshop.tsx'
 import Rival from './screens/Rival.tsx'
 import Hotel from './screens/Hotel.tsx'
@@ -105,6 +106,7 @@ export default function App() {
           <Route path="/numeros" element={<Numbers />} />
           <Route path="/ipa" element={<Ipa />} />
           <Route path="/gramatica" element={<FeatureGate id="grammar"><Grammar /></FeatureGate>} />
+          <Route path="/direcoes" element={<FeatureGate id="directions"><Directions /></FeatureGate>} />
           <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
           <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
