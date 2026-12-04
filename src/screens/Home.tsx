@@ -164,6 +164,7 @@ export default function Home() {
         <h3>Prática livre</h3>
         <div className="gym-grid">
           <FeatureLink id="numbers" />
+          <FeatureLink id="directions" />
           <FeatureLink id="grammar" />
           <FeatureLink id="ipa" />
           <FeatureLink id="hotel" />

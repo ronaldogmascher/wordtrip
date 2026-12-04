@@ -226,7 +226,7 @@ export interface IpaCard {
 
 /** Spaced-repetition card for one item of the numbers trail (`num:numbers1:n13`). */
 /** Where a practice answer came from, so one trail's km can be found (and taken back) exactly. */
-export type PracticeSource = 'school' | 'ipa' | 'grammar' | 'numbers' | 'dictation' | 'workshop' | 'rival'
+export type PracticeSource = 'school' | 'ipa' | 'grammar' | 'numbers' | 'dictation' | 'workshop' | 'rival' | 'directions'
 
 /** One practice answer (anything outside the review cards): when, which trail, and the km it gave. */
 export interface PracticeAnswer {

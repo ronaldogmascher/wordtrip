@@ -726,3 +726,14 @@ button.recording { border-color: var(--red); color: var(--red); }
 
 /* "Recomendado ao…": a gentle note on trail levels and topics ahead of the trip. */
 .recommend { font-size: 0.92em; color: var(--muted); border-left: 3px solid var(--yellow); padding: 0.25rem 0 0.25rem 0.6rem; margin: 0.4rem 0; }
+
+/* 🧭 Direções: the little town map of "Siga o caminho". */
+.route-text { font-size: 1.15rem; }
+.town-map { display: block; width: 100%; max-width: 320px; margin: 0.5rem auto; }
+.town-street { stroke: var(--border); stroke-width: 16; stroke-linecap: round; }
+.town-start { font-size: 20px; }
+.town-place { cursor: pointer; }
+.town-place circle { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.town-place text { font-size: 17px; pointer-events: none; }
+.town-place.right circle { fill: var(--ok-bg); stroke: var(--green); stroke-width: 3; }
+.town-place.wrong circle { fill: var(--bad-bg); stroke: var(--red); stroke-width: 3; }
