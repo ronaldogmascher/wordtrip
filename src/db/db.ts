@@ -226,7 +226,13 @@ export interface IpaCard {
 
 /** Spaced-repetition card for one item of the numbers trail (`num:numbers1:n13`). */
 /** Where a practice answer came from, so one trail's km can be found (and taken back) exactly. */
-export type PracticeSource = 'school' | 'ipa' | 'grammar' | 'numbers' | 'dictation' | 'workshop' | 'rival' | 'directions'
+export type PracticeSource = 'school' | 'ipa' | 'grammar' | 'numbers' | 'dictation' | 'workshop' | 'rival' | 'directions' | 'favorites'
+
+/** A word sense the traveler starred (⭐ Favoritos). */
+export interface Favorite {
+  senseId: string
+  at: Date
+}
 
 /** One practice answer (anything outside the review cards): when, which trail, and the km it gave. */
 export interface PracticeAnswer {
@@ -354,6 +360,7 @@ export class WordTripDB extends Dexie {
   recordings!: EntityTable<Recording, 'id'>
   numberCards!: EntityTable<NumberCard, 'id'>
   practiceLog!: EntityTable<PracticeAnswer, 'id'>
+  favorites!: EntityTable<Favorite, 'senseId'>
 
   constructor(name = 'wordtrip') {
     super(name)
@@ -399,6 +406,9 @@ export class WordTripDB extends Dexie {
     })
     this.version(11).stores({
       practiceLog: '++id, source, at',
+    })
+    this.version(12).stores({
+      favorites: 'senseId, at',
     })
   }
 }

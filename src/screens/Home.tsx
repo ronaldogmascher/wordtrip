@@ -79,7 +79,7 @@ export default function Home() {
             <Info label={<>⛽ {fmt(trip.fuel)}</>}>
               <strong>Combustível.</strong> Cada km rodado vira 1 ⛽, que você gasta na <Link to="/loja">lojinha do posto</Link>: pacotes de palavras de outros temas e estepes que protegem a sequência de dias. Dicas e tradução nunca custam combustível.
             </Info>
-            <Info label={<>⭐ Nível {trip.level}</>}>
+            <Info label={<>📈 Nível {trip.level}</>}>
               <strong>Nível do viajante.</strong> Sobe com os km rodados: o nível 2 pede 100 km, o 3 mais 200, o 4 mais 300, e assim por diante.
             </Info>
             {trip.spares > 0 && (
@@ -158,7 +158,7 @@ export default function Home() {
       </div>}
 
       <div className="card">
-        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões. As trilhas (números, direções, gramática, IPA, ditado) e a lojinha ficam abertas desde o começo; dentro de cada trilha, um desafio abre o seguinte, e o que estiver adiante da viagem mostra um 💡 Recomendado. Hotel, Rádio e Oficina abrem com os chefões (os botões com 🔒 mostram quando).</InfoIcon></h2>
+        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões. As trilhas (números, direções, gramática, IPA, ditado), os ⭐ Favoritos e a lojinha ficam abertos desde o começo; dentro de cada trilha, um desafio abre o seguinte, e o que estiver adiante da viagem mostra um 💡 Recomendado. Hotel, Rádio e Oficina abrem com os chefões (os botões com 🔒 mostram quando).</InfoIcon></h2>
         <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
         <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
         <h3>Prática livre</h3>
@@ -172,7 +172,8 @@ export default function Home() {
           <FeatureLink id="radio" />
           <Link className="button" to="/garagem">🎛️ Garagem</Link>
           <FeatureLink id="workshop" />
-          <FeatureLink id="shop" label={`🏪 Lojinha · ⛽ ${trip ? fmt(trip.fuel) : '…'}`} />
+          <FeatureLink id="shop" label="🏪 Lojinha" />
+          <Link className="button" to="/favoritos">⭐ Favoritos</Link>
         </div>
         {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>

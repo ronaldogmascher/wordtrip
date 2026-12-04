@@ -4,6 +4,10 @@ import DictionaryDownload from '../components/DictionaryDownload.tsx'
 import WordEntry from '../components/WordEntry.tsx'
 import { normalizeWord } from '../dictionary/lemmatize.ts'
 import { useDictionary } from '../dictionary/useDictionary.ts'
+import FavoriteRow from '../components/FavoriteRow.tsx'
+import { useSeenSenses } from '../favorites/useSeenSenses.ts'
+import { useAccent } from '../favorites/useAccent.ts'
+import { lightOf } from '../study/scheduler.ts'
 
 export default function Dictionary() {
   const { word } = useParams()
@@ -69,6 +73,8 @@ export default function Dictionary() {
         </div>
       )}
 
+      {!query && current && <YourCards lemma={current} />}
+
       {!query && current && (
         <div className="card">
           <WordEntry dict={dict} lemma={current} onWord={open} />
@@ -86,5 +92,22 @@ export default function Dictionary() {
 
       <p className="muted credits">Definições: WordNet 3.1 © Princeton University.</p>
     </section>
+  )
+}
+
+/** The traveler's own cards for this word (one per sense already seen), each with its ⭐. */
+function YourCards({ lemma }: { lemma: string }) {
+  const seen = useSeenSenses()
+  const accent = useAccent()
+  const mine = (seen ?? []).filter(({ sense }) => sense.lemma.toLowerCase() === lemma.toLowerCase())
+  if (!mine.length) return null
+  return (
+    <div className="card">
+      <h2>Seus cards desta palavra</h2>
+      <p className="muted">Toque na ☆ para guardar um sentido nos ⭐ Favoritos.</p>
+      <ul className="favorite-list">
+        {mine.map(({ sense, card }) => <FavoriteRow key={sense.id} sense={sense} accent={accent} light={lightOf(card.fsrs)} link={false} />)}
+      </ul>
+    </div>
   )
 }
