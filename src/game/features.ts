@@ -32,7 +32,7 @@ export const FEATURES: Feature[] = [
   { id: 'ipa', icon: '🏕️', name: 'Trilha de IPA', about: 'Os sons do inglês comparados com o português. O desafio 1 é livre; as seguintes acompanham a viagem.', to: '/ipa', visible: 'start', opens: 'start' },
   { id: 'caravan', icon: '🚐', name: 'Caravana', about: 'Desafio da semana, duelo por link e convite para os amigos no WhatsApp.', to: '/caravana', visible: 'license', opens: 'en:a1:01' },
   { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 desafios com mini chefões, com as palavras que você já estudou, e treino livre por assunto.', to: '/ditado', visible: 'start', opens: 'start' },
-  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos, todos abertos, com a recomendação de quando cada um fica mais fácil.', to: '/gramatica', visible: 'start', opens: 'start' },
+  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Uma trilha em quatro grupos (tempos verbais, regrinhas, conectivos e armadilhas), com mini chefões e treino livre dos assuntos vencidos.', to: '/gramatica', visible: 'start', opens: 'start' },
   { id: 'sync', icon: '☁️', name: 'Sincronizar pelo Google Drive', about: 'Estude no celular e no computador com o mesmo progresso.', to: '/ajustes', visible: 'license', opens: 'en:a1:03' },
   { id: 'workshop', icon: '🔧', name: 'Oficina', about: 'Reforça as palavras que você mais erra, com âncoras, ditado e frases suas.', to: '/oficina', visible: 'en:a1:01', opens: 'en:a1:02' },
   { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'start', opens: 'start' },
@@ -105,15 +105,16 @@ export function ipaStageMilestone(stageIndex: number): Milestone {
  * point the topic shows "Recomendado ao…"). Topics not listed have no recommendation.
  */
 export const GRAMMAR_TOPIC_OPENS: Record<string, Milestone> = {
-  'present-simple': 'en:a1:02', 'a-an': 'en:a1:02', 'link-basic': 'en:a1:02',
-  'pronunciation': 'en:a1:03', 'false-friends': 'en:a1:03', 'polite': 'en:a1:03',
-  'present-negative': 'en:a1:04', 'prep-time': 'en:a1:04', 'prep-place': 'en:a1:04',
-  'present-continuous': 'en:a1:06', 'plural': 'en:a1:06',
-  'past-simple': 'en:a1:12', 'much-many': 'en:a1:12', 'link-sequence': 'en:a1:12',
-  'the-places': 'en:a2:01',
-  'future-will': 'en:a2:07', 'going-to': 'en:a2:07', 'for-since': 'en:a2:07', 'link-contrast': 'en:a2:07',
-  'present-perfect': 'en:a2:12', 'make-do': 'en:a2:12', 'say-tell': 'en:a2:12', 'link-talk': 'en:a2:12',
-  'link-formal': 'en:b1:12',
+  // Tempos verbais
+  'present-simple': 'start', 'present-negative': 'start', 'present-continuous': 'en:a1:05', 'past-simple': 'en:a1:08',
+  'future-will': 'en:a1:12', 'going-to': 'en:a2:06', 'present-perfect': 'en:a2:12',
+  // Regrinhas
+  'a-an': 'start', 'plural': 'start', 'prep-time': 'en:a1:03', 'prep-place': 'en:a1:03', 'much-many': 'en:a1:12',
+  'the-places': 'en:a2:01', 'for-since': 'en:a2:07', 'make-do': 'en:a2:12', 'say-tell': 'en:a2:12',
+  // Conectivos
+  'link-basic': 'start', 'link-sequence': 'en:a1:12', 'link-contrast': 'en:a2:07', 'link-talk': 'en:a2:12', 'link-formal': 'en:b1:12',
+  // Armadilhas: useful from day one
+  'pronunciation': 'start', 'false-friends': 'start', 'polite': 'start',
 }
 
 export const grammarTopicOpens = (topic: string): Milestone => GRAMMAR_TOPIC_OPENS[topic] ?? 'en:a1:02'

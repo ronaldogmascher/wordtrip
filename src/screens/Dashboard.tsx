@@ -10,7 +10,7 @@ import StackedBar from '../components/StackedBar.tsx'
 import { routeCities } from '../game/route.ts'
 import { weeklyCard } from '../share/cards.ts'
 import { allSenses, packs } from '../content/index.ts'
-import { testStats, type TestStats } from '../game/testStats.ts'
+import { medalFor, testStats, type TestStats } from '../game/testStats.ts'
 import { isBorder } from '../game/boss.ts'
 import type { City } from '../content/types.ts'
 import { db, isStudyDay } from '../db/db.ts'
@@ -220,19 +220,19 @@ const scorePct = (right: number, total: number) => (total > 0 ? Math.floor((righ
 function TestsCard({ tests, trails, route }: { tests: TestStats[]; trails: ReturnType<typeof trailBossRecords>; route: City[] }) {
   return (
     <Fold title="📝 Provas">
-      <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. 🏆 chefão de cidade vencido · 🏅 mini chefão ou prova vencida · ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
+      <p className="muted">Todas as provas que você fez, da mais recente para a mais antiga. 🏆 chefão de cidade vencido · medalha da melhor nota: 🥉 abaixo de 40%, 🥈 de 40% a 69%, 🥇 70% ou mais · ✔ aprovado · ✘ não passou · 🚪 saiu no meio.</p>
       {tests.length === 0 && trails.length === 0 && <p className="muted">Nenhuma prova ainda.</p>}
       <TestGroup title="⚔️ Chefões das cidades" tests={tests.filter((t) => t.id.startsWith('en:'))} route={route} open />
       <TestGroup title="📋 Autoescola, nivelamento e pacotes" tests={tests.filter((t) => !t.id.startsWith('en:'))} route={route} />
-      {(['IPA', 'Ditado', 'Números', 'Direções'] as const).map((trail) => {
+      {(['Gramática', 'IPA', 'Ditado', 'Números', 'Direções'] as const).map((trail) => {
         const list = trails.filter((t) => t.trail === trail)
         return list.length > 0 && (
           <details key={trail} className="month-group">
-            <summary>{TRAIL_ICON[trail]} Trilha {trail === 'IPA' ? 'de IPA' : trail === 'Ditado' ? 'do ditado' : trail === 'Direções' ? 'de Direções' : 'dos números'} <span className="muted">({list.length})</span></summary>
+            <summary>{TRAIL_ICON[trail]} Trilha {trail === 'IPA' ? 'de IPA' : trail === 'Ditado' ? 'do ditado' : trail === 'Direções' ? 'de Direções' : trail === 'Gramática' ? 'de Gramática' : 'dos números'} <span className="muted">({list.length})</span></summary>
             <ul className="test-stats">
               {list.map((t) => (
                 <li key={t.id}>
-                  <strong>{t.name}</strong> {t.passedAt ? '🏅' : ''}
+                  <strong>{t.name}</strong> {medalFor(scorePct(t.best, t.total))}
                   <span className="muted"> · melhor {scorePct(t.best, t.total)}%{t.passedAt ? ` · vencido em ${t.passedAt.toLocaleDateString('pt-BR')}` : ' · ainda não vencido'}</span>
                 </li>
               ))}
@@ -253,7 +253,7 @@ function TestGroup({ title, tests, route, open = false }: { title: string; tests
       <ul className="test-stats">
         {tests.map((t) => (
           <li key={t.id}>
-            <strong>{testName(t.id, route)}</strong> {t.passed ? (t.id.startsWith('en:') ? '🏆' : '🏅') : ''}
+            <strong>{testName(t.id, route)}</strong> {t.passed && t.id.startsWith('en:') ? '🏆' : medalFor(t.best)}
             <span className="muted"> · {t.passed ? `passou na ${t.tries.length}ª tentativa` : `${t.tries.length} ${t.tries.length === 1 ? 'tentativa' : 'tentativas'}`} · melhor {t.best}% · média {t.average}%</span>
             <TryRow label={t.passed ? `Até passar (${t.tries.length})` : 'Tentativas'} tries={t.tries} />
             {t.retakes.length > 0 && <TryRow label={`Refeitas depois de aprovado (${t.retakes.length})`} tries={t.retakes} />}

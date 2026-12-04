@@ -761,3 +761,6 @@ details.shelf > summary h2 { display: inline; }
 .section-title { margin: 16px 0 4px; }
 .card-view-example + .card-view-example { margin-top: 10px; }
 .on-primary-muted { color: inherit; opacity: 0.85; font-weight: 500; }
+.grammar-challenge { border-top: 1px solid var(--border); padding: 6px 0; }
+.grammar-challenge > p { margin: 6px 0; }
+.chip:disabled { opacity: 0.55; }

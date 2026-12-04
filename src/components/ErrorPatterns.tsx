@@ -16,7 +16,7 @@ export default function ErrorPatterns({ mistakes, limit = 4 }: { mistakes: ExamM
             <p><strong>{info.icon} {info.label}: {p.share}%</strong> <span className="muted">({p.count} {p.count === 1 ? 'erro' : 'erros'}: {p.words.slice(0, 5).join(', ')}{p.words.length > 5 ? '…' : ''})</span></p>
             <p className="muted">{info.advice}</p>
             {info.topic
-              ? <Link className="button" to={`/gramatica?tema=${info.topic}`}>📝 Treinar na Gramática</Link>
+              ? <Link className="button" to={`/gramatica?tema=${info.topic}&modo=treino`}>📝 Treinar na Gramática</Link>
               : <Link className="button" to="/oficina">🔧 Reforçar na Oficina</Link>}
           </li>
         )

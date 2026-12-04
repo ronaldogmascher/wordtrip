@@ -83,7 +83,7 @@ function Trail() {
               <span className="ipa-stage-icon" aria-hidden="true">{open ? s.icon : '🔒'}</span>
               <span>
                 <strong>Desafio {i + 1} · {s.name}</strong>
-                <span className="muted"> · {won ? '🏅 mini chefão vencido' : open ? `${Math.min(done, BOSS_AFTER)} de ${BOSS_AFTER} frases treinadas` : 'fechado'}</span>
+                <span className="muted"> · {won ? '🥇 mini chefão vencido' : open ? `${Math.min(done, BOSS_AFTER)} de ${BOSS_AFTER} frases treinadas` : 'fechado'}</span>
               </span>
             </summary>
             <p>{s.about}</p>
@@ -187,7 +187,7 @@ function StageRun({ stage, boss }: { stage: DictationStage; boss: boolean }) {
     return (
       <section className="screen">
         <p className="eyebrow">{stage.icon} {name}</p>
-        <h1>{boss ? (end.won ? '🏅 Mini chefão vencido!' : 'Quase lá!') : 'Treino concluído! 🎧'}</h1>
+        <h1>{boss ? (end.won ? '🥇 Mini chefão vencido!' : 'Quase lá!') : 'Treino concluído! 🎧'}</h1>
         <div className="card">
           <p><strong>{Math.round(accuracy * 100)}%</strong> das palavras certas em {end.checks.length} frases{boss ? ` (para vencer: ${Math.round(BOSS_PASS * 100)}%)` : ''}.</p>
           <p><strong>+{end.xp} km</strong> rodados 🚐</p>

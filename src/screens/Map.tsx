@@ -146,7 +146,7 @@ function MapBody({ data }: { data: NonNullable<ReturnType<typeof useMapData>> })
           <summary><h2>🏆 Mural de conquistas ({claimed.length + badges.length})</h2></summary>
           <MonthGroups
             items={[
-              ...badges.map((b) => ({ id: b.id, at: b.at, node: <>🏅 <strong>{b.text}</strong> <span className="muted">· {b.at.toLocaleDateString('pt-BR')}</span></> })),
+              ...badges.map((b) => ({ id: b.id, at: b.at, node: <>🥇 <strong>{b.text}</strong> <span className="muted">· {b.at.toLocaleDateString('pt-BR')}</span></> })),
               ...claimed.map((r) => ({ id: r.phaseId, at: r.claimedAt, node: <>🎁 <strong>{r.text}</strong> <span className="muted">· {route.find((c) => c.phaseId === r.phaseId)?.name} · {r.claimedAt?.toLocaleDateString('pt-BR')}</span></> })),
             ]}
             dateOf={(m) => m.at}
