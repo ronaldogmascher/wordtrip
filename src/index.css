@@ -760,3 +760,4 @@ details.shelf > summary h2 { display: inline; }
 .check-line { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .section-title { margin: 16px 0 4px; }
 .card-view-example + .card-view-example { margin-top: 10px; }
+.on-primary-muted { color: inherit; opacity: 0.85; font-weight: 500; }

@@ -56,3 +56,9 @@ export function testStats(attempts: BossAttempt[]): TestStats[] {
     })
     .sort((a, b) => b.last.getTime() - a.last.getTime())
 }
+
+/** Best score (%) in one test, real tries only (finished or not); undefined if never taken. */
+export function bestPct(testId: string, attempts: BossAttempt[]): number | undefined {
+  const tries = realTries(attempts).filter((a) => a.phaseId === testId && a.total > 0)
+  return tries.length ? Math.max(...tries.map(pctOf)) : undefined
+}

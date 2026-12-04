@@ -99,8 +99,14 @@ export default function Study() {
         <h1>Tudo em dia! 🎉</h1>
         <div className="card">
           <p>{packId
-            ? 'Este pacote não tem revisões para agora, e as palavras novas de hoje já acabaram (o limite diário vale também para os pacotes). Volte mais tarde.'
+            ? 'Este pacote não tem revisões para agora, e as palavras novas de hoje já acabaram (o limite diário vale também para os pacotes). Amanhã chegam mais.'
             : 'Não há revisões nem palavras novas para agora. Volte mais tarde.'}</p>
+          {packId && (
+            <div className="grammar-tip" role="note">
+              <p><strong>💡 Não quer esperar até amanhã?</strong> Você pode aumentar as palavras novas do dia em <Link to="/ajustes">Ajustes → Estudo → Cards por dia</Link>.</p>
+              <p>⚠️ Só não exagere: cada palavra nova volta nas revisões dos próximos dias, e muitas de uma vez enchem a sua agenda. O segredo é a constância. Depois de estudar o pacote, volte para o número que fica confortável para você.</p>
+            </div>
+          )}
           <Link className="button primary" to={back.to}>{back.label}</Link>
         </div>
       </section>

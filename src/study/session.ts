@@ -142,6 +142,14 @@ export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pac
 /** New words a shop-pack session brings at most (they also count toward the daily limit). */
 export const PACK_NEW_PER_SESSION = 10
 
+/** A pack's first session always brings this many new words, even past the daily limit (a taste of what was bought). */
+export const PACK_TASTING = 10
+
+/** How many new words a pack session brings: what is left of the daily limit, or the tasting the first time. */
+export function packNewRoom(room: number, started: boolean): number {
+  return Math.min(PACK_NEW_PER_SESSION, started ? room : Math.max(room, PACK_TASTING))
+}
+
 /** Developer mode: how many new words a "study this city" session brings. */
 export const CITY_TEST_SESSION = 10
 
@@ -225,9 +233,10 @@ async function buildPackQueue(packId: string | undefined, now: Date): Promise<Qu
     .map((card) => ({ card, sense: byId.get(card.senseId) as Sense, isNew: false }))
   const [{ newRoom: room }, seen] = await Promise.all([dayPlan(now), db.cards.toCollection().primaryKeys()])
   const seenIds = new Set(seen)
+  const started = pack.senses.some((s) => seenIds.has(`${s.id}#meaning`))
   const fresh: QueueItem[] = pack.senses
     .filter((s) => !seenIds.has(`${s.id}#meaning`))
-    .slice(0, Math.min(PACK_NEW_PER_SESSION, room))
+    .slice(0, packNewRoom(room, started))
     .map((sense) => ({ card: newStudyCard(sense.id, 'pack', now), sense, isNew: true }))
   return [...reviews, ...fresh]
 }

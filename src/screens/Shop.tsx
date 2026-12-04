@@ -82,7 +82,7 @@ export default function Shop() {
                       {owned ? (
                         <>
                           <StackedBar counts={progress.counts} total={progress.total} />
-                          <Link className="button primary" to={`/loja/${packSlug(pack)}`}>🏪 Abrir o pacote <span className="muted">· {progress.studied} de {progress.total}</span></Link>
+                          <Link className="button primary" to={`/loja/${packSlug(pack)}`}>🏪 Abrir o pacote <span className="on-primary-muted">· {progress.studied} de {progress.total}</span></Link>
                         </>
                       ) : (
                         <div className="pack-actions">
