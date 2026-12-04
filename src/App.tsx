@@ -22,6 +22,7 @@ import DetourView from './screens/DetourView.tsx'
 import ExplorerForm from './screens/ExplorerForm.tsx'
 import Home from './screens/Home.tsx'
 import Ipa from './screens/Ipa.tsx'
+import GrammarFree from './screens/GrammarFree.tsx'
 import Grammar from './screens/Grammar.tsx'
 import Directions from './screens/Directions.tsx'
 import Workshop from './screens/Workshop.tsx'
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="/numeros" element={<Numbers />} />
           <Route path="/ipa" element={<Ipa />} />
           <Route path="/gramatica" element={<FeatureGate id="grammar"><Grammar /></FeatureGate>} />
+          <Route path="/gramatica/livre" element={<FeatureGate id="grammar"><GrammarFree /></FeatureGate>} />
           <Route path="/direcoes" element={<FeatureGate id="directions"><Directions /></FeatureGate>} />
           <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
           <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />

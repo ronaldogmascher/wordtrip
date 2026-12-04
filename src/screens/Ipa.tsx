@@ -141,7 +141,7 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss,
               <span className="ipa-stage-icon" aria-hidden="true">{isOpen ? stage.icon : '🔒'}</span>
               <span>
                 <strong>Desafio {i + 1} · {stage.name}</strong>
-                <span className="muted"> · {beaten ? '🏅 chefão vencido' : `${ready} de ${total} sons em 🟡/🟢`}</span>
+                <span className="muted"> · {beaten ? '🥇 chefão vencido' : `${ready} de ${total} sons em 🟡/🟢`}</span>
               </span>
             </summary>
             <p>{stage.about}</p>
@@ -179,7 +179,7 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss,
           o selo <strong>{RANGER.badge}</strong>.
         </p>
         {passed(RANGER.id, lessons)
-          ? <p>🏅 Vencido! Pode enfrentar de novo quando quiser.</p>
+          ? <p>🥇 Vencido! Pode enfrentar de novo quando quiser.</p>
           : !rangerOpen(lessons) && <p className="muted">Aparece depois que você vencer os 5 chefões dos desafios.</p>}
         {rangerOpen(lessons) && <button className="button primary" onClick={onRanger}>⚔️ Enfrentar o Guarda-florestal</button>}
       </div>
@@ -311,7 +311,7 @@ function BossRun({ boss, accent, soundEffects, onExit }: { boss: Boss; accent: A
         onFinish={(score) => void save(score)}
         end={(score) => (
           <>
-            <h2>{score >= needed ? '🏅 Chefão vencido!' : 'Quase!'}</h2>
+            <h2>{score >= needed ? '🥇 Chefão vencido!' : 'Quase!'}</h2>
             <p><strong>{score}</strong> de {total} certas.</p>
             <p className="muted">
               {score >= needed

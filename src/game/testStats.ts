@@ -62,3 +62,8 @@ export function bestPct(testId: string, attempts: BossAttempt[]): number | undef
   const tries = realTries(attempts).filter((a) => a.phaseId === testId && a.total > 0)
   return tries.length ? Math.max(...tries.map(pctOf)) : undefined
 }
+
+/** The medal of a best score: 🥉 below 40%, 🥈 below the 70% that passes, 🥇 from 70% on. */
+export function medalFor(pct: number): string {
+  return pct >= 70 ? '🥇' : pct >= 40 ? '🥈' : '🥉'
+}

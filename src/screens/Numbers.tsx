@@ -89,7 +89,7 @@ function Trail() {
       <div className={`card ipa-stage ${finalReady ? '' : 'locked'}`}>
         <h2>{finalReady ? FINAL_BOSS.icon : '🔒'} {FINAL_BOSS.name}</h2>
         <p>{FINAL_BOSS.about}</p>
-        {finalWon && <p>🏅 Você já tem o <strong>{NUMBERS_BADGE}</strong>.</p>}
+        {finalWon && <p>🥇 Você já tem o <strong>{NUMBERS_BADGE}</strong>.</p>}
         {finalReady
           ? <Link className="button primary" to={`/numeros?etapa=${FINAL_BOSS.id}`}>⚔️ {finalWon ? 'Enfrentar de novo' : 'Enfrentar o chefão final'}</Link>
           : <p className="muted">🔒 Abre quando você vencer os mini chefões dos {NUMBER_CHALLENGES.length} desafios ({CORE_STAGES.length} níveis).</p>}
@@ -122,7 +122,7 @@ function ChallengeBlock({ challenge: c, isOpen, early, lessons, cards, dev, intr
         <span className="ipa-stage-icon" aria-hidden="true">{open ? c.icon : '🔒'}</span>
         <span>
           <strong>{c.title}</strong>
-          <span className="muted"> · {allWon ? '🏅 vencido' : open ? (c.stages.length > 1 ? `${wonCount} de ${c.stages.length} níveis vencidos` : 'aberto') : 'fechado'}</span>
+          <span className="muted"> · {allWon ? '🥇 vencido' : open ? (c.stages.length > 1 ? `${wonCount} de ${c.stages.length} níveis vencidos` : 'aberto') : 'fechado'}</span>
         </span>
       </summary>
       {intro && <p className="muted">{intro}</p>}
@@ -143,7 +143,7 @@ function Level({ stage: s, single, open, early, focus, lessons, cards, dev }: {
   const before = s.after ? stageById(s.after) : undefined
   const body = (
     <>
-      {single && won && <p className="muted">🏅 mini chefão vencido</p>}
+      {single && won && <p className="muted">🥇 mini chefão vencido</p>}
       <p>{s.about}</p>
       {!open && (
         <p className="muted">🔒 Abre quando você vencer o mini chefão de {before?.name.split(':')[0]}.</p>
@@ -171,7 +171,7 @@ function Level({ stage: s, single, open, early, focus, lessons, cards, dev }: {
     <details className={classes} open={focus}>
       <summary>
         <span className="level-icon" aria-hidden="true">{open ? s.icon : '🔒'}</span>
-        <span>{s.name} <span className="muted">· {won ? '🏅 mini chefão vencido' : open ? 'aberto' : 'fechado'}</span></span>
+        <span>{s.name} <span className="muted">· {won ? '🥇 mini chefão vencido' : open ? 'aberto' : 'fechado'}</span></span>
       </summary>
       {body}
     </details>
@@ -238,7 +238,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
     return (
       <section className="screen">
         <p className="eyebrow">{icon} {name}</p>
-        <h1>{boss ? (end.won ? (stage ? '🏅 Mini chefão vencido!' : '🏅 Chefão final vencido!') : 'Quase lá!') : 'Treino concluído! 🔢'}</h1>
+        <h1>{boss ? (end.won ? (stage ? '🥇 Mini chefão vencido!' : '🥇 Chefão final vencido!') : 'Quase lá!') : 'Treino concluído! 🔢'}</h1>
         <div className="card">
           <p><strong>{end.right}</strong> de {questions.length} certas{boss ? ` (para vencer: ${Math.round(BOSS_PASS * 100)}%)` : ''}.</p>
           {boss && end.won && opened.map((o) => <p key={o.id}>Abriu: <strong>{o.icon} {o.name}</strong>.</p>)}
