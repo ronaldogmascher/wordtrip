@@ -1,3 +1,4 @@
+import Recommend from '../components/Recommend.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useActiveTime } from '../study/activeTime.ts'
@@ -50,7 +51,10 @@ export default function Ipa() {
 
   if (!cards || !lessons || !tripInfo) return <section className="screen"><p className="muted">Carregando…</p></section>
   // The trail follows the main trip: stage 1 is free, stage 2 needs the CNH, then one boss per stage.
-  const trailAllows = (i: number) => dev || reached(ipaStageMilestone(i), tripInfo.trip)
+  // The trail no longer waits for the trip: only the previous boss opens a stage. Where the trip
+  // hasn't reached the stage's point yet, the stage shows a recommendation instead of a lock.
+  const trailAllows = () => true
+  const early = (i: number) => !dev && !reached(ipaStageMilestone(i), tripInfo.trip)
   const trailNeeds = (i: number) => milestoneText(ipaStageMilestone(i), tripInfo.homeCity)
 
   if (boss) {
@@ -96,13 +100,14 @@ export default function Ipa() {
         <button aria-pressed={tab === 'train'} onClick={() => setTab('train')}>👂 Treinar</button>
       </div>
       {tab === 'trail'
-        ? <Trail accent={accent} cards={cards} lessons={lessons} trailAllows={trailAllows} trailNeeds={trailNeeds} onBoss={startStageBoss} onRanger={startRanger} onTrain={() => setTab('train')} />
+        ? <Trail accent={accent} cards={cards} lessons={lessons} trailAllows={trailAllows} trailNeeds={trailNeeds} early={early} onBoss={startStageBoss} onRanger={startRanger} onTrain={() => setTab('train')} />
         : <EarTraining accent={accent} soundEffects={soundEffects} lessons={lessons} trailAllows={trailAllows} />}
     </section>
   )
 }
 
-function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRanger, onTrain }: {
+function Trail({ accent, cards, lessons, trailAllows, trailNeeds, early, onBoss, onRanger, onTrain }: {
+  early: (stageIndex: number) => boolean
   accent: Accent
   cards: IpaCard[]
   lessons: SchoolLesson[]
@@ -136,6 +141,7 @@ function Trail({ accent, cards, lessons, trailAllows, trailNeeds, onBoss, onRang
             {!isOpen && (i > 0 && passed(STAGES[i - 1].id, lessons) && !trailAllows(i)
               ? <p className="muted">🔒 Você venceu o desafio anterior! Para seguir para o Desafio {i + 1}, a trilha espera a viagem: ela abre ao <strong>{trailNeeds(i)}</strong>. Dá para espiar os sons aqui embaixo.</p>
               : <p className="muted">🔒 Abre quando você vencer o chefão do desafio anterior{trailAllows(i) ? '' : ` e ${trailNeeds(i)}`}. Dá para espiar os sons aqui embaixo.</p>)}
+            {isOpen && !beaten && early(i) && <Recommend when={trailNeeds(i)} why="Os sons deste desafio aparecem nas palavras que a viagem ensina até lá." />}
             {isOpen && !beaten && (
               <>
                 <div className="progress" aria-hidden="true"><div style={{ width: `${(ready / total) * 100}%` }} /></div>

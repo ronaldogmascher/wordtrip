@@ -23,6 +23,7 @@ export interface NumberStage {
   /** The level whose mini boss opens this one (none for the very first). */
   after?: string
   /** Opens only after the trip reaches this point (besides the mini boss before it). */
+  /** Where the trip should be for this level to feel easy: a recommendation, not a lock. */
   gate?: { cefr: 'A2' | 'B1'; km: number; text: string }
 }
 
@@ -45,10 +46,10 @@ export const NUMBER_STAGES: NumberStage[] = [
     about: 'Contas fáceis faladas (plus, minus, times, divided by), com os algarismos na tela, e as frações (a half, a quarter, two thirds).' },
   { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math', challenge: 7, after: 'math1',
     about: 'Porcentagem, ao quadrado e ao cubo, potência, raiz, média, decimais, negativos e os sinais > < ≠.',
-    gate: { cefr: 'A2', km: 6000, text: 'chegar ao A2 (vencer o chefão da fronteira do Brasil) ou rodar 6.000 km' } },
+    gate: { cefr: 'A2', km: 6000, text: 'chegar ao A2 (depois da fronteira do Brasil) ou ter 6.000 km' } },
   { id: 'geometry', icon: '📐', name: 'Contas 3: geometria', category: 'math', challenge: 7, after: 'math2',
     about: 'Metros quadrados e cúbicos, as formas, os sólidos e as medidas de comprimento, largura, altura e profundidade.',
-    gate: { cefr: 'B1', km: 15000, text: 'chegar ao B1 (vencer o chefão da fronteira da América do Sul) ou rodar 15.000 km' } },
+    gate: { cefr: 'B1', km: 15000, text: 'chegar ao B1 (depois da fronteira da América do Sul) ou ter 15.000 km' } },
 ]
 
 /**
@@ -101,13 +102,13 @@ export const deckOf = (stage: NumberStage, uk: boolean) => DECKS[stage.id](uk)
 /** Where the trip is, for the stages that wait for it. */
 export interface TrailTrip { reachedCefr: Set<'A2' | 'B1'>; km: number }
 
+/** Whether the trip has reached the point recommended for a level (only a hint: it never locks). */
 export const gateOpen = (stage: NumberStage, trip: TrailTrip) => !stage.gate || trip.reachedCefr.has(stage.gate.cefr) || trip.km >= stage.gate.km
 
-/** Whether a level is open: the first one always, the others after the mini boss before them (and the trip, when gated). */
-export const numberStageOpen = (stage: NumberStage, lessons: SchoolLesson[], trip: TrailTrip = { reachedCefr: new Set(), km: 0 }) =>
-  gateOpen(stage, trip) && (!stage.after || numberBeaten(stage.after, lessons))
+/** Whether a level is open: the first one always, the others after the mini boss before them. The trip never locks a level. */
+export const numberStageOpen = (stage: NumberStage, lessons: SchoolLesson[]) => !stage.after || numberBeaten(stage.after, lessons)
 
-/** The levels a mini boss opens (they may still wait for the trip). */
+/** The levels a mini boss opens. */
 export const opensAfter = (stageId: string) => NUMBER_STAGES.filter((s) => s.after === stageId)
 
 /** The final boss opens when the core mini bosses are beaten. */

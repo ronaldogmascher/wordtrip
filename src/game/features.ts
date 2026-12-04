@@ -30,8 +30,8 @@ export const FEATURES: Feature[] = [
   { id: 'numbers', icon: '🔢', name: 'Números, horas e cores', about: 'Uma trilha de 6 desafios com baralhos de 30 cards e mini chefões, para treinar antes mesmo da CNH, e treino livre com cores.', to: '/numeros', visible: 'start', opens: 'start' },
   { id: 'ipa', icon: '🏕️', name: 'Trilha de IPA', about: 'Os sons do inglês comparados com o português. O desafio 1 é livre; as seguintes acompanham a viagem.', to: '/ipa', visible: 'start', opens: 'start' },
   { id: 'caravan', icon: '🚐', name: 'Caravana', about: 'Desafio da semana, duelo por link e convite para os amigos no WhatsApp.', to: '/caravana', visible: 'license', opens: 'en:a1:01' },
-  { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 desafios com mini chefões, que acompanha a viagem, e treino livre por assunto.', to: '/ditado', visible: 'license', opens: 'en:a1:04' },
-  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos. Cada assunto abre no seu nível.', to: '/gramatica', visible: 'license', opens: 'en:a1:02' },
+  { id: 'dictation', icon: '🎧', name: 'Ditado', about: 'O app lê uma frase e você escreve. Uma trilha de 8 desafios com mini chefões, com as palavras que você já estudou, e treino livre por assunto.', to: '/ditado', visible: 'start', opens: 'start' },
+  { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos, todos abertos, com a recomendação de quando cada um fica mais fácil.', to: '/gramatica', visible: 'start', opens: 'start' },
   { id: 'sync', icon: '☁️', name: 'Sincronizar pelo Google Drive', about: 'Estude no celular e no computador com o mesmo progresso.', to: '/ajustes', visible: 'license', opens: 'en:a1:03' },
   { id: 'workshop', icon: '🔧', name: 'Oficina', about: 'Reforça as palavras que você mais erra, com âncoras, ditado e frases suas.', to: '/oficina', visible: 'en:a1:01', opens: 'en:a1:02' },
   { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'license', opens: 'en:a1:03' },
@@ -100,8 +100,8 @@ export function ipaStageMilestone(stageIndex: number): Milestone {
 }
 
 /**
- * When each grammar topic opens inside 📝 Gramática, so a beginner sees only a few subjects.
- * Topics not listed open with the Gramática itself.
+ * When each grammar topic is recommended inside 📝 Gramática (every topic is open; before this
+ * point the topic shows "Recomendado ao…"). Topics not listed have no recommendation.
  */
 export const GRAMMAR_TOPIC_OPENS: Record<string, Milestone> = {
   'present-simple': 'en:a1:02', 'a-an': 'en:a1:02', 'link-basic': 'en:a1:02',

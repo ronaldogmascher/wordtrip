@@ -1,3 +1,4 @@
+import Recommend from '../components/Recommend.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { phraseIpa } from '../numbers/ipa.ts'
@@ -16,7 +17,7 @@ import { CATEGORIES, LEVELS, makeSession, maskTime, type Category, type Exercise
 import { answerNumberCard, previewNumberCard, saveNumberBoss, type NumberRating } from '../numbers/store.ts'
 import {
   BOSS_PASS, BOSS_READY_SHARE, numberCardId, BOSS_ROUND, bossReady, bossRound, CORE_STAGES, DECK_SIZE, deckLights, FINAL_BOSS, finalOpen, finalQuestions,
-  ADVANCED_CHALLENGE, NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, stageTitle, numberBeaten, numberStageOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
+  ADVANCED_CHALLENGE, NUMBER_CHALLENGES, NUMBER_STAGES, NUMBERS_BADGE, stageTitle, numberBeaten, numberStageOpen, gateOpen, opensAfter, stageById, trainingRound, type NumberStage, type TrailTrip,
 } from '../numbers/trail.ts'
 import { cities } from '../content/index.ts'
 import { totalKm } from '../game/progress.ts'
@@ -75,7 +76,8 @@ function Trail() {
   })
   if (!data) return <section className="screen"><p className="muted">Carregando a trilha…</p></section>
   const { lessons, cards, trip } = data
-  const isOpen = (s: NumberStage) => dev || numberStageOpen(s, lessons, trip)
+  const isOpen = (s: NumberStage) => dev || numberStageOpen(s, lessons)
+  const early = (s: NumberStage) => !gateOpen(s, trip)
   const finalWon = numberBeaten(FINAL_BOSS.id, lessons)
   const finalReady = dev || finalOpen(lessons)
   return (
@@ -83,7 +85,7 @@ function Trail() {
       <p className="eyebrow">🚗 Autoescola · Prática livre</p>
       <h1>🔢 Trilha dos números</h1>
       <p className="muted">Números, horas, datas, preços, medidas e contas em inglês, com áudio. São {NUMBER_CHALLENGES.length} desafios e o {ADVANCED_CHALLENGE.title}, cada nível com um baralho de {DECK_SIZE} cards e o semáforo de cada card, como nos pacotes da lojinha. O treino passa pelo baralho inteiro, misturando ouvir, escolher e escrever. Quando {Math.round(BOSS_READY_SHARE * 100)}% do baralho estiver em 🟡 ou 🟢, aparece o mini chefão ({BOSS_ROUND} perguntas); vencendo com {Math.round(BOSS_PASS * 100)}%, abre o que vem depois.</p>
-      {NUMBER_CHALLENGES.map((c) => <ChallengeBlock key={c.number} challenge={c} isOpen={isOpen} lessons={lessons} cards={cards} dev={dev} />)}
+      {NUMBER_CHALLENGES.map((c) => <ChallengeBlock key={c.number} challenge={c} isOpen={isOpen} early={early} lessons={lessons} cards={cards} dev={dev} />)}
       <div className={`card ipa-stage ${finalReady ? '' : 'locked'}`}>
         <h2>{finalReady ? FINAL_BOSS.icon : '🔒'} {FINAL_BOSS.name}</h2>
         <p>{FINAL_BOSS.about}</p>
@@ -92,7 +94,7 @@ function Trail() {
           ? <Link className="button primary" to={`/numeros?etapa=${FINAL_BOSS.id}`}>⚔️ {finalWon ? 'Enfrentar de novo' : 'Enfrentar o chefão final'}</Link>
           : <p className="muted">🔒 Abre quando você vencer os mini chefões dos {NUMBER_CHALLENGES.length} desafios ({CORE_STAGES.length} níveis).</p>}
       </div>
-      <ChallengeBlock challenge={ADVANCED_CHALLENGE} isOpen={isOpen} lessons={lessons} cards={cards} dev={dev}
+      <ChallengeBlock challenge={ADVANCED_CHALLENGE} isOpen={isOpen} early={early} lessons={lessons} cards={cards} dev={dev}
         intro="Os níveis que esperam a viagem chegar mais longe. Ficam fora do chefão final." />
       <div className="card">
         <h2>🎨 Treino livre</h2>
@@ -107,8 +109,8 @@ function Trail() {
 type Challenge = typeof NUMBER_CHALLENGES[number]
 
 /** A folding block of the trail page with its levels inside. */
-function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
-  challenge: Challenge; isOpen: (s: NumberStage) => boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean; intro?: string
+function ChallengeBlock({ challenge: c, isOpen, early, lessons, cards, dev, intro }: {
+  challenge: Challenge; isOpen: (s: NumberStage) => boolean; early: (s: NumberStage) => boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean; intro?: string
 }) {
   const open = c.stages.some(isOpen)
   const wonCount = c.stages.filter((s) => numberBeaten(s.id, lessons)).length
@@ -124,7 +126,7 @@ function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
         </span>
       </summary>
       {intro && <p className="muted">{intro}</p>}
-      {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} focus={s.id === focus?.id} lessons={lessons} cards={cards} dev={dev} />)}
+      {c.stages.map((s) => <Level key={s.id} stage={s} single={c.stages.length === 1} open={isOpen(s)} early={early(s)} focus={s.id === focus?.id} lessons={lessons} cards={cards} dev={dev} />)}
     </details>
   )
 }
@@ -132,21 +134,21 @@ function ChallengeBlock({ challenge: c, isOpen, lessons, cards, dev, intro }: {
 /** One level inside a challenge block: its deck, its lights and the way to its mini boss. In a
  * challenge with several levels each one folds, and only the level in focus (the first open one
  * whose mini boss is not beaten yet) starts unfolded, so the eye goes straight to it. */
-function Level({ stage: s, single, open, focus, lessons, cards, dev }: {
-  stage: NumberStage; single: boolean; open: boolean; focus: boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean
+function Level({ stage: s, single, open, early, focus, lessons, cards, dev }: {
+  stage: NumberStage; single: boolean; open: boolean; early: boolean; focus: boolean; lessons: SchoolLesson[]; cards: NumberCard[]; dev: boolean
 }) {
   const won = numberBeaten(s.id, lessons)
   const lights = deckLights(s, cards)
   const ready = won || dev || bossReady(s, cards)
   const before = s.after ? stageById(s.after) : undefined
-  const beforeWon = !before || numberBeaten(before.id, lessons)
   const body = (
     <>
       {single && won && <p className="muted">🏆 mini chefão vencido</p>}
       <p>{s.about}</p>
       {!open && (
-        <p className="muted">🔒 Abre {!beforeWon && before ? `quando você vencer o mini chefão de ${before.name.split(':')[0]}` : ''}{!beforeWon && s.gate ? ' e ' : ''}{s.gate ? `ao ${s.gate.text}` : ''}.</p>
+        <p className="muted">🔒 Abre quando você vencer o mini chefão de {before?.name.split(':')[0]}.</p>
       )}
+      {early && s.gate && <Recommend when={s.gate.text} />}
       {open && (
         <>
           <p className="trail-counts">
@@ -239,7 +241,7 @@ function StageRun({ stage, boss }: { stage?: NumberStage; boss: boolean }) {
         <h1>{boss ? (end.won ? (stage ? '🏆 Mini chefão vencido!' : '🏅 Chefão final vencido!') : 'Quase lá!') : 'Treino concluído! 🔢'}</h1>
         <div className="card">
           <p><strong>{end.right}</strong> de {questions.length} certas{boss ? ` (para vencer: ${Math.round(BOSS_PASS * 100)}%)` : ''}.</p>
-          {boss && end.won && opened.map((o) => <p key={o.id}>Abriu: <strong>{o.icon} {o.name}</strong>{o.gate ? ' (também espera a viagem chegar lá)' : ''}.</p>)}
+          {boss && end.won && opened.map((o) => <p key={o.id}>Abriu: <strong>{o.icon} {o.name}</strong>.</p>)}
           {boss && end.won && end.finalOpened && <p>Abriu o <strong>{FINAL_BOSS.icon} {FINAL_BOSS.name}</strong>!</p>}
           {boss && end.won && !stage && <p>O <strong>{NUMBERS_BADGE}</strong> foi para o Mural de conquistas, no fim do mapa. 🎉</p>}
           {boss && !end.won && <p>Treine mais um pouco e tente de novo quando quiser.</p>}
