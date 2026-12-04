@@ -9,6 +9,7 @@ import { HOTEL, hotelFuel, hotelLedger } from './vacation.ts'
 import { bonusKm, testFuel } from './bossBonus.ts'
 import type { BossAttempt, SchoolLesson } from '../db/db.ts'
 import { rivalFuel } from '../workshop/rival.ts'
+import { DICTATION_PACK_PRICE } from '../dictation/packs.ts'
 
 // "Parada no posto": the shop where ⛽ is spent on themed packs and spare tires. The route itself
 // is always free; the shop only sells what is outside it. Kept free of the database so it is easy to test.
@@ -34,7 +35,7 @@ export const SHELVES: ShelfInfo[] = [
 
 /** What is coming on the shelves that have no packs yet (shown as "em breve"). */
 export const COMING_SOON: Record<Shelf, string[]> = {
-  basic: [],
+  basic: ['Família', 'Namoro e relacionamentos'],
   daily: ['Igreja e fé', 'Aeroporto', 'Saúde', 'Cozinha', 'Casa'],
   special: ['Inglês das ruas', 'Chat e internet', 'Trabalho e entrevista', 'Dinheiro e banco', 'Cinema e séries'],
   premium: ['Negócios', 'Tecnologia', 'Ciência', 'Política', 'Direito'],
@@ -63,12 +64,13 @@ export const shelfOnTime = (shelf: Shelf, currentLeg: Cefr, km = 0) =>
 export const shelfKm = (shelf: Shelf) => legStartKm(shelfInfo(shelf).opensAt, cities)
 
 /**
- * ⛽ spent. A pack bought before the prices went down (v1.30) counts at today's price, so the
+ * ⛽ spent. A pack bought before the prices went down (word packs in v1.30, themed dictations in v1.32) counts at today's price, so the
  * difference comes back to the tank without touching the saved purchase.
  */
 export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => {
   const pack = packs.find((x) => x.id === p.itemId)
-  return sum + (pack ? Math.min(p.cost, packPrice(pack)) : p.cost)
+  const now = pack ? packPrice(pack) : p.itemId.startsWith('en:dict:') ? DICTATION_PACK_PRICE : p.cost
+  return sum + Math.min(p.cost, now)
 }, 0)
 
 /** ⛽ given back by the price cut (v1.30): what the packs cost then minus what they cost now. */

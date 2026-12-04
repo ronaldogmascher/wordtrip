@@ -31,13 +31,14 @@ export default function Grammar() {
   // A link from the test error patterns ("?tema=past-simple") opens with that topic chosen.
   const [params] = useSearchParams()
   const linked = ALL_TOPICS.find((t) => t.id === params.get('tema'))?.id
-  const [chosen, setChosen] = useState<Topic[]>(linked ? [linked] : ['present-simple', 'past-simple'])
+  const [chosen, setChosen] = useState<Topic[]>(linked ? [linked] : [])
   const tripInfo = useTripState()
   const dev = useDevMode()
   // Every topic is open; a topic ahead of the trip shows when it is recommended.
   const early = (t: Topic) => !dev && !!tripInfo && !reached(grammarTopicOpens(t), tripInfo.trip)
   const opensAt = (t: Topic) => milestoneText(grammarTopicOpens(t), tripInfo?.homeCity)
-  const selected: Topic[] = chosen.length ? chosen : ['present-simple']
+  // Nothing is chosen at first: a topic hidden inside a closed fold would sneak into the round.
+  const selected: Topic[] = chosen
   const setSelected = setChosen
   const [mode, setMode] = useState<GrammarMode>('choice')
   const [session, setSession] = useState<GrammarQuestion[] | null>(null)
@@ -45,7 +46,7 @@ export default function Grammar() {
   const [score, setScore] = useState(0)
   const [size, setSize] = useState(FREE_MIN)
   // How many different sentences the chosen topics can make right now (up to FREE_CAP).
-  const max = makeSession(selected, FREE_CAP).length
+  const max = selected.length ? makeSession(selected, FREE_CAP).length : 0
 
   useEffect(() => {
     void getSettings().then((s) => {
@@ -55,7 +56,7 @@ export default function Grammar() {
   }, [])
 
   const toggle = (t: Topic) =>
-    setSelected(() => (selected.includes(t) ? (selected.length > 1 ? selected.filter((x) => x !== t) : selected) : [...selected, t]))
+    setSelected(() => (selected.includes(t) ? selected.filter((x) => x !== t) : [...selected, t]))
 
   function start() {
     setSession(makeSession(selected, clampSize(size, max)))
@@ -96,6 +97,7 @@ export default function Grammar() {
         </Fold>
         <div className="card settings-group">
           <h2>Temas escolhidos</h2>
+          {!selected.length && <p className="muted">Nenhum ainda: toque nos temas acima para escolher um ou mais.</p>}
           <ul className="grammar-rules">
             {ALL_TOPICS.filter((t) => selected.includes(t.id)).map((t) => (
               <li key={t.id}><strong>{t.label}:</strong> {t.rule}{early(t.id) && <Recommend when={opensAt(t.id)} />}</li>
@@ -107,8 +109,10 @@ export default function Grammar() {
             <button aria-pressed={mode === 'choice'} onClick={() => setMode('choice')}>Escolher</button>
             <button aria-pressed={mode === 'type'} onClick={() => setMode('type')}>Digitar</button>
           </div>
-          <RoundSize value={size} max={max} unit="frases" onChange={setSize} />
-          <button className="button primary" onClick={start}>Começar ({clampSize(size, max)} frases)</button>
+          {selected.length > 0 && <RoundSize value={size} max={max} unit="frases" onChange={setSize} />}
+          {selected.length
+            ? <button className="button primary" onClick={start}>Começar ({clampSize(size, max)} frases)</button>
+            : <button className="button primary" disabled>Começar (selecione 1 ou + temas)</button>}
         </div>
         <Link className="button" to="/">Voltar</Link>
       </section>
@@ -204,6 +208,10 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
           <p className={`verdict ${result ? 'ok' : 'wrong'}`}>
             {result ? '✔ Correto!' : `✘ ${typed.trim() ? `Você respondeu "${label(typed)}". ` : ''}A resposta era "${label(question.answer)}"`}
           </p>
+          {question.topic === 'pronunciation' && question.answer.includes(' /') && (
+            // The target word with its IPA, so the long/short sound is seen as well as heard.
+            <p className="big-prompt"><strong>{question.answer.split(' /')[0]}</strong> <span className="ipa">/{question.answer.split(' /')[1]}</span></p>
+          )}
           <p className="sentence">{question.full}</p>
           <p className="translation"><Flag country="BR" /> {question.translation}</p>
           {canSpeak() && (

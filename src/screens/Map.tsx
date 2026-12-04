@@ -4,7 +4,7 @@ import { achievementCard } from '../share/cards.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { trailBadges } from '../game/trailBosses.ts'
 import { rivalBadges } from '../workshop/rival.ts'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import MonthGroups from '../components/MonthGroups.tsx'
 import Postcard from '../components/Postcard.tsx'
@@ -30,14 +30,31 @@ import { STORIES } from '../content/en/stories.ts'
 // Every leg folds; the current one starts open.
 // Each city has its own icon: shown once reached (the current one pulses), locked cities show a padlock.
 
-export default function JourneyMap() {
-  const data = useLiveQuery(async () => {
+const useMapData = () => useLiveQuery(async () => {
     const [cards, bosses, profile, rewards, lessons] = await Promise.all([db.cards.toArray(), db.bossAttempts.toArray(), db.profile.get('me'), db.rewards.toArray(), db.schoolLessons.toArray()])
     const route = routeCities(profile?.homeCity)
     return { route, progress: routeProgress(route, phases, cards, bosses, profile?.level), bosses, profile, rewards, badges: [...trailBadges(lessons), ...rivalBadges(lessons)], now: new Date() }
   })
 
+export default function JourneyMap() {
+  const data = useMapData()
+
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
+  return <MapBody data={data} />
+}
+
+/** Opening the map scrolls to the current city, once, wherever the trip is. */
+function useScrollToCurrent() {
+  const done = useRef(false)
+  useEffect(() => {
+    if (done.current) return
+    done.current = true
+    document.getElementById('current-city')?.scrollIntoView({ block: 'center' })
+  }, [])
+}
+
+function MapBody({ data }: { data: NonNullable<ReturnType<typeof useMapData>> }) {
+  useScrollToCurrent()
   const { route, progress, bosses, profile, rewards, badges, now } = data
   const locked = Boolean(profile?.level && NEEDS_LICENSE.includes(profile.level) && !hasLicense(bosses))
   const license = bosses.find((b) => b.phaseId === EXAM_ID && b.passed)
@@ -150,17 +167,25 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
   const dev = useDevMode()
   const story = STORIES[city.phaseId]
   const [showStory, setShowStory] = useState(false)
+  // Each city folds to its name and landmark; only the current one starts open.
+  const [open, setOpen] = useState(status === 'current')
   return (
-    <li className={`trail-stop ${status}`}>
+    <li className={`trail-stop ${status}`} id={status === 'current' ? 'current-city' : undefined}>
       <span className="trail-icon" aria-hidden="true">{status === 'ahead' && !dev ? '🔒' : city.icon}</span>
       <div className="trail-body">
-        <strong>{city.number}. {city.name}</strong> <span className="muted trail-region"><Flag country={countryOf(city)} />{city.region && ` ${city.region}`}</span>
-        {story && (status !== 'ahead' || dev) && (
-          <button className="info-button" aria-expanded={showStory} aria-label={`Curiosidade sobre ${city.name}`} onClick={() => setShowStory((v) => !v)}>ⓘ</button>
-        )}
-        <p className="muted trail-landmark">{city.landmark}</p>
-        {city.number > 1 && <p className="muted trail-km">🛣️ ≈ {kmToReach(city, cities).toLocaleString('pt-BR')} km para chegar aqui</p>}
+        <div className="trail-head">
+          <button className="trail-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <strong>{city.number}. {city.name}</strong> <span className="muted trail-region"><Flag country={countryOf(city)} />{city.region && ` ${city.region}`}</span>
+          </button>
+          {story && (status !== 'ahead' || dev) && (
+            <button className="info-button" aria-expanded={showStory} aria-label={`Curiosidade sobre ${city.name}`} onClick={() => setShowStory((v) => !v)}>ⓘ</button>
+          )}
+          <button className="trail-toggle trail-chevron" aria-hidden="true" tabIndex={-1} onClick={() => setOpen((v) => !v)}>{open ? '▾' : '▸'}</button>
+        </div>
+        <button className="trail-toggle" tabIndex={-1} onClick={() => setOpen((v) => !v)}><p className="muted trail-landmark">{city.landmark}</p></button>
         {showStory && story && <Curiosity text={story.curiosity} />}
+        {open && <>
+        {city.number > 1 && <p className="muted trail-km">🛣️ ≈ {kmToReach(city, cities).toLocaleString('pt-BR')} km para chegar aqui</p>}
         {preview && (
           <p className="preview">
             📚 {status === 'done' ? 'Você aprendeu' : 'Você vai aprender'}: <em>{preview.topics.join(', ')}</em>
@@ -214,6 +239,7 @@ function CityStop({ p, bosses, now, reward, traveler, motorhome }: { p: CityProg
             <Link className="button" to={`/chefao/${city.phaseId}`}>🛠️ Chefão</Link>
           </div>
         )}
+        </>}
       </div>
     </li>
   )

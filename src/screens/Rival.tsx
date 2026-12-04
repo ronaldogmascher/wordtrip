@@ -95,7 +95,7 @@ export default function Rival() {
   if (won !== null)
     return (
       <section className="screen">
-        <h1>{won ? `🏆 Você venceu o ${RIVAL.name}!` : `${RIVAL.icon} O ${RIVAL.name} riu por último…`}</h1>
+        <h1>{won ? `🏅 Você venceu o ${RIVAL.name}!` : `${RIVAL.icon} O ${RIVAL.name} riu por último…`}</h1>
         <div className="card">
           <p><strong>{right}</strong> de {questions.length} certas (para vencer: {Math.round(RIVAL_PASS * 100)}%).</p>
           {won
