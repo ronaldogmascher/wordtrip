@@ -1,5 +1,5 @@
 import type { Cefr, Pack, Shelf } from '../content/types.ts'
-import { cities } from '../content/index.ts'
+import { cities, packs } from '../content/index.ts'
 import { legStartKm } from './km.ts'
 import { type Purchase, type StudyCard, type StudyDay, isStudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
@@ -19,17 +19,17 @@ export interface ShelfInfo {
   shelf: Shelf
   icon: string
   name: string
-  /** The leg that opens the shelf. */
+  /** The leg recommended for the shelf (every shelf is open; before it the shelf shows a note). */
   opensAt: Cefr
   /** Price of each pack on the shelf, in ⛽. */
   price: number
 }
 
 export const SHELVES: ShelfInfo[] = [
-  { shelf: 'basic', icon: '🧃', name: 'Básicos', opensAt: 'A1', price: 600 },
-  { shelf: 'daily', icon: '🥨', name: 'Do dia a dia', opensAt: 'A2', price: 1200 },
-  { shelf: 'special', icon: '☕', name: 'Especiais', opensAt: 'B1', price: 2000 },
-  { shelf: 'premium', icon: '🎁', name: 'Premium', opensAt: 'B2', price: 3000 },
+  { shelf: 'basic', icon: '🧃', name: 'Básicos', opensAt: 'A1', price: 100 },
+  { shelf: 'daily', icon: '🥨', name: 'Do dia a dia', opensAt: 'A2', price: 200 },
+  { shelf: 'special', icon: '☕', name: 'Especiais', opensAt: 'B1', price: 300 },
+  { shelf: 'premium', icon: '🎁', name: 'Premium', opensAt: 'B2', price: 400 },
 ]
 
 /** What is coming on the shelves that have no packs yet (shown as "em breve"). */
@@ -52,14 +52,27 @@ export const shelfInfo = (shelf: Shelf) => SHELVES.find((s) => s.shelf === shelf
 
 export const packPrice = (pack: Pack) => shelfInfo(pack.shelf).price
 
-/** A shelf opens when the traveler reaches its leg, or drives the km estimated to get there. */
-export const shelfOpen = (shelf: Shelf, currentLeg: Cefr, km = 0) =>
+/**
+ * Whether the traveler has reached the leg recommended for a shelf (or driven the km estimated to
+ * get there). Every shelf is open to buy; this only decides the "Recomendado" note.
+ */
+export const shelfOnTime = (shelf: Shelf, currentLeg: Cefr, km = 0) =>
   LEVELS.indexOf(shelfInfo(shelf).opensAt) <= LEVELS.indexOf(currentLeg) || km >= shelfKm(shelf)
 
-/** Km that open a shelf before reaching its leg: the estimated km at the start of the leg. */
+/** Km that count as having reached a shelf's leg: the estimated km at the start of the leg. */
 export const shelfKm = (shelf: Shelf) => legStartKm(shelfInfo(shelf).opensAt, cities)
 
-export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => sum + p.cost, 0)
+/**
+ * ⛽ spent. A pack bought before the prices went down (v1.30) counts at today's price, so the
+ * difference comes back to the tank without touching the saved purchase.
+ */
+export const spentFuel = (purchases: Purchase[]) => purchases.reduce((sum, p) => {
+  const pack = packs.find((x) => x.id === p.itemId)
+  return sum + (pack ? Math.min(p.cost, packPrice(pack)) : p.cost)
+}, 0)
+
+/** ⛽ given back by the price cut (v1.30): what the packs cost then minus what they cost now. */
+export const packRefund = (purchases: Purchase[]) => purchases.reduce((sum, p) => sum + p.cost, 0) - spentFuel(purchases)
 
 /** Extra ⛽ beyond the km studied: placement km, test rewards, hotel days that expired unused and Oficina rival wins. */
 export const fuelBonus = (days: StudyDay[], purchases: Purchase[], attempts: BossAttempt[], lessons: SchoolLesson[], now = new Date()) =>

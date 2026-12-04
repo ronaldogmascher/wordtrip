@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { packs } from '../content/index.ts'
 import type { Purchase, StudyCard, StudyDay } from '../db/db.ts'
 import { localDate } from '../study/session.ts'
-import { coveredDates, daysToCover, fuelLeft, ownsPack, packProgress, packSlug, shelfOpen, SPARE_TIRE, sparesLeft } from './shop.ts'
+import { coveredDates, daysToCover, fuelLeft, ownsPack, packPrice, packProgress, packRefund, packSlug, shelfOnTime, SPARE_TIRE, sparesLeft, spentFuel } from './shop.ts'
 import { streak } from './stats.ts'
 
 const DAY = 86_400_000
@@ -15,7 +15,7 @@ describe('fuel and purchases', () => {
   it('spends ⛽ from the km driven', () => {
     const days = [studyDay(1, 1200), studyDay(2, 900)]
     expect(fuelLeft(days, [])).toBe(2100)
-    expect(fuelLeft(days, [{ itemId: packs[0].id, cost: 1500, at: now }, spare()])).toBe(450)
+    expect(fuelLeft(days, [{ itemId: packs[0].id, cost: packPrice(packs[0]), at: now }, spare()])).toBe(2100 - packPrice(packs[0]) - SPARE_TIRE.price)
   })
 
   it('knows owned packs and unused spare tires', () => {
@@ -26,13 +26,19 @@ describe('fuel and purchases', () => {
     expect([...coveredDates(purchases)]).toEqual([ago(3)])
   })
 
-  it('opens each shelf with its leg', () => {
-    expect(shelfOpen('basic', 'A1')).toBe(true)
-    expect(shelfOpen('daily', 'A1')).toBe(false)
-    expect(shelfOpen('daily', 'A2')).toBe(true)
-    expect(shelfOpen('premium', 'B1')).toBe(false)
-    expect(shelfOpen('daily', 'A1', 5999)).toBe(false)
-    expect(shelfOpen('daily', 'A1', 6000)).toBe(true)
+  it('recommends each shelf from its leg (every shelf can be bought)', () => {
+    expect(shelfOnTime('basic', 'A1')).toBe(true)
+    expect(shelfOnTime('daily', 'A1')).toBe(false)
+    expect(shelfOnTime('daily', 'A2')).toBe(true)
+    expect(shelfOnTime('premium', 'B1')).toBe(false)
+    expect(shelfOnTime('daily', 'A1', 5999)).toBe(false)
+    expect(shelfOnTime('daily', 'A1', 6000)).toBe(true)
+  })
+
+  it('gives back the price cut on packs bought before it', () => {
+    const old: Purchase = { itemId: packs[0].id, cost: 600, at: now }
+    expect(spentFuel([old, spare()])).toBe(packPrice(packs[0]) + SPARE_TIRE.price)
+    expect(packRefund([old])).toBe(600 - packPrice(packs[0]))
   })
 
   it('links packs by a short name', () => {
