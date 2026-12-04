@@ -34,7 +34,7 @@ export const FEATURES: Feature[] = [
   { id: 'grammar', icon: '📝', name: 'Gramática', about: 'Tempos verbais, regrinhas e conectivos, todos abertos, com a recomendação de quando cada um fica mais fácil.', to: '/gramatica', visible: 'start', opens: 'start' },
   { id: 'sync', icon: '☁️', name: 'Sincronizar pelo Google Drive', about: 'Estude no celular e no computador com o mesmo progresso.', to: '/ajustes', visible: 'license', opens: 'en:a1:03' },
   { id: 'workshop', icon: '🔧', name: 'Oficina', about: 'Reforça as palavras que você mais erra, com âncoras, ditado e frases suas.', to: '/oficina', visible: 'en:a1:01', opens: 'en:a1:02' },
-  { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'license', opens: 'en:a1:03' },
+  { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'start', opens: 'start' },
   { id: 'hotel', icon: '🏨', name: 'Hotel', about: 'Dias de descanso ganhos com a constância: reserve e a sequência continua sem estudar.', to: '/hotel', visible: 'license', opens: 'en:a1:06' },
   { id: 'radio', icon: '📻', name: 'Rádio', about: 'Aprenda com as músicas que você gosta: cole a letra e treine as palavras dela. Em construção.', to: '/radio', visible: 'en:a1:06', opens: 'en:a1:12' },
   { id: 'export', icon: '📤', name: 'Exportar para Excel e SQL', about: 'Os seus dados de estudo em planilha ou banco de dados, para analisar do seu jeito.', to: '/ajustes', visible: 'en:a1:01', opens: 'en:a1:07' },

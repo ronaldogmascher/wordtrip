@@ -1,3 +1,4 @@
+import Recommend from '../components/Recommend.tsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -9,7 +10,7 @@ import { useDevMode } from '../dev.ts'
 import { routeProgress, totalKm } from '../game/progress.ts'
 import { bonusKm } from '../game/bossBonus.ts'
 import { routeCities } from '../game/route.ts'
-import { COMING_SOON, fmt, fuelBonus, fuelLeft, ownsPack, packProgress, packSlug, SHELVES, shelfKm, shelfOpen, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
+import { COMING_SOON, fmt, fuelBonus, fuelLeft, ownsPack, packProgress, packSlug, SHELVES, shelfKm, shelfOnTime, SPARE_TIRE, sparesLeft } from '../game/shop.ts'
 import { buyDictationPack, buyPack, buySpareTire, type BuyResult } from '../shop/store.ts'
 import { DICTATION_PACK_PRICE, dictationPacks, dictationPackSlug } from '../dictation/packs.ts'
 import { dictationOpen } from '../dictation/store.ts'
@@ -30,7 +31,6 @@ export default function Shop() {
   })
   if (!data) return <section className="screen"><p className="muted">Carregando…</p></section>
   const { fuel, km, purchases, cards, leg } = data
-  const dictationShelfOpen = dev || data.dictation
   const spares = sparesLeft(purchases)
 
   const explain = (result: BuyResult) =>
@@ -63,14 +63,14 @@ export default function Shop() {
       </div>
 
       {SHELVES.map((shelf) => {
-        const open = dev || shelfOpen(shelf.shelf, leg, km)
+        const early = !dev && !shelfOnTime(shelf.shelf, leg, km)
         const onShelf = packs.filter((p) => p.shelf === shelf.shelf)
         const legInfo = LEGS.find((l) => l.cefr === shelf.opensAt)
         return (
-          <div key={shelf.shelf} className={`card shelf ${open ? '' : 'shelf-locked'}`}>
+          <div key={shelf.shelf} className="card shelf">
             <h2>{shelf.icon} {shelf.name} <span className="muted">· {fmt(shelf.price)} ⛽ cada</span></h2>
-            {!open && <p className="muted">🔒 Abre no trecho {shelf.opensAt}{legInfo ? ` (${legInfo.name})` : ''} ou ao completar {fmt(shelfKm(shelf.shelf))} km rodados.</p>}
-            {open && onShelf.length > 0 && (
+            {early && <Recommend when={`chegar ao trecho ${shelf.opensAt}${legInfo ? ` (${legInfo.name})` : ''} ou ter ${fmt(shelfKm(shelf.shelf))} km`} why="As palavras destes pacotes são de um nível mais avançado." />}
+            {onShelf.length > 0 && (
               <ul className="packs">
                 {onShelf.map((pack) => {
                   const owned = ownsPack(pack.id, purchases)
@@ -105,11 +105,10 @@ export default function Shop() {
         )
       })}
 
-      <div className={`card shelf ${dictationShelfOpen ? '' : 'shelf-locked'}`}>
+      <div className="card shelf">
         <h2>🎧 Ditados temáticos <span className="muted">· {fmt(DICTATION_PACK_PRICE)} ⛽ cada</span></h2>
         <p>Vinte frases de uma situação da viagem, lidas em voz alta para você escrever. Cada rodada traz 10 frases, começando pelas que você ainda não domina.</p>
-        {!dictationShelfOpen && <p className="muted">🔒 Abre em Medellín, no fim do trecho da América do Sul, junto com o ditado.</p>}
-        {dictationShelfOpen && (
+        {(
           <ul className="packs">
             {dictationPacks.map((pack) => {
               const owned = ownsPack(pack.id, purchases)
