@@ -193,7 +193,7 @@ function PackBossResult({ pack, answers, passed, correct, retryNow, onRetry, onB
   const missed = answers.filter((a) => a.check === 'wrong')
   return (
     <section className="screen">
-      <h1>{passed ? '🏆 Mini-chefão vencido!' : '💥 Não foi dessa vez'}</h1>
+      <h1>{passed ? '🏅 Mini-chefão vencido!' : '💥 Não foi dessa vez'}</h1>
       <div className="card">
         <p className="muted">{pack.boss.icon} {passed ? `Você venceu ${pack.boss.name}!` : `${pack.boss.name} venceu desta vez. Revise e volte para a revanche.`}</p>
         <p><strong>{correct}</strong> de {answers.length} acertos ({Math.round((correct / answers.length) * 100)}%). Precisava de {passMark(answers.length)} (70%).</p>

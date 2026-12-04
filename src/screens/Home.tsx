@@ -158,7 +158,7 @@ export default function Home() {
       </div>}
 
       <div className="card">
-        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões. Ela cresce com a viagem: números, horas e cores e o primeiro desafio da trilha de IPA ficam abertos desde o começo, e as outras peças (gramática, ditado, Oficina…) abrem com a CNH e os chefões. Os botões com 🔒 mostram o que abre cada um.</InfoIcon></h2>
+        <h2>🚗 Autoescola <InfoIcon>As aulas iniciais ensinam o básico (alfabeto, cumprimentos, números…) e terminam na prova da CNH. A prática livre não mexe no calendário de revisões. As trilhas (números, direções, gramática, IPA, ditado) e a lojinha ficam abertas desde o começo; dentro de cada trilha, um desafio abre o seguinte, e o que estiver adiante da viagem mostra um 💡 Recomendado. Hotel, Rádio e Oficina abrem com os chefões (os botões com 🔒 mostram quando).</InfoIcon></h2>
         <p className="muted">Onde o viajante tira a carteira e volta para a reciclagem. Sem limite diário: treine o que quiser, quando quiser.</p>
         <Link className="button" to="/autoescola">🪪 Aulas iniciais e prova da CNH</Link>
         <h3>Prática livre</h3>
@@ -172,6 +172,7 @@ export default function Home() {
           <FeatureLink id="radio" />
           <Link className="button" to="/garagem">🎛️ Garagem</Link>
           <FeatureLink id="workshop" />
+          <FeatureLink id="shop" label={`🏪 Lojinha · ⛽ ${trip ? fmt(trip.fuel) : '…'}`} />
         </div>
         {trip && <GarageLine panel={trip.panel} homeCity={trip.profile?.homeCity} />}
       </div>
@@ -200,14 +201,6 @@ export default function Home() {
 
       {workshop && trip && featureStatus('workshop', trip.panel, dev) === 'open' && <WorkshopInvite reason={workshop} />}
       {trip && featureStatus('workshop', trip.panel, dev) === 'open' && <RivalBanner />}
-
-      {trip && featureStatus('shop', trip.panel, dev) !== 'hidden' && (
-        <div className={`card ${featureStatus('shop', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>
-          <h2>🏪 Parada no posto <InfoIcon>A lojinha onde o combustível ganho estudando vira pacotes de palavras de outros temas e estepes. Dicas e tradução nunca custam combustível.</InfoIcon></h2>
-          <p className="muted">Gaste o seu combustível em pacotes de palavras de outros temas (esportes, música, roupas…) e em estepes para a sequência. Você tem ⛽ {fmt(trip.fuel)}.</p>
-          <FeatureLink id="shop" label="🏪 Entrar na lojinha" />
-        </div>
-      )}
 
       {trip && featureStatus('caravan', trip.panel, dev) !== 'hidden' && (
         <div className={`card ${featureStatus('caravan', trip.panel, dev) === 'locked' ? 'card-locked' : ''}`}>

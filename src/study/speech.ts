@@ -45,7 +45,7 @@ export function voiceInUse(accent: Accent): { name: string; matched: boolean } |
 }
 
 /** Speaking rates: normal (slightly slower than native) and slow. */
-export const RATE = { normal: 0.9, slow: 0.6 } as const
+export const RATE = { normal: 0.9, slow: 0.5 } as const
 
 /**
  * Words spelled the same with two pronunciations (heteronyms). Alone, the browser voice always
@@ -71,11 +71,19 @@ export function sayAs(text: string, ipa?: string): string {
   return hit ? hit.say : text
 }
 
+/**
+ * Text as the voice should read it. "a.m." and "p.m." are sent as letters ("A M"): with the dots,
+ * many voices stop as if the sentence ended ("seven a. … m.").
+ */
+export function speakable(text: string): string {
+  return text.replace(/\b([ap])\.\s?m\.?(?=\W|$)/gi, (_, l: string) => `${l.toUpperCase()} M`)
+}
+
 /** Speaks a text; for a single word, pass its IPA so heteronyms like live /lɪv/ come out right. */
 export function speak(text: string, accent: Accent = 'US', slow = false, ipa?: string): void {
   if (!canSpeak()) return
   const lang = accent === 'UK' ? 'en-GB' : 'en-US'
-  const utterance = new SpeechSynthesisUtterance(sayAs(text, ipa))
+  const utterance = new SpeechSynthesisUtterance(speakable(sayAs(text, ipa)))
   utterance.lang = lang
   utterance.rate = slow ? RATE.slow : RATE.normal
   const voice = voiceFor(accent, lang)
@@ -91,7 +99,7 @@ export function speakAll(lines: string[], accent: Accent = 'US'): void {
   const voice = voiceFor(accent, lang)
   window.speechSynthesis.cancel()
   for (const line of lines) {
-    const utterance = new SpeechSynthesisUtterance(line)
+    const utterance = new SpeechSynthesisUtterance(speakable(line))
     utterance.lang = lang
     utterance.rate = RATE.normal
     if (voice) utterance.voice = voice
@@ -111,7 +119,7 @@ export function speakWays(words: string, accent: Accent = 'US', slow = false): v
   const voice = voiceFor(accent, lang)
   window.speechSynthesis.cancel()
   ways.flatMap((way, i) => (i ? ['or', way] : [way])).forEach((part) => {
-    const utterance = new SpeechSynthesisUtterance(part)
+    const utterance = new SpeechSynthesisUtterance(speakable(part))
     utterance.lang = lang
     utterance.rate = slow ? RATE.slow : RATE.normal
     if (voice) utterance.voice = voice

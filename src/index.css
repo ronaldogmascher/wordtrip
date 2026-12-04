@@ -737,3 +737,12 @@ button.recording { border-color: var(--red); color: var(--red); }
 .town-place text { font-size: 17px; pointer-events: none; }
 .town-place.right circle { fill: var(--ok-bg); stroke: var(--green); stroke-width: 3; }
 .town-place.wrong circle { fill: var(--bad-bg); stroke: var(--red); stroke-width: 3; }
+/* A start button waiting for a choice: washed out, not just transparent. */
+.button.primary:disabled { filter: saturate(0.2); }
+/* Shop shelves fold; the title stays a heading inside the summary. */
+details.shelf > summary { cursor: pointer; list-style-position: outside; }
+details.shelf > summary h2 { display: inline; }
+/* Map: each city folds to its name and landmark; the header toggles it. */
+.trail-head { display: flex; align-items: baseline; gap: 0.25rem; }
+.trail-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 0; box-shadow: none; }
+.trail-chevron { margin-left: auto; color: var(--muted); padding: 0 0.3rem; }

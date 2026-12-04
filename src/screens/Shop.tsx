@@ -62,13 +62,13 @@ export default function Shop() {
         )}
       </div>
 
-      {SHELVES.map((shelf) => {
+      {SHELVES.map((shelf, index) => {
         const early = !dev && !shelfOnTime(shelf.shelf, leg, km)
         const onShelf = packs.filter((p) => p.shelf === shelf.shelf)
         const legInfo = LEGS.find((l) => l.cefr === shelf.opensAt)
         return (
-          <div key={shelf.shelf} className="card shelf">
-            <h2>{shelf.icon} {shelf.name} <span className="muted">· {fmt(shelf.price)} ⛽ cada</span></h2>
+          <details key={shelf.shelf} className="card shelf" open={index === 0}>
+            <summary><h2>Prateleira {index + 1} · {shelf.icon} {shelf.name} <span className="muted">· {fmt(shelf.price)} ⛽ cada</span></h2></summary>
             {early && <Recommend when={`chegar ao trecho ${shelf.opensAt}${legInfo ? ` (${legInfo.name})` : ''} ou ter ${fmt(shelfKm(shelf.shelf))} km`} why="As palavras destes pacotes são de um nível mais avançado." />}
             {onShelf.length > 0 && (
               <ul className="packs">
@@ -101,12 +101,12 @@ export default function Shop() {
               </ul>
             )}
             {COMING_SOON[shelf.shelf].length > 0 && <p className="muted">Em breve: {COMING_SOON[shelf.shelf].join(', ')}.</p>}
-          </div>
+          </details>
         )
       })}
 
-      <div className="card shelf">
-        <h2>🎧 Ditados temáticos <span className="muted">· {fmt(DICTATION_PACK_PRICE)} ⛽ cada</span></h2>
+      <details className="card shelf">
+        <summary><h2>🎧 Ditados temáticos <span className="muted">· {fmt(DICTATION_PACK_PRICE)} ⛽ cada</span></h2></summary>
         <p>Vinte frases de uma situação da viagem, lidas em voz alta para você escrever. Cada rodada traz 10 frases, começando pelas que você ainda não domina.</p>
         {(
           <ul className="packs">
@@ -132,7 +132,7 @@ export default function Shop() {
             })}
           </ul>
         )}
-      </div>
+      </details>
     </section>
   )
 }

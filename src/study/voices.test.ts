@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pickVoice } from './speech.ts'
+import { pickVoice, speakable } from './speech.ts'
 
 const v = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice
 
@@ -21,5 +21,10 @@ describe('voice gender', () => {
   })
   it('falls back to any voice of the accent', () => {
     expect(pickVoice([v('Daniel', 'en-GB')], 'en-GB', 'female')?.name).toBe('Daniel')
+  })
+  it('reads a.m. and p.m. as letters, without the pause of the dots', () => {
+    expect(speakable('seven a.m., or seven in the morning')).toBe('seven A M, or seven in the morning')
+    expect(speakable("It's 3:00 p.m.")).toBe("It's 3:00 P M")
+    expect(speakable('I am happy.')).toBe('I am happy.')
   })
 })
