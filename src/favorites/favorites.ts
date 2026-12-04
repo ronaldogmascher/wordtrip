@@ -38,15 +38,27 @@ export function byLemma(senses: Sense[]): Sense[] {
 }
 
 /** Favorites grouped by theme (a sense with two themes shows in both), themes in alphabetical order of their names. */
-export function byTopic(senses: Sense[], names: Record<Topic, string>): { topic: Topic | null; name: string; senses: Sense[] }[] {
-  const groups = new Map<Topic | null, Sense[]>()
+/**
+ * Favorites grouped by theme (a sense with two themes shows in both), themes in alphabetical order
+ * of their names, then the side trails (`trailOf`), then the words without a theme.
+ */
+export function byTopic(senses: Sense[], names: Record<Topic, string>, trailOf: (id: string) => string | undefined = () => undefined): { key: string; name: string; senses: Sense[] }[] {
+  const groups = new Map<string, { name: string; rank: number; senses: Sense[] }>()
+  const add = (key: string, name: string, rank: number, s: Sense) => {
+    const g = groups.get(key) ?? { name, rank, senses: [] }
+    g.senses.push(s)
+    groups.set(key, g)
+  }
   for (const s of senses) {
-    const topics: (Topic | null)[] = s.topics?.length ? s.topics : [null]
-    for (const t of topics) groups.set(t, [...(groups.get(t) ?? []), s])
+    const trail = trailOf(s.id)
+    if (trail) add(`trail:${trail}`, trail, 1, s)
+    else if (s.topics?.length) for (const t of s.topics) add(t, names[t], 0, s)
+    else add('other', 'Outras', 2, s)
   }
   return [...groups.entries()]
-    .map(([topic, list]) => ({ topic, name: topic ? names[topic] : 'Outras', senses: byLemma(list) }))
-    .sort((a, b) => (a.topic === null ? 1 : b.topic === null ? -1 : a.name.localeCompare(b.name, 'pt')))
+    .map(([key, g]) => ({ key, rank: g.rank, name: g.name, senses: byLemma(g.senses) }))
+    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'pt'))
+    .map(({ key, name, senses }) => ({ key, name, senses }))
 }
 
 /** A random round of `size` senses that can be trained (they need a sentence with a gap). */

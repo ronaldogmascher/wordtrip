@@ -23,7 +23,7 @@ import { cities } from '../content/index.ts'
 import { totalKm } from '../game/progress.ts'
 import { LIGHTS } from '../study/lights.ts'
 import { checkAnswer } from '../study/answer.ts'
-import { canSpeak, speak, speakWays } from '../study/speech.ts'
+import { canSpeak, speak, speakWays, secondIcon, secondLabel } from '../study/speech.ts'
 import LightBadge from '../components/LightBadge.tsx'
 import { lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
@@ -419,7 +419,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
       {exercise.speech && canSpeak() && (
         <div className="audio-row">
           <button onClick={() => speak(exercise.speech!, accent)}>🔊 Ouvir</button>
-          <button onClick={() => speak(exercise.speech!, accent, true)}>🐢 Devagar</button>
+          <button onClick={() => speak(exercise.speech!, accent, true)}>{secondIcon()} {secondLabel()}</button>
         </div>
       )}
 
@@ -466,7 +466,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
             {canSpeak() && (
               <>
                 <button className="icon" onClick={() => speakWays(exercise.words, accent)} aria-label="Ouvir a resposta">🔊</button>
-                <button className="icon" onClick={() => speakWays(exercise.words, accent, true)} aria-label="Ouvir a resposta devagar">🐢</button>
+                <button className="icon" onClick={() => speakWays(exercise.words, accent, true)} aria-label={`Ouvir a resposta ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
               </>
             )}
           </div>
@@ -476,7 +476,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
             {canSpeak() && (
               <>
                 <button className="icon" onClick={() => speakWays(exercise.words, other)} aria-label="Ouvir a outra pronúncia">🔊</button>
-                <button className="icon" onClick={() => speakWays(exercise.words, other, true)} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
+                <button className="icon" onClick={() => speakWays(exercise.words, other, true)} aria-label={`Ouvir a outra pronúncia ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
               </>
             )}
           </div>

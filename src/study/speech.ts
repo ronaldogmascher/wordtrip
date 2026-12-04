@@ -47,6 +47,15 @@ export function voiceInUse(accent: Accent): { name: string; matched: boolean } |
 /** Speaking rates: normal (slightly slower than native) and slow. */
 export const RATE = { normal: 0.9, slow: 0.5 } as const
 
+/** The second speed (Ajustes → Velocidade da fala): 🐢 when slower than 1, 🐆 when faster. */
+export const SECOND_RATE = { min: 0.3, max: 2, step: 0.05 } as const
+let secondRate: number = RATE.slow
+export function setSecondRate(rate: number | undefined) {
+  secondRate = rate ?? RATE.slow
+}
+export const secondIcon = (rate = secondRate) => (rate > 1 ? '🐆' : '🐢')
+export const secondLabel = (rate = secondRate) => (rate > 1 ? 'Rápido' : 'Devagar')
+
 /**
  * Words spelled the same with two pronunciations (heteronyms). Alone, the browser voice always
  * picks one of them (live = /laɪv/, read = /riːd/), so when the IPA says it is the other one we
@@ -85,7 +94,7 @@ export function speak(text: string, accent: Accent = 'US', slow = false, ipa?: s
   const lang = accent === 'UK' ? 'en-GB' : 'en-US'
   const utterance = new SpeechSynthesisUtterance(speakable(sayAs(text, ipa)))
   utterance.lang = lang
-  utterance.rate = slow ? RATE.slow : RATE.normal
+  utterance.rate = slow ? secondRate : RATE.normal
   const voice = voiceFor(accent, lang)
   if (voice) utterance.voice = voice
   window.speechSynthesis.cancel()
@@ -121,7 +130,7 @@ export function speakWays(words: string, accent: Accent = 'US', slow = false): v
   ways.flatMap((way, i) => (i ? ['or', way] : [way])).forEach((part) => {
     const utterance = new SpeechSynthesisUtterance(speakable(part))
     utterance.lang = lang
-    utterance.rate = slow ? RATE.slow : RATE.normal
+    utterance.rate = slow ? secondRate : RATE.normal
     if (voice) utterance.voice = voice
     window.speechSynthesis.speak(utterance)
   })

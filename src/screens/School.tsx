@@ -9,7 +9,7 @@ import { db, getSettings, type Accent } from '../db/db.ts'
 import { nextTryAt } from '../game/boss.ts'
 import { LESSONS, type Lesson } from '../school/lessons.ts'
 import { EXAM_ID, EXAM_PASS_SHARE, EXAM_QUESTIONS, hasLicense, LESSON_PASS_SHARE, makeExam, makeLessonQuiz, passed, type SchoolQuestion } from '../school/quiz.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import { schoolIpa } from '../school/ipa.ts'
 import { timeUntil } from '../study/when.ts'
 import ExamGate from '../components/ExamGate.tsx'
@@ -257,7 +257,7 @@ function QuizRun({ title, hideScore, guard = false, questions, share, accent, so
             <p className="definition">Ouça e escolha:</p>
             <div className="audio-row">
               <button onClick={() => speak(q.item.en, accent)} autoFocus>🔊 Ouvir</button>
-              <button onClick={() => speak(q.item.en, accent, true)}>🐢 Devagar</button>
+              <button onClick={() => speak(q.item.en, accent, true)}>{secondIcon()} {secondLabel()}</button>
             </div>
           </>
         )}
@@ -274,7 +274,7 @@ function QuizRun({ title, hideScore, guard = false, questions, share, accent, so
             {canSpeak() && (
               <div className="row center">
                 <button onClick={() => speak(q.item.en, accent)}>🔊 Ouvir de novo</button>
-                <button onClick={() => speak(q.item.en, accent, true)}>🐢 Devagar</button>
+                <button onClick={() => speak(q.item.en, accent, true)}>{secondIcon()} {secondLabel()}</button>
               </div>
             )}
             <button className="button primary" onClick={() => void next()}>{index + 1 >= questions.length ? 'Ver resultado' : 'Continuar'}</button>

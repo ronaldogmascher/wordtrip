@@ -16,7 +16,7 @@ import {
 import { MINIMAL_PAIRS, pairIpa, PT_MATCH, type Sound } from '../ipa/sounds.ts'
 import { answerIpaCard, makeBossTest, makeSession, symbolOf, transcriptionOf, type IpaQuestion } from '../ipa/training.ts'
 import { lightOf } from '../study/scheduler.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import { useDevMode } from '../dev.ts'
 import { ipaStageMilestone, milestoneText, reached } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
@@ -355,7 +355,7 @@ function QuizRun({ questions, accent, soundEffects, onAnswer, onFinish, end }: {
       ) : (
         <div className="audio-row">
           <button onClick={() => speak(q.word, accent)}>🔊 Ouvir</button>
-          <button onClick={() => speak(q.word, accent, true)}>🐢 Devagar</button>
+          <button onClick={() => speak(q.word, accent, true)}>{secondIcon()} {secondLabel()}</button>
         </div>
       )}
       {picked === null ? (

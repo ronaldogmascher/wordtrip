@@ -9,6 +9,7 @@ import { playCorrect, playWrong } from '../audio/effects.ts'
 import type { Sense } from '../content/types.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { byTopic, pickRound, searchSenses } from '../favorites/favorites.ts'
+import { extraGroup } from '../favorites/extraWords.ts'
 import { useAccent } from '../favorites/useAccent.ts'
 import { useSeenSenses, type SeenSense } from '../favorites/useSeenSenses.ts'
 import { TOPIC_PT } from '../game/preview.ts'
@@ -42,7 +43,7 @@ export default function Favorites() {
     <section className="screen">
       <p className="eyebrow">🚗 Autoescola · Prática livre</p>
       <h1>⭐ Favoritos</h1>
-      <p className="muted">As palavras que você marcou com a ☆ no card (depois de responder) ou no Dicionário. Busque qualquer palavra que você já viu para marcar ou desmarcar.</p>
+      <p className="muted">As palavras que você marcou com a ☆ no card (depois de responder) ou no Dicionário. Busque qualquer palavra que você já viu, da viagem ou das trilhas da Autoescola, para marcar ou desmarcar. Toque na palavra para abrir o card dela.</p>
       <Search seen={seen} accent={accent} />
       {mine.length === 0 ? (
         <div className="card">
@@ -52,8 +53,8 @@ export default function Favorites() {
         <>
           <TrainCard mine={mine} onStart={setRound} />
           <h2 className="section-title">Por tema</h2>
-          {byTopic(mine.map((m) => m.sense), TOPIC_PT).map((group) => (
-            <Fold key={group.topic ?? 'other'} title={`${capitalize(group.name)} · ${group.senses.length}`}>
+          {byTopic(mine.map((m) => m.sense), TOPIC_PT, extraGroup).map((group) => (
+            <Fold key={group.key} title={`${capitalize(group.name)} · ${group.senses.length}`}>
               <ul className="favorite-list">
                 {group.senses.map((sense) => {
                   const card = mine.find((m) => m.sense.id === sense.id)?.card
@@ -99,7 +100,7 @@ function Search({ seen, accent }: { seen: SeenSense[]; accent: Accent }) {
       )}
       {!query && picked && (
         <ul className="favorite-list">
-          <FavoriteRow sense={picked.sense} accent={accent} light={lightOf(picked.card.fsrs)} />
+          <FavoriteRow sense={picked.sense} accent={accent} light={picked.card && lightOf(picked.card.fsrs)} />
         </ul>
       )}
     </div>
@@ -114,7 +115,7 @@ function Search({ seen, accent }: { seen: SeenSense[]; accent: Accent }) {
 function TrainCard({ mine, onStart }: { mine: SeenSense[]; onStart: (round: Sense[]) => void }) {
   const [onlyRed, setOnlyRed] = useState(false)
   const [size, setSize] = useState(FREE_MIN)
-  const pool = mine.filter((m) => !onlyRed || lightOf(m.card.fsrs) === 'discovering').map((m) => m.sense)
+  const pool = mine.filter((m) => !onlyRed || (m.card && lightOf(m.card.fsrs) === 'discovering')).map((m) => m.sense)
   const usable = pickRound(pool, pool.length)
   const count = clampSize(size, usable.length)
   return (
@@ -218,7 +219,7 @@ function Question({ sense, accent, onAnswer, onNext }: { sense: Sense; accent: A
         <div className="reveal">
           <p className={`verdict ${result ? 'ok' : 'wrong'}`}>{result ? '✔ Isso!' : `✘ Você respondeu "${typed}". Era "${example.answer}"`}</p>
           <ul className="favorite-list">
-            <FavoriteRow sense={sense} accent={accent} />
+            <FavoriteRow sense={sense} accent={accent} link={false} />
           </ul>
           <button className="button primary" autoFocus onClick={onNext}>Continuar</button>
         </div>

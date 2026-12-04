@@ -40,6 +40,8 @@ export interface Settings {
   accent: Accent
   /** Voice gender per accent; undefined = American woman and British man (DEFAULT_VOICES). */
   voices?: Record<Accent, 'female' | 'male'>
+  /** The second speech speed (the 🐢/🐆 button); undefined = RATE.slow (0.5). */
+  secondRate?: number
   /** Pomodoro: study blocks of active time with short rests ("parada para descanso"). */
   pomodoro: { enabled?: boolean; studyMinutes: number; breakMinutes: number; longBreakMinutes: number; cyclesBeforeLongBreak: number }
   /** Interface language; the app suggests English when the learner reaches B1. */

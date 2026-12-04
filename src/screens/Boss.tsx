@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import Flag from '../components/Flag.tsx'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import SaveNudge from '../components/SaveNudge.tsx'
 import Postcard from '../components/Postcard.tsx'
 import NewParts from '../components/NewParts.tsx'
@@ -268,7 +268,7 @@ export function BossQuestionCard({ title, question, number, total, dev, onAnswer
           {check && canSpeak() && (
             <span className="inline-audio">
               <button className="icon" onClick={() => speak(fullSentence, accent)} aria-label="Ouvir a frase">🔊</button>
-              <button className="icon" onClick={() => speak(fullSentence, accent, true)} aria-label="Ouvir a frase devagar">🐢</button>
+              <button className="icon" onClick={() => speak(fullSentence, accent, true)} aria-label={`Ouvir a frase ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
             </span>
           )}
         </p>

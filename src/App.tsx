@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from './game/kmMigration.ts'
 import { useEffect } from 'react'
 import { useLongText } from './longText.ts'
-import { setVoiceGenders } from './study/speech.ts'
+import { setSecondRate, setVoiceGenders } from './study/speech.ts'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { db, getSettings } from './db/db.ts'
 import ScrollToTop from './components/ScrollToTop.tsx'
@@ -14,6 +14,7 @@ import School from './screens/School.tsx'
 import Placement from './screens/Placement.tsx'
 import Revisit from './screens/Revisit.tsx'
 import Onboarding from './screens/Onboarding.tsx'
+import CardView from './screens/CardView.tsx'
 import Favorites from './screens/Favorites.tsx'
 import Dictionary from './screens/Dictionary.tsx'
 import DetourNew from './screens/DetourNew.tsx'
@@ -57,7 +58,7 @@ const tabs = [
 
 export default function App() {
   useLongText()
-  useEffect(() => { void getSettings().then((s) => setVoiceGenders(s.voices)) }, [])
+  useEffect(() => { void getSettings().then((s) => { setVoiceGenders(s.voices); setSecondRate(s.secondRate) }) }, [])
   // Wrapped in an object so "still loading" (undefined) differs from "no profile yet".
   const loaded = useLiveQuery(async () => ({ profile: await db.profile.get('me') }))
   // A day missed since the last study? A spare tire ("estepe"), if there is one, covers it.
@@ -112,6 +113,7 @@ export default function App() {
           <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
           <Route path="/favoritos" element={<Favorites />} />
+          <Route path="/card/:id" element={<CardView />} />
           <Route path="/hotel" element={<FeatureGate id="hotel"><Hotel /></FeatureGate>} />
           <Route path="/radio" element={<FeatureGate id="radio"><Radio /></FeatureGate>} />
           <Route path="/ajustes" element={<Settings />} />

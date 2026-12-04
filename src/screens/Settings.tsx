@@ -1,11 +1,11 @@
-import { DEFAULT_VOICES, setVoiceGenders, speak, voiceInUse, type VoiceGender } from '../study/speech.ts'
+import { DEFAULT_VOICES, RATE, SECOND_RATE, secondIcon, secondLabel, setSecondRate, setVoiceGenders, speak, voiceInUse, type VoiceGender } from '../study/speech.ts'
 import { resetOldNumbersTrail } from '../numbers/store.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { migrateKm } from '../game/kmMigration.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { APP_VERSION } from '../version.ts'
 import { Link } from 'react-router-dom'
-import { db, getSettings, POMODORO_GOAL_MINUTES, type Profile, type Recording, type Settings as AppSettings } from '../db/db.ts'
+import { db, getSettings, POMODORO_GOAL_MINUTES, type Accent, type Profile, type Recording, type Settings as AppSettings } from '../db/db.ts'
 import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodoro.tsx'
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { backedUpTables, backupFileName, createBackup, decodeBackup, encodeBackup, restoreBackup } from '../db/backup.ts'
@@ -159,6 +159,10 @@ export default function Settings() {
                 </div>
               ))}
               <p className="muted">Troque quando quiser, para variar. As vozes vêm do seu celular ou computador: se o aparelho só tiver uma voz para o sotaque, ela é usada nas duas opções.</p>
+            </div>
+            <div className="settings-group">
+              <h3>Velocidade da fala</h3>
+              <SecondSpeed rate={settings.secondRate ?? RATE.slow} accent={settings.accent} onChange={(secondRate) => { setSecondRate(secondRate); void update({ secondRate }) }} />
             </div>
             <div className="settings-group">
               <h3>Sons</h3>
@@ -538,5 +542,32 @@ function VoiceStatus({ accent, gender }: { accent: 'US' | 'UK'; gender: VoiceGen
       <span className="inline-audio"><button type="button" className="icon" aria-label="Ouvir a voz" onClick={() => speak(accent === 'US' ? 'Hello! Nice to meet you.' : 'Hello! Lovely to meet you.', accent)}>🔊</button></span>
       {!voice.matched && ` · este aparelho não tem uma voz ${gender === 'male' ? 'masculina' : 'feminina'} reconhecida para este sotaque, então o app usa a que existe.`}
     </p>
+  )
+}
+
+/** The second speech speed: the 🐢 button below 1, the 🐆 button above it. The 🔊 speed stays the same. */
+function SecondSpeed({ rate, accent, onChange }: { rate: number; accent: Accent; onChange: (rate: number) => void }) {
+  const shown = rate.toFixed(2).replace(/0$/, '').replace('.', ',')
+  return (
+    <div className="second-speed">
+      <div className="round-size-row">
+        <span aria-hidden="true">🐢</span>
+        <input
+          type="range"
+          min={SECOND_RATE.min}
+          max={SECOND_RATE.max}
+          step={SECOND_RATE.step}
+          value={rate}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-label="Velocidade do segundo botão de áudio"
+        />
+        <span aria-hidden="true">🐆</span>
+      </div>
+      <p>
+        <strong>{secondIcon(rate)} {secondLabel(rate)} · {shown}x</strong>{' '}
+        <button type="button" className="icon" onClick={() => speak('Where is the train station?', accent, true)} aria-label="Ouvir nesta velocidade">🔊</button>
+      </p>
+      <p className="muted">O 🔊 fala sempre no ritmo normal. Este controle ajusta o segundo botão: abaixo de 1 ele é o 🐢 (mais devagar, padrão 0,5); passando de 1 vira 🐆 (mais rápido), em todo o app.</p>
+    </div>
   )
 }
