@@ -10,6 +10,7 @@ import { useActiveTime } from '../study/activeTime.ts'
 import { PomodoroChip, RestStop } from '../components/Pomodoro.tsx'
 import { usePomodoro } from '../study/usePomodoro.ts'
 import { markExerciseDone, markSessionDone } from '../study/practice.ts'
+import FavoriteStar from '../components/FavoriteStar.tsx'
 import CheerPopup from '../components/CheerPopup.tsx'
 import { applyKnownShortcut, applyReview, lightOf } from '../study/scheduler.ts'
 import { timeUntil } from '../study/when.ts'
@@ -375,6 +376,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
                   <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label="Ouvir a palavra devagar">🐢</button>
                 </span>
               )}
+              <FavoriteStar senseId={sense.id} />
             </div>
             <p className="word-hero-pt">{sense.translationPt ?? <span className="muted">sem tradução ainda (dá para adicionar no Diário)</span>}</p>
           </div>

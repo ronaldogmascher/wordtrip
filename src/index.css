@@ -746,3 +746,16 @@ details.shelf > summary h2 { display: inline; }
 .trail-head { display: flex; align-items: baseline; gap: 0.25rem; }
 .trail-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 0; box-shadow: none; }
 .trail-chevron { margin-left: auto; color: var(--muted); padding: 0 0.3rem; }
+
+/* ⭐ Favoritos */
+.favorite-star { font-size: 1.25rem; line-height: 1; color: var(--muted); }
+.favorite-star.on { color: inherit; }
+.favorite-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.favorite-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.favorite-text { flex: 1; min-width: 0; }
+.favorite-light { margin-right: 4px; }
+.favorite-word { font-size: 1.12rem; font-weight: 700; color: var(--text); text-decoration: underline dotted; text-underline-offset: 3px; }
+.favorite-ipa { color: var(--muted); opacity: 0.8; }
+.favorite-pt { color: var(--muted); font-style: italic; }
+.check-line { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.section-title { margin: 16px 0 4px; }

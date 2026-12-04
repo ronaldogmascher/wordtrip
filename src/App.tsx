@@ -14,6 +14,7 @@ import School from './screens/School.tsx'
 import Placement from './screens/Placement.tsx'
 import Revisit from './screens/Revisit.tsx'
 import Onboarding from './screens/Onboarding.tsx'
+import Favorites from './screens/Favorites.tsx'
 import Dictionary from './screens/Dictionary.tsx'
 import DetourNew from './screens/DetourNew.tsx'
 import DetourView from './screens/DetourView.tsx'
@@ -110,6 +111,7 @@ export default function App() {
           <Route path="/oficina" element={<FeatureGate id="workshop"><Workshop /></FeatureGate>} />
           <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
+          <Route path="/favoritos" element={<Favorites />} />
           <Route path="/hotel" element={<FeatureGate id="hotel"><Hotel /></FeatureGate>} />
           <Route path="/radio" element={<FeatureGate id="radio"><Radio /></FeatureGate>} />
           <Route path="/ajustes" element={<Settings />} />
