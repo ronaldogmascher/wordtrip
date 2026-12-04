@@ -11,7 +11,7 @@ import { playCorrect, playWrong } from '../audio/effects.ts'
 import { getSettings, type Accent } from '../db/db.ts'
 import { isRight, makeSession, TOPICS, type GrammarMode, type GrammarQuestion, type GrammarTopic } from '../grammar/exercises.ts'
 import { NOTHING, RULE_TOPICS, type RuleTopic } from '../grammar/rules.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import { useDevMode } from '../dev.ts'
 import { grammarTopicOpens, milestoneText, reached } from '../game/features.ts'
 import { useTripState } from '../game/useTrip.ts'
@@ -217,7 +217,7 @@ function Question({ question, mode, accent, soundEffects, onNext }: {
           {canSpeak() && (
             <div className="audio-row">
               <button onClick={() => speak(question.full, accent)}>🔊 Ouvir</button>
-              <button onClick={() => speak(question.full, accent, true)}>🐢 Devagar</button>
+              <button onClick={() => speak(question.full, accent, true)}>{secondIcon()} {secondLabel()}</button>
             </div>
           )}
           {question.compare && canSpeak() && (

@@ -3,7 +3,7 @@ import { playCorrect, playWrong } from '../audio/effects.ts'
 import type { Accent } from '../db/db.ts'
 import { checkDictation, type DictationCheck, type DictationItem } from '../dictation/dictation.ts'
 import { saveDictation } from '../dictation/store.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import Flag from './Flag.tsx'
 
 // A dictation: hear a sentence (normal or slow, as many times as needed), type all of it and see,
@@ -60,7 +60,7 @@ export default function DictationCard({ item, accent, soundEffects, onDone, slow
           <button onClick={() => play()} disabled={!check && playsLeft <= 0}>
             🔊 Ouvir{maxPlays !== undefined && !check ? (playsLeft > 0 ? ` (mais ${playsLeft} ${playsLeft === 1 ? 'vez' : 'vezes'})` : ' (acabou)') : ''}
           </button>
-          {(slow || check) && <button onClick={() => play(true)} disabled={!check && playsLeft <= 0}>🐢 Devagar</button>}
+          {(slow || check) && <button onClick={() => play(true)} disabled={!check && playsLeft <= 0}>{secondIcon()} {secondLabel()}</button>}
         </div>
       ) : <p className="muted">Este navegador não tem voz. Leia a frase no fim e siga em frente.</p>}
       {maxPlays !== undefined && !check && <p className="muted">Neste desafio cada frase toca no máximo {maxPlays} vezes, como numa conversa de verdade.</p>}

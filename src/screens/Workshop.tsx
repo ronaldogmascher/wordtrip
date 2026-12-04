@@ -11,7 +11,7 @@ import { getSense } from '../content/index.ts'
 import type { Sense } from '../content/types.ts'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { checkAnswer } from '../study/answer.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import { FIXED_AFTER, pickWeakWords, usesWord, WORKSHOP_SIZE } from '../workshop/workshop.ts'
 import { RivalBanner } from './Rival.tsx'
 
@@ -275,7 +275,7 @@ function Dictation({ sense, accent, onAnswer, onNext }: {
       <h2>🎧 Ouça e complete</h2>
       <div className="audio-row">
         <button onClick={() => speak(full, accent)}>🔊 Ouvir</button>
-        <button onClick={() => speak(full, accent, true)}>🐢 Devagar</button>
+        <button onClick={() => speak(full, accent, true)}>{secondIcon()} {secondLabel()}</button>
       </div>
       <p className="sentence">{example.text}</p>
       {result === null ? (

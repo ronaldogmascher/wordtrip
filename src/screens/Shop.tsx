@@ -64,7 +64,7 @@ export default function Shop() {
 
       {SHELVES.map((shelf, index) => {
         const early = !dev && !shelfOnTime(shelf.shelf, leg, km)
-        const onShelf = packs.filter((p) => p.shelf === shelf.shelf)
+        const onShelf = packs.filter((p) => p.shelf === shelf.shelf).sort((a, b) => a.name.localeCompare(b.name, 'pt'))
         const legInfo = LEGS.find((l) => l.cefr === shelf.opensAt)
         return (
           <details key={shelf.shelf} className="card shelf" open={index === 0}>
@@ -100,7 +100,7 @@ export default function Shop() {
                 })}
               </ul>
             )}
-            {COMING_SOON[shelf.shelf].length > 0 && <p className="muted">Em breve: {COMING_SOON[shelf.shelf].join(', ')}.</p>}
+            {COMING_SOON[shelf.shelf].length > 0 && <p className="muted">Em breve: {[...COMING_SOON[shelf.shelf]].sort((a, b) => a.localeCompare(b, 'pt')).join(', ')}.</p>}
           </details>
         )
       })}
@@ -110,7 +110,7 @@ export default function Shop() {
         <p>Vinte frases de uma situação da viagem, lidas em voz alta para você escrever. Cada rodada traz 10 frases, começando pelas que você ainda não domina.</p>
         {(
           <ul className="packs">
-            {dictationPacks.map((pack) => {
+            {[...dictationPacks].sort((a, b) => a.name.localeCompare(b.name, 'pt')).map((pack) => {
               const owned = ownsPack(pack.id, purchases)
               const link = `/ditado?pacote=${dictationPackSlug(pack)}`
               return (

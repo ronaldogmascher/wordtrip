@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getSettings, type Accent } from '../db/db.ts'
 import { useActiveTime } from '../study/activeTime.ts'
 import { markExerciseDone, recordPractice } from '../study/practice.ts'
-import { canSpeak, speak } from '../study/speech.ts'
+import { canSpeak, speak, secondIcon, secondLabel } from '../study/speech.ts'
 import { playCorrect, playWrong } from '../audio/effects.ts'
 import { useExamGuard } from '../game/examGuard.ts'
 import {
@@ -148,7 +148,7 @@ function WordCard({ q, accent, onAnswer, onNext, last }: { q: WordQ; accent: Acc
           <p className="definition">Ouça e escolha:</p>
           <div className="audio-row">
             <button onClick={() => speak(q.word.en, accent)}>🔊 Ouvir</button>
-            <button onClick={() => speak(q.word.en, accent, true)}>🐢 Devagar</button>
+            <button onClick={() => speak(q.word.en, accent, true)}>{secondIcon()} {secondLabel()}</button>
           </div>
         </>
       )}
@@ -190,7 +190,7 @@ function RouteCard({ route, accent, onAnswer, onNext, last }: { route: Route; ac
       <p className="big-prompt route-text">{route.text}</p>
       <div className="audio-row">
         <button onClick={() => speak(route.text, accent)}>🔊 Ouvir</button>
-        <button onClick={() => speak(route.text, accent, true)}>🐢 Devagar</button>
+        <button onClick={() => speak(route.text, accent, true)}>{secondIcon()} {secondLabel()}</button>
       </div>
       <svg className="town-map" viewBox="0 0 220 320" role="group" aria-label="Mapa do bairro">
         {[[1, 0, 1, 2.6], [0, 1, 2, 1], [0, 2, 2, 2]].map(([x1, y1, x2, y2], i) => (

@@ -18,7 +18,7 @@ import { BANDS, finalScore, toRating } from '../study/scoring.ts'
 import { formSlot, nextSeen, pickExample } from '../study/examples.ts'
 import { formIpa } from '../content/pronounce.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
-import { canSpeak, speak, speakAll } from '../study/speech.ts'
+import { canSpeak, speak, speakAll, secondIcon, secondLabel } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
 import DialoguePlayer from '../components/DialoguePlayer.tsx'
 import DictationCard from '../components/DictationCard.tsx'
@@ -290,7 +290,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
       {answered && canSpeak() && (
         <span className="inline-audio">
           <button className="icon" onClick={() => speakSentence()} aria-label="Ouvir a frase">🔊</button>
-          <button className="icon" onClick={() => speakSentence(true)} aria-label="Ouvir a frase devagar">🐢</button>
+          <button className="icon" onClick={() => speakSentence(true)} aria-label={`Ouvir a frase ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
         </span>
       )}
     </p>
@@ -373,7 +373,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
               {canSpeak() && (
                 <span className="inline-audio">
                   <button className="icon" onClick={() => speak(sense.lemma, accent, false, lemmaIpa(accent))} aria-label="Ouvir a palavra">🔊</button>
-                  <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label="Ouvir a palavra devagar">🐢</button>
+                  <button className="icon" onClick={() => speak(sense.lemma, accent, true, lemmaIpa(accent))} aria-label={`Ouvir a palavra ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
                 </span>
               )}
               <FavoriteStar senseId={sense.id} />
@@ -401,7 +401,7 @@ function CardView({ item, accent, beginnerMode, soundEffects, onDone }: {
                 {canSpeak() && (
                   <>
                     <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', false, lemmaIpa(accent === 'US' ? 'UK' : 'US'))} aria-label="Ouvir a outra pronúncia">🔊</button>
-                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', true, lemmaIpa(accent === 'US' ? 'UK' : 'US'))} aria-label="Ouvir a outra pronúncia devagar">🐢</button>
+                    <button className="icon" onClick={() => speak(sense.lemma, accent === 'US' ? 'UK' : 'US', true, lemmaIpa(accent === 'US' ? 'UK' : 'US'))} aria-label={`Ouvir a outra pronúncia ${secondLabel().toLowerCase()}`}>{secondIcon()}</button>
                   </>
                 )}
               </div>
