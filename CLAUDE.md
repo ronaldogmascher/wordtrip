@@ -22,6 +22,11 @@ atual e precisa andar junto com ele.
 | [docs/07-arquitetura-testes-deploy.md](docs/07-arquitetura-testes-deploy.md) | Pastas, padrões de código, testes, build, GitHub Pages, versão |
 | [docs/08-conteudo.md](docs/08-conteudo.md) | Onde ficam palavras, frases, diálogos e pacotes; como adicionar cidades e pacotes |
 | [docs/09-vocabulario-e-estilo.md](docs/09-vocabulario-e-estilo.md) | Nomes que o app usa (e os proibidos), tom dos textos, emojis |
+| [docs/10-proximos-passos.md](docs/10-proximos-passos.md) | O que ainda não foi feito: aprovados aguardando ordem, ideias, pendências e limitações |
+
+O histórico fica em [CHANGELOG.md](CHANGELOG.md) (uma linha por versão). Não leia o CHANGELOG
+para trabalhar: só quando a pergunta for "quando/em que versão mudou X". Para acrescentar a linha
+nova, basta ler as primeiras linhas da tabela.
 
 ## Stack e comandos
 
@@ -53,12 +58,15 @@ atual e precisa andar junto com ele.
 ## Regra de manutenção (todo PR)
 
 1. **Mudou uma regra, tela, tabela ou conteúdo?** Atualize o arquivo de `docs/` correspondente no
-   mesmo PR. O manual descreve só o estado atual, sem histórico.
+   mesmo PR. O manual descreve só o estado atual; o histórico vai para o `CHANGELOG.md`.
 2. Atualize também o **manual do app** (`src/screens/Manual.tsx`) quando a regra aparece para o
    usuário, e os textos de ajuda (ⓘ) da tela.
-3. Suba a versão em `src/version.ts` (minor +1 por rodada que chega ao celular) e acrescente a
-   linha da versão no comentário de histórico desse arquivo.
-4. Tabela nova no banco: nova `version(n)` no `WordTripDB` (nunca edite uma versão antiga) e
+3. Suba a versão em `src/version.ts` (minor +1 por rodada que chega ao celular) e acrescente
+   **uma linha curta** no topo da tabela do `CHANGELOG.md` (versão, data, PR, o que mudou). PR só
+   de documentação ganha linha sem versão.
+4. Fez algo que estava em `docs/10-proximos-passos.md`? Tire de lá. Ideia nova aprovada ou
+   adiada? Acrescente lá com a marca certa.
+5. Tabela nova no banco: nova `version(n)` no `WordTripDB` (nunca edite uma versão antiga) e
    confira se ela entra no backup (ver docs/06).
-5. Rode `npm run lint`, `npm test` e `npm run build` antes de abrir o PR.
-6. Um PR por assunto; PRs empilhados precisam ter a base trocada para `main` antes do merge.
+6. Rode `npm run lint`, `npm test` e `npm run build` antes de abrir o PR.
+7. Um PR por assunto; PRs empilhados precisam ter a base trocada para `main` antes do merge.
