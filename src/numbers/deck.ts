@@ -1,3 +1,5 @@
+import { CONVERSIONS } from './conversions.ts'
+import { guideOf, type GuideId } from './guides.ts'
 import { casualPrice, dateToWords, formatPrice, MONTHS_PT, numberToWords, priceToWords, timeToWords, yearToWords } from './words.ts'
 
 // The cards of the numbers trail: every stage is a deck of 30 fixed items (a number, a time, a
@@ -9,7 +11,7 @@ import { casualPrice, dateToWords, formatPrice, MONTHS_PT, numberToWords, priceT
 //   hear   – hear it and pick it among written options (for things that are not typed, like dates).
 // `uk` switches to British habits: "and" in numbers, metre/litre, pounds instead of dollars.
 
-export type AskMode = 'read' | 'listen' | 'write' | 'hear'
+export type AskMode = 'read' | 'listen' | 'write' | 'hear' | 'quiz'
 
 export interface DeckItem {
   id: string
@@ -36,6 +38,12 @@ export interface DeckItem {
   value?: number
   /** Wrong options that are classic confusions, in words. */
   confusions?: string[]
+  /** Quiz questions (`quiz` mode): the right answer first, then the wrong ones (shown shuffled). */
+  choices?: string[]
+  /** Quiz questions: the translation of `words`, shown after answering. */
+  pt?: string
+  /** A conversion table folded under the answer (see numbers/guides.ts). */
+  guide?: GuideId
 }
 
 /** The first way of saying an item ("twelve hundred, or one thousand two hundred" → "twelve hundred"). */
@@ -237,44 +245,40 @@ function parsePriceText(text: string): number | null {
 // Stage 7: measures, with the conversion both ways on every card.
 function measures(uk: boolean): DeckItem[] {
   const spell = (text: string) => (uk ? text.replace(/meter/g, 'metre').replace(/liter/g, 'litre') : text)
-  const m = (id: string, shown: string, words: string, tip: string, value: number): DeckItem => ({ id, shown, words: spell(words), modes: ['read', 'hear'], value, tip })
-  const km = '1 km ≈ 0,62 milha · 1 milha ≈ 1,6 km'
-  const length = '1 m ≈ 3,3 pés (feet) · 1 pé ≈ 30 cm · 1 polegada (inch) ≈ 2,5 cm · 1 jarda (yard) ≈ 91 cm'
-  const weight = '1 kg ≈ 2,2 libras (pounds) · 1 libra ≈ 450 g'
-  const volume = '1 litro ≈ 0,26 galão · 1 galão (EUA) ≈ 3,8 litros'
-  const temp = '°F = °C × 1,8 + 32 · 0 °C = 32 °F · 100 °C = 212 °F'
+  // The tip says the conversion of this card; the guide (a folded table) has the rest.
+  const m = (id: string, shown: string, words: string, tip: string, value: number): DeckItem => ({ id, shown, words: spell(words), modes: ['read', 'hear'], value, tip, guide: guideOf(id) })
   const hundred = (rest: string) => `a hundred ${rest}, or one hundred ${rest}`
   return [
-    m('km5', '5 km', 'five kilometers', `5 km ≈ 3,1 milhas · ${km}`, 5),
-    m('km3', '3 km', 'three kilometers', `3 km ≈ 1,9 milha · ${km}`, 3),
-    m('km2.5', '2.5 km', 'two and a half kilometers, or two point five kilometers', `2,5 km ≈ 1,6 milha · ${km}`, 2.5),
-    m('km5.6', '5.6 km', 'five kilometers and six hundred meters, or five point six kilometers', `5,6 km ≈ 3,5 milhas · ${km}`, 5.6),
-    m('km1.2', '1.2 km', 'one point two kilometers', `1,2 km ≈ 0,75 milha · ${km}`, 1.2),
-    m('mi10', '10 mi', 'ten miles', `10 milhas ≈ 16 km · ${km}`, 10),
-    m('mi0.5', '0.5 mi', 'half a mile', `meia milha ≈ 800 m · ${km}`, 0.5),
-    m('m100', '100 m', hundred('meters'), `100 m ≈ 109 jardas · ${length}`, 100),
-    m('yd100', '100 yd', hundred('yards'), `100 jardas ≈ 91 m · ${length}`, 101),
-    m('m1', '1 m', 'one meter', `1 m ≈ 3,3 pés · ${length}`, 1),
-    m('cm30', '30 cm', 'thirty centimeters', `30 cm ≈ 1 pé (12 polegadas) · ${length}`, 30),
-    m('mm5', '5 mm', 'five millimeters', `5 mm ≈ 0,2 polegada · 1 polegada ≈ 25 mm`, 5.01),
-    m('in12', '12 in', 'twelve inches', `12 polegadas = 1 pé ≈ 30 cm · ${length}`, 12),
-    m('ft6', '6 ft', 'six feet', `6 pés ≈ 1,83 m · ${length}`, 6),
+    m('km5', '5 km', 'five kilometers', `5 km ≈ 3,1 milhas`, 5),
+    m('km3', '3 km', 'three kilometers', `3 km ≈ 1,9 milha`, 3),
+    m('km2.5', '2.5 km', 'two and a half kilometers, or two point five kilometers', `2,5 km ≈ 1,6 milha`, 2.5),
+    m('km5.6', '5.6 km', 'five kilometers and six hundred meters, or five point six kilometers', `5,6 km ≈ 3,5 milhas`, 5.6),
+    m('km1.2', '1.2 km', 'one point two kilometers', `1,2 km ≈ 0,75 milha`, 1.2),
+    m('mi10', '10 mi', 'ten miles', `10 milhas ≈ 16 km`, 10),
+    m('mi0.5', '0.5 mi', 'half a mile', `meia milha ≈ 800 m`, 0.5),
+    m('m100', '100 m', hundred('meters'), `100 m ≈ 109 jardas`, 100),
+    m('yd100', '100 yd', hundred('yards'), `100 jardas ≈ 91 m`, 101),
+    m('m1', '1 m', 'one meter', `1 m ≈ 3,3 pés`, 1),
+    m('cm30', '30 cm', 'thirty centimeters', `30 cm ≈ 1 pé (12 polegadas)`, 30),
+    m('mm5', '5 mm', 'five millimeters', '5 mm ≈ 0,2 polegada (1 polegada ≈ 25 mm)', 5.01),
+    m('in12', '12 in', 'twelve inches', `12 polegadas = 1 pé ≈ 30 cm`, 12),
+    m('ft6', '6 ft', 'six feet', `6 pés ≈ 1,83 m`, 6),
     m('h1.75', '1.75 m (altura)', 'one meter seventy-five, or one point seven five meters', 'Altura: 1,75 m ≈ 5 pés e 9 polegadas (5\'9"). Nos EUA a altura se diz em pés e polegadas.', 1.75),
-    m('h5-10', '5\'10" (altura)', 'five foot ten, or five feet ten inches', 'Altura: 5\'10" ≈ 1,78 m. 1 pé ≈ 30 cm · 1 polegada ≈ 2,5 cm.', 5.1),
-    m('kg70', '70 kg', 'seventy kilos, or seventy kilograms', `Peso: 70 kg ≈ 154 libras · ${weight}`, 70),
-    m('lb150', '150 lb', 'a hundred and fifty pounds', `Peso: 150 libras ≈ 68 kg · ${weight}`, 150),
-    m('g500', '500 g', 'five hundred grams', `500 g ≈ 1,1 libra · ${weight}`, 500),
-    m('lb2', '2 lb', 'two pounds', `2 libras ≈ 0,9 kg · ${weight}`, 2),
-    m('l1', '1 L', 'one liter, or a liter', `1 litro ≈ 0,26 galão · ${volume}`, 1.01),
-    m('l1.5', '1.5 L', 'one and a half liters, or one point five liters', `1,5 litro ≈ 0,4 galão · ${volume}`, 1.5),
+    m('h5-10', '5\'10" (altura)', 'five foot ten, or five feet ten inches', 'Altura: 5\'10" ≈ 1,78 m.', 5.1),
+    m('kg70', '70 kg', 'seventy kilos, or seventy kilograms', `Peso: 70 kg ≈ 154 libras`, 70),
+    m('lb150', '150 lb', 'a hundred and fifty pounds', `Peso: 150 libras ≈ 68 kg`, 150),
+    m('g500', '500 g', 'five hundred grams', `500 g ≈ 1,1 libra`, 500),
+    m('lb2', '2 lb', 'two pounds', `2 libras ≈ 0,9 kg`, 2),
+    m('l1', '1 L', 'one liter, or a liter', `1 litro ≈ 0,26 galão`, 1.01),
+    m('l1.5', '1.5 L', 'one and a half liters, or one point five liters', `1,5 litro ≈ 0,4 galão`, 1.5),
     m('ml250', '250 ml', `${numberToWords(250, uk)} milliliters`, '250 ml ≈ 1 xícara · 1 litro = 1.000 ml', 250),
-    m('gal10', '10 gal', 'ten gallons', `10 galões ≈ 38 litros · ${volume}`, 10.01),
-    m('c25', '25 °C', 'twenty-five degrees Celsius', `25 °C ≈ 77 °F · ${temp}`, 25),
-    m('f32', '32 °F', 'thirty-two degrees Fahrenheit', `32 °F = 0 °C (a água congela) · ${temp}`, 32),
-    m('c-5', '−5 °C', 'minus five degrees Celsius, or five below zero', `−5 °C ≈ 23 °F · ${temp}`, -5),
-    m('f100', '100 °F', 'a hundred degrees Fahrenheit', `100 °F ≈ 38 °C (calorão!) · ${temp}`, 100.1),
-    m('mph60', '60 mph', 'sixty miles per hour, or sixty miles an hour', `60 mph ≈ 97 km/h · ${km}`, 60),
-    m('kmh100', '100 km/h', 'a hundred kilometers per hour, or a hundred kilometers an hour', `100 km/h ≈ 62 mph · ${km}`, 100.2),
+    m('gal10', '10 gal', 'ten gallons', `10 galões ≈ 38 litros`, 10.01),
+    m('c25', '25 °C', 'twenty-five degrees Celsius', `25 °C ≈ 77 °F`, 25),
+    m('f32', '32 °F', 'thirty-two degrees Fahrenheit', `32 °F = 0 °C (a água congela)`, 32),
+    m('c-5', '−5 °C', 'minus five degrees Celsius, or five below zero', `−5 °C ≈ 23 °F`, -5),
+    m('f100', '100 °F', 'a hundred degrees Fahrenheit', `100 °F ≈ 38 °C (calorão!)`, 100.1),
+    m('mph60', '60 mph', 'sixty miles per hour, or sixty miles an hour', `60 mph ≈ 97 km/h`, 60),
+    m('kmh100', '100 km/h', 'a hundred kilometers per hour, or a hundred kilometers an hour', `100 km/h ≈ 62 mph`, 100.2),
   ]
 }
 
@@ -371,6 +375,6 @@ function geometry(uk: boolean): DeckItem[] {
 
 /** The 30 cards of each stage, by stage id. */
 export const DECKS: Record<string, (uk: boolean) => DeckItem[]> = {
-  numbers1, numbers2, times: () => times(), dates: dates1, years, prices, measures, math1, math2, geometry,
+  numbers1, numbers2, times: () => times(), dates: dates1, years, prices, measures, conversions: () => CONVERSIONS, math1, math2, geometry,
 }
 

@@ -764,3 +764,7 @@ details.shelf > summary h2 { display: inline; }
 .grammar-challenge { border-top: 1px solid var(--border); padding: 6px 0; }
 .grammar-challenge > p { margin: 6px 0; }
 .chip:disabled { opacity: 0.55; }
+.conversion-formula { font-weight: 600; margin: 4px 0; }
+.conversion-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.conversion-table th, .conversion-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.conversion-table th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }

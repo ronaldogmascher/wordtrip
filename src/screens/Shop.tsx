@@ -67,7 +67,7 @@ export default function Shop() {
         const onShelf = packs.filter((p) => p.shelf === shelf.shelf).sort((a, b) => a.name.localeCompare(b.name, 'pt'))
         const legInfo = LEGS.find((l) => l.cefr === shelf.opensAt)
         return (
-          <details key={shelf.shelf} className="card shelf" open={index === 0}>
+          <details key={shelf.shelf} className="card shelf">
             <summary><h2>Prateleira {index + 1} · {shelf.icon} {shelf.name} <span className="muted">· {fmt(shelf.price)} ⛽ cada</span></h2></summary>
             {early && <Recommend when={`chegar ao trecho ${shelf.opensAt}${legInfo ? ` (${legInfo.name})` : ''} ou ter ${fmt(shelfKm(shelf.shelf))} km`} why="As palavras destes pacotes são de um nível mais avançado." />}
             {onShelf.length > 0 && (

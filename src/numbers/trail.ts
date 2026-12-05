@@ -42,6 +42,8 @@ export const NUMBER_STAGES: NumberStage[] = [
     about: 'Anos em pares (1985 = nineteen eighty-five, 1905 = nineteen oh five), since e between, décadas, séculos, BC e AD.' },
   { id: 'measures', icon: '📏', name: 'Medidas', category: 'measures', challenge: 5, after: 'dates',
     about: 'Quilômetros e milhas, metros e jardas, altura, peso, litros e galões, temperatura e velocidade, sempre com a conversão.' },
+  { id: 'conversions', icon: '🔁', name: 'Medidas 2: conversões', category: 'measures', challenge: 5, after: 'measures',
+    about: 'Quantos km tem uma milha? 75 °F é frio ou calor? Você está acima do limite da placa? Perguntas de escolher, com a frase em inglês para memorizar e a tabela de cada medida.' },
   { id: 'math1', icon: '➕', name: 'Contas 1: as quatro operações', category: 'math', challenge: 6, after: 'measures',
     about: 'Contas fáceis faladas (plus, minus, times, divided by), com os algarismos na tela, e as frações (a half, a quarter, two thirds).' },
   { id: 'math2', icon: '✖️', name: 'Contas 2: porcentagem, potência e raiz', category: 'math', challenge: 7, after: 'math1',
@@ -159,7 +161,10 @@ function options(right: string, item: DeckItem, deck: DeckItem[], label: (i: Dec
 /** One question about a deck item, in the given way of asking. */
 export function askItem(stage: NumberStage, item: DeckItem, deck: DeckItem[], mode: AskMode, rng: Rng = Math.random): Exercise {
   const said = mainWords(item.words)
-  const base = { category: stage.category, words: item.words, tip: item.tip, reveal: item.reveal, input: item.input, note: item.note, itemId: item.id }
+  const base = { category: stage.category, words: item.words, tip: item.tip, reveal: item.reveal, input: item.input, note: item.note, itemId: item.id, pt: item.pt, guide: item.guide }
+  if (mode === 'quiz' && item.choices) {
+    return { ...base, instruction: 'Escolha a resposta certa.', shown: item.shown, mode: 'choice', answer: item.choices[0], options: shuffle(item.choices, rng) }
+  }
   if (mode === 'read') {
     return { ...base, instruction: 'Como se diz em inglês?', shown: item.shown, mode: 'choice', answer: said, options: options(said, item, deck, (d) => mainWords(d.words), rng, item.confusions) }
   }

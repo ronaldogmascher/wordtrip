@@ -107,8 +107,8 @@ export default function GrammarFree() {
         )}
       </div>
       {GROUPS.map((group) => (
-        <div key={group.id} className="card">
-          <h2>{group.icon} {group.name}</h2>
+        <details key={group.id} className="card settings-block" open={!!linked && group.challenges.some((ch) => ch.topic === linked)}>
+          <summary><h2>{group.icon} {group.name} <span className="muted">· {group.challenges.filter((ch) => isOpen(ch.topic)).length} de {group.challenges.length} disponíveis para treino</span></h2></summary>
           <div className="chips">
             {group.challenges.map((ch) => {
               const info = ALL_TOPICS.find((t) => t.id === ch.topic)!
@@ -117,7 +117,7 @@ export default function GrammarFree() {
                 : <button key={ch.topic} className="chip" disabled title="Vença o mini chefão na trilha para abrir">🔒 {info.label}</button>
             })}
           </div>
-        </div>
+        </details>
       ))}
       <div className="card settings-group">
         <h2>Como responder</h2>

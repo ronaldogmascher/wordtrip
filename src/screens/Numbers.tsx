@@ -1,3 +1,4 @@
+import ConversionGuide from '../components/ConversionGuide.tsx'
 import Recommend from '../components/Recommend.tsx'
 import { useExamGuard } from '../game/examGuard.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -380,7 +381,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
   const ipa = phraseIpa(exercise.words, accent)
   const otherIpa = phraseIpa(exercise.words, other)
   const ways = exercise.words.split(', or ')
-  const pt = portugueseFor(exercise.reveal ?? exercise.shown) ?? portugueseFor(exercise.answer)
+  const pt = exercise.pt ?? portugueseFor(exercise.reveal ?? exercise.shown) ?? portugueseFor(exercise.answer)
   const chosen: NumberRating = result ? rating : 'wrong'
   const after = cardId && answeredAt ? previewNumberCard(card?.fsrs, chosen, answeredAt) : undefined
   const note = answered && result && exercise.mode === 'type' ? exercise.note?.(typed) : undefined
@@ -481,6 +482,7 @@ function Question({ exercise, trail, accent, soundEffects, rate, cardId, onNext 
             )}
           </div>
           {exercise.tip && <p className="muted">💡 {exercise.tip}</p>}
+          {exercise.guide && <ConversionGuide id={exercise.guide} />}
           {rate && (
             <div className="rating" role="group" aria-label="Quão fácil foi?">
               <span className="block-label">Quão fácil foi?</span>

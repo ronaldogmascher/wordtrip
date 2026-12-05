@@ -41,15 +41,20 @@ export function lightOf(card: TrackedCard): Light | undefined {
   return card.state === State.Review && card.scheduled_days >= LEARNED_DAYS ? 'learned' : 'learning'
 }
 
-/** Whether a card counts toward a boss: answered right and past its first steps (about two right
- * answers in a row for a new card), so a boss still needs the same practice as before 1.24. */
 /** Adds a card to traffic-light counts; a card never answered is left out. */
 export function addLight(counts: Record<Light, number>, card: TrackedCard) {
   const light = lightOf(card)
   if (light) counts[light]++
 }
 
-export const countsForBoss = (card: FsrsCard) => card.state === State.Review
+/**
+ * Whether a card counts toward a boss: yellow or green, exactly what the screens say ("80% em 🟡/🟢").
+ * Until 1.37 it also needed the card past its first steps, so a yellow card could be left out.
+ */
+export const countsForBoss = (card: FsrsCard) => {
+  const light = lightOf(card)
+  return light === 'learning' || light === 'learned'
+}
 
 /** Probability (0–1) that the learner still remembers the card now. */
 export function retrievability(card: FsrsCard, now: Date): number {

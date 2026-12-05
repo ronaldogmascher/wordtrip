@@ -42,6 +42,10 @@ function Trail() {
   if (!lessons || !practice || !tripInfo) return <section className="screen"><p className="muted">Carregando a trilha…</p></section>
   const trained = trainedByTopic(practice)
   const early = (t: Topic) => !dev && !reached(grammarTopicOpens(t), tripInfo.trip)
+  // Only the next challenge to beat starts open (in the first group that still has one), so the
+  // page stays short; the rest open with a tap.
+  const nextGroup = GROUPS.find((g) => g.challenges.some((ch) => !grammarBeaten(ch.topic, lessons)))
+  const nextTopic = nextGroup?.challenges.find((ch) => !grammarBeaten(ch.topic, lessons))?.topic
 
   return (
     <section className="screen">
@@ -52,7 +56,7 @@ function Trail() {
         const wonCount = group.challenges.filter((ch) => grammarBeaten(ch.topic, lessons)).length
         const allWon = wonCount === group.challenges.length
         return (
-          <details key={group.id} className="card settings-block grammar-group" open={!allWon}>
+          <details key={group.id} className="card settings-block grammar-group" open={group === nextGroup}>
             <summary><h2>{group.icon} {group.name} <span className="muted">· {allWon ? '🥇 todos vencidos' : `${wonCount} de ${group.challenges.length} vencidos`}</span></h2></summary>
             <p className="muted">{group.about}</p>
             {group.challenges.map((ch, i) => {
@@ -61,7 +65,7 @@ function Trail() {
               const won = grammarBeaten(ch.topic, lessons)
               const done = trained.get(ch.topic) ?? 0
               return (
-                <details key={ch.topic} className={`ipa-stage grammar-challenge ${open ? '' : 'locked'} ${won ? 'won' : ''}`} open={open && !won}>
+                <details key={ch.topic} className={`ipa-stage grammar-challenge ${open ? '' : 'locked'} ${won ? 'won' : ''}`} open={ch.topic === nextTopic}>
                   <summary>
                     <span className="ipa-stage-icon" aria-hidden="true">{open ? info.icon : '🔒'}</span>
                     <span><strong>Desafio {i + 1} · {info.label}</strong><span className="muted"> · {won ? '🥇 mini chefão vencido' : open ? `${Math.min(done, BOSS_AFTER)} de ${BOSS_AFTER} frases treinadas` : 'fechado'}</span></span>
