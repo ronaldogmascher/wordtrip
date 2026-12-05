@@ -83,9 +83,9 @@ dá +10% disso em ⛽. A prova só aceita a palavra exata do card, e avisa isso 
 - 🥇 para mini chefões vencidos (trilhas, pacotes, Oficina/rival).
 - Dashboard → Provas: medalha da **melhor nota** — 🥉 < 40%, 🥈 40–69%, 🥇 ≥ 70%; chefões do mapa
   vencidos mostram 🏆. A métrica é sempre **percentual**, nunca nota escolar.
-- Selos no Mural de conquistas: 🔢 Selo dos números (chefão final dos números), 👂 Ouvido afiado
-  (Guarda-florestal da IPA), 🧰 vitórias sobre o Zé Ferrugem e as recompensas pessoais. A CNH
-  aparece como selo no topo do mapa.
+- Mural de conquistas (fim do mapa): recompensas pessoais, 🔢 Selo dos números (chefão final dos
+  números) e 🧰 vitórias sobre o Zé Ferrugem. O selo 👂 Ouvido afiado (Guarda-florestal) fica na
+  tela da IPA, e a CNH aparece como selo no topo do mapa.
 - 🏁 aparece só no calendário de sequência.
 
 ## O painel que cresce (`features.ts`)
