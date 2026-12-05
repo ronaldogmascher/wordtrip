@@ -73,6 +73,9 @@ O aluno é um viajante que dirige um motorhome da sua cidade até Nova York.
 - **Mostrar só o que importa agora.** Blocos retráteis; ao entrar numa tela, só o que o aluno
   precisa agora vem aberto.
 - **Identidade visual única:** semáforo 🔴🟡🟢 em todo o app, sempre com emoji.
+- **Vocabulário útil para o trabalho:** negócios, dados e finanças entram cedo, nas cidades onde
+  calham, e em pacotes próprios mais adiante.
+- **Sem música de fundo:** só sons curtos de acerto e erro (desligáveis em Ajustes).
 - **Grátis e offline para sempre:** nada de API paga ou servidor; conteúdo original embutido.
 - **Os dados são do aluno:** backup em arquivo, sincronização no Drive dele, exportação em CSV e
   SQL para ele explorar.

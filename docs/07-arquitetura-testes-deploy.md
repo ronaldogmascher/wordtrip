@@ -75,7 +75,8 @@ rodar à mão quando entrarem verbos ou sinônimos novos).
 ## Versão e fluxo de trabalho
 
 - `src/version.ts`: `APP_VERSION` (mostrada no fim de Ajustes). Subir o minor a cada rodada que
-  chega ao celular e acrescentar a linha no comentário de histórico do arquivo.
+  chega ao celular e acrescentar uma linha no topo do `CHANGELOG.md` (raiz do repositório).
+- `docs/10-proximos-passos.md`: o que falta fazer; item feito sai de lá no mesmo PR.
 - O dono faz o merge dos PRs e testa no celular. Um PR por assunto; conteúdo de cidades em lotes
   (até 4 cidades por PR). Não começar a próxima etapa sem pedido explícito.
 - PRs empilhados: depois que o anterior entra, troque a base para `main` antes do merge.
