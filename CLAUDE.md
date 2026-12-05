@@ -1,25 +1,64 @@
-# WordTrip — notes for Claude
+# WordTrip — guia para o Claude
 
-WordTrip is an offline-first PWA for learning vocabulary (English first, Spanish next) with
-context-based flashcards (one card per word *sense*), FSRS scheduling and a gamified motorhome
-road trip from Santo André (Brazil) to New York. The owner (Ronaldo) does not code: Claude writes
-and maintains everything, so keep the code simple, well-named and easy to change.
+WordTrip é um PWA offline de vocabulário (inglês primeiro, espanhol depois) para quem fala
+português. Cada card é **um sentido** de uma palavra (definição em inglês + frase com lacuna),
+agendado por **FSRS**, dentro de uma viagem de motorhome de "Sua cidade" (Brasil) até Nova York:
+80 cidades em 4 trechos (A1, A2, B1, B2), cada cidade com 50 palavras e um chefão.
 
-The full product plan lives in a Claude Doc ("WordTrip — Plano da Versão 1"); decisions are also
-in the project memory.
+O dono do projeto não programa: o Claude escreve e mantém tudo. Mantenha o código simples, com
+bons nomes e fácil de mudar. A fonte da verdade é o código; o manual em `docs/` descreve o estado
+atual e precisa andar junto com ele.
 
-## Conventions
-- Repository, code, comments, commits and PRs: **English** (this repo is a public portfolio).
-- App UI text: **Portuguese (pt-BR)**; card content in the target language.
-- Stack: Vite + React + TypeScript, react-router (HashRouter), Dexie (IndexedDB), ts-fsrs,
-  vite-plugin-pwa. No backend, no paid APIs: everything must work offline.
-- Hosted on GitHub Pages at `/wordtrip/` (see `base` in `vite.config.ts`), deployed by
-  `.github/workflows/deploy.yml` on every push to `main`.
-- Traffic-light colors are used everywhere: red = discovering (new or forgotten), yellow = learning (interval 1–20 days),
-  green = learned (interval ≥ 21 days). Always pair colors with icons.
+## Manual (leia antes de mudar algo)
 
-## Commands
-- `npm run dev` — local dev server
-- `npm run lint` — oxlint
-- `npm test` — vitest
-- `npm run build` — type-check and production build
+| Arquivo | Quando ler |
+|---|---|
+| [docs/01-visao-e-tema.md](docs/01-visao-e-tema.md) | Ideia do app, público, tema da viagem, princípios de produto |
+| [docs/02-estudo-e-revisao.md](docs/02-estudo-e-revisao.md) | Card, FSRS, semáforo, nota, respostas aceitas, dicas, meta diária, sessões |
+| [docs/03-jogo-e-progresso.md](docs/03-jogo-e-progresso.md) | Km, ⛽, nível, chefões e provas (70%), desbloqueios, painel, lojinha, estepe, hotel, sequência, medalhas |
+| [docs/04-trilhas-e-praticas.md](docs/04-trilhas-e-praticas.md) | Autoescola, números, direções, gramática, IPA, ditado, Oficina, rival, favoritos, Diário, duelo |
+| [docs/05-telas-e-navegacao.md](docs/05-telas-e-navegacao.md) | Rotas, cada tela, ordem dos blocos, retráteis, padrão visual |
+| [docs/06-dados-backup-sync.md](docs/06-dados-backup-sync.md) | Tabelas do IndexedDB, backup ("seguro"), Google Drive, exportação |
+| [docs/07-arquitetura-testes-deploy.md](docs/07-arquitetura-testes-deploy.md) | Pastas, padrões de código, testes, build, GitHub Pages, versão |
+| [docs/08-conteudo.md](docs/08-conteudo.md) | Onde ficam palavras, frases, diálogos e pacotes; como adicionar cidades e pacotes |
+| [docs/09-vocabulario-e-estilo.md](docs/09-vocabulario-e-estilo.md) | Nomes que o app usa (e os proibidos), tom dos textos, emojis |
+
+## Stack e comandos
+
+- Vite + React + TypeScript, react-router (`HashRouter`), Dexie (IndexedDB), ts-fsrs,
+  vite-plugin-pwa. Sem backend e sem API paga: tudo funciona offline. A única chamada externa é a
+  sincronização opcional com o Google Drive do próprio usuário.
+- `npm run dev` (servidor local) · `npm run lint` (oxlint) · `npm test` (vitest) ·
+  `npm run build` (checagem de tipos + build de produção). `dev` e `build` geram antes o
+  dicionário WordNet (`scripts/build-dictionary.mjs`).
+- Publicado no GitHub Pages em `/wordtrip/` (`base` em `vite.config.ts`) pelo
+  `.github/workflows/deploy.yml` a cada push na `main` (o mesmo workflow roda lint, testes e build
+  em todo PR).
+
+## Convenções
+
+- **Idiomas:** código, comentários, commits e PRs em **inglês** (o repositório é portfólio
+  público). Textos do app em **português (pt-BR)**; conteúdo dos cards no idioma estudado. Este
+  `CLAUDE.md` e `docs/` ficam em português, porque descrevem um produto em português e o dono lê.
+- **Semáforo em tudo:** 🔴 Descobrindo (errou ou esqueceu), 🟡 Aprendendo (acertou, intervalo
+  até 20 dias), 🟢 Aprendido (intervalo ≥ 21 dias). Card nunca respondido fica **sem cor**. Cor
+  sempre acompanhada do emoji.
+- **Repositório público:** nunca escreva dados pessoais, e-mails, tokens ou chaves no código, nos
+  docs, em commits ou PRs. O client id OAuth do Google em `src/sync/drive.ts` é público por natureza.
+- **Ids estáveis:** nunca mude nem reutilize o id de um sentido, pacote, ditado, trilha ou prova
+  já publicado. O progresso salvo aponta para eles.
+- **Lógica pura separada da tela:** regras ficam em módulos sem React e sem banco (com testes);
+  as telas em `src/screens/` só juntam as peças.
+
+## Regra de manutenção (todo PR)
+
+1. **Mudou uma regra, tela, tabela ou conteúdo?** Atualize o arquivo de `docs/` correspondente no
+   mesmo PR. O manual descreve só o estado atual, sem histórico.
+2. Atualize também o **manual do app** (`src/screens/Manual.tsx`) quando a regra aparece para o
+   usuário, e os textos de ajuda (ⓘ) da tela.
+3. Suba a versão em `src/version.ts` (minor +1 por rodada que chega ao celular) e acrescente a
+   linha da versão no comentário de histórico desse arquivo.
+4. Tabela nova no banco: nova `version(n)` no `WordTripDB` (nunca edite uma versão antiga) e
+   confira se ela entra no backup (ver docs/06).
+5. Rode `npm run lint`, `npm test` e `npm run build` antes de abrir o PR.
+6. Um PR por assunto; PRs empilhados precisam ter a base trocada para `main` antes do merge.
