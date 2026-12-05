@@ -77,10 +77,8 @@ Os temas ✅ já aparecem como "em breve" (`COMING_SOON` em `src/game/shop.ts`).
   versões.
 - ✅ **Espanhol** depois de validar a V1: jornada, mapa e caixa de sons próprios (a estrutura já é
   multi-idioma).
-- ✅ **Organização grátis no GitHub** (o Ronaldo vai optar por ela; fazer só quando ele mandar).
-  Passos: salvar o progresso (seguro ou sincronização) antes; transferir o repositório; conferir
-  `base` em `vite.config.ts`; cadastrar a nova origem no cliente OAuth do Google (docs/06). Um
-  domínio próprio pode vir depois, com outra migração do mesmo tipo.
+- 💭 Domínio próprio (opcional): outra migração do mesmo tipo (salvar o progresso antes e cadastrar
+  a nova origem no cliente OAuth, docs/06).
 - 💭 Publicar o app no Google (sair do modo de teste) se mais pessoas forem sincronizar; hoje cada
   pessoa precisa estar em *Usuários de teste* (até 100).
 

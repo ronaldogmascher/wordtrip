@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// The app is served from https://<user>.github.io/wordtrip/ on GitHub Pages.
+// The app is served from https://wordtrip-app.github.io/wordtrip/ on GitHub Pages.
 const base = process.env.BASE_PATH ?? '/wordtrip/'
 
 export default defineConfig({

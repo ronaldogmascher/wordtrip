@@ -6,7 +6,8 @@ quando. PRs só de documentação não sobem a versão.
 
 | Versão | Data | PR | O que mudou |
 |---|---|---|---|
-| — | 05/12 | (este) | Histórico de versões (este arquivo) e próximos passos (`docs/10`) |
+| 1.38 | 05/12 | #124 | Repositório muda para a organização `wordtrip-app`: endereço novo `wordtrip-app.github.io/wordtrip/` |
+| — | 05/12 | #123 | Histórico de versões (este arquivo) e próximos passos (`docs/10`) |
 | — | 05/12 | #122 | Manual técnico: `CLAUDE.md` enxuto e `docs/01–09` por área |
 | 1.37 | 05/12 | #121 | Todo card 🟡/🟢 conta para o chefão (corrige a contagem da IPA); só o próximo desafio da Gramática aberto; grupos e prateleiras retráteis; tabelas de conversão com truques nas Medidas; Medidas 2: conversões |
 | 1.36 | 04/12 | #120 | Gramática vira trilha (4 grupos, incluindo 🪤 Armadilhas, desafios na ordem da viagem com mini chefões, treino livre dos assuntos vencidos); medalhas 🥉🥈🥇 pela melhor nota |
