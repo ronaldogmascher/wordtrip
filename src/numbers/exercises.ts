@@ -1,3 +1,4 @@
+import type { GuideId } from './guides.ts'
 import { distinct } from '../game/distinct.ts'
 import {
   dateToWords, formatPrice, formatTime, MONTHS_PT, measureToWords, numberToWords, OPERATIONS, priceToWords,
@@ -53,6 +54,10 @@ export interface Exercise {
   note?: (typed: string) => string | undefined
   /** Trail questions: the deck card asked. */
   itemId?: string
+  /** Quiz questions: the translation of `words`. */
+  pt?: string
+  /** A conversion table folded under the answer. */
+  guide?: GuideId
 }
 
 type Rng = () => number
