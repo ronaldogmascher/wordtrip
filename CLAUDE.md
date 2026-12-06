@@ -36,7 +36,8 @@ nova, basta ler as primeiras linhas da tabela.
 - `npm run dev` (servidor local) · `npm run lint` (oxlint) · `npm test` (vitest) ·
   `npm run build` (checagem de tipos + build de produção). `dev` e `build` geram antes o
   dicionário WordNet (`scripts/build-dictionary.mjs`).
-- Publicado no GitHub Pages em `/wordtrip/` (`base` em `vite.config.ts`) pelo
+- Repositório `wordtrip-app/wordtrip` (organização). Publicado no GitHub Pages em
+  `https://wordtrip-app.github.io/wordtrip/` (`base` em `vite.config.ts`) pelo
   `.github/workflows/deploy.yml` a cada push na `main` (o mesmo workflow roda lint, testes e build
   em todo PR).
 

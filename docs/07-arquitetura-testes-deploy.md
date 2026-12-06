@@ -68,9 +68,10 @@ rodar à mão quando entrarem verbos ou sinônimos novos).
 
 - `.github/workflows/deploy.yml`: em todo push e PR roda `npm ci`, lint, testes e build (Node 22).
   Só na `main` publica o `dist/` no GitHub Pages (Pages configurado com *Source: GitHub Actions*).
-- Endereço: `https://<usuário>.github.io/wordtrip/`. Mudar usuário ou repositório muda o domínio,
-  e o IndexedDB não vai junto (o aluno precisa do seguro ou do Drive), além de exigir a nova origem
-  no cliente OAuth (docs/06).
+- Endereço: `https://wordtrip-app.github.io/wordtrip/` (organização `wordtrip-app`; até a
+  1.37 era `ronaldogmascher.github.io`, que deixou de funcionar). Mudar conta ou repositório muda o
+  domínio, e o IndexedDB não vai junto (o aluno precisa do seguro ou do Drive), além de exigir a
+  nova origem no cliente OAuth (docs/06).
 
 ## Versão e fluxo de trabalho
 

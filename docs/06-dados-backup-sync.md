@@ -84,7 +84,7 @@ client secret no fluxo de token do navegador). Para recriar:
 1. Criar um projeto no Google Cloud e ativar a **Google Drive API**.
 2. Tela de consentimento OAuth: tipo externo, escopo `drive.appdata`.
 3. Credencial **OAuth client ID** do tipo "Aplicativo da Web", com **origens JavaScript
-   autorizadas**: a origem do GitHub Pages (`https://<usuário>.github.io`) e
+   autorizadas**: a origem do GitHub Pages (`https://wordtrip-app.github.io`) e
    `http://localhost:5173` para desenvolvimento. Se o domínio mudar, acrescente a nova origem.
 4. Colocar o client id em `GOOGLE_CLIENT_ID` (string vazia desliga a sincronização no app).
 5. O app está em **modo de teste**: só contas cadastradas em *Público → Usuários de teste* (até
