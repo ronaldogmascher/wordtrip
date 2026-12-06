@@ -8,9 +8,6 @@ Legenda: ✅ **aprovado**, aguarda a ordem · 💭 **ideia**, ainda não decidid
 
 ## Rota principal (mapa)
 
-- ✅ **B1, cidades 23 a 26** (de Yosemite, `en:b1:23`, até a fronteira do B1), em lotes de até 4
-  cidades por PR, no formato de `docs/08`. A fronteira do B1 tem chefão em conversa longa (cerca de
-  25 falas, por exemplo uma entrevista de emprego) que libera o B2.
 - ✅ **B2, 30 cidades até Nova York:** 50 palavras por cidade + cerca de 15 frases e expressões
   idiomáticas ("break the ice", "call it a day") + um diálogo mais longo. Chefões viram conversas
   com opinião e argumento (reclamar de uma conta, negociar um aluguel).

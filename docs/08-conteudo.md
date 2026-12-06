@@ -77,8 +77,9 @@ ambiguidade.
    lista as cidades do B1 (`Manual.tsx`, seção "A rota") e `docs/` se algo mudar.
 8. Lotes de até 4 cidades por PR.
 
-**Estado atual:** A1 (12) e A2 (12) completos; B1 com as 22 primeiras (Costa Rica a San Francisco);
-próxima é Yosemite (`en:b1:23`). B2 ainda sem conteúdo (formato planejado: expressões e o jogo
+**Estado atual:** A1 (12) e A2 (12) completos; B1 completo (26, de Costa Rica a
+Vancouver, a fronteira; o chefão de Vancouver tem conversas mais longas, e a 3ª, com 25 falas,
+relembra o trecho inteiro). B2 ainda sem conteúdo (formato planejado: expressões e o jogo
 "Who am I?", estilo Perfil). As cidades do A1, do A2 e as 14 primeiras do B1 têm as frases extras
 em `examples/`; Santa Fe em diante já nascem com 3 frases no próprio card.
 
