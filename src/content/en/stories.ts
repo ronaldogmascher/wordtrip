@@ -306,4 +306,11 @@ export const STORIES: Record<string, CityStory> = {
       en: "Las Vegas means “the meadows” in Spanish: in the 19th century, it was a resting place with springs of water in the middle of the Mojave Desert. Today, the city celebrates tens of thousands of weddings every year, many in little chapels where an Elvis impersonator can lead the ceremony. And casinos have almost no clocks or windows, so nobody notices the hours go by.",
     },
   },
+  'en:b1:19': {
+    boss: { name: "Sargento Bill, o veterano da Marinha", icon: "🎖️", about: "Ele passou trinta anos nos navios da Marinha e hoje mostra a baía de San Diego aos turistas. Só deixa seguir viagem quem conversa com ele em inglês sobre navios, focas, baleias e a vida tranquila da cidade, sem enjoar no mar." },
+    curiosity: {
+      pt: "San Diego é considerada o lugar onde a Califórnia começou: em 1769, frades espanhóis fundaram ali a primeira das 21 missões do estado. Todo inverno, as baleias-cinzentas passam pela costa da cidade numa migração de mais de 15 mil quilômetros, ida e volta, entre o Alasca e o México. E as manhãs de maio e junho são tão nubladas que ganharam apelido: “May Gray” e “June Gloom”.",
+      en: "San Diego is known as the place where California began: in 1769, Spanish friars founded the first of the state’s 21 missions there. Every winter, gray whales pass the city’s coast on a migration of more than 15,000 kilometers, there and back, between Alaska and Mexico. And the mornings of May and June are so cloudy that they have nicknames: “May Gray” and “June Gloom”.",
+    },
+  },
 }

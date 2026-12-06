@@ -6,6 +6,7 @@ quando. PRs só de documentação não sobem a versão.
 
 | Versão | Data | PR | O que mudou |
 |---|---|---|---|
+| 1.39 | 06/12 | #125 | Cidade 43: San Diego (50 palavras, frases do dia a dia, 3 diálogos e o chefão Sargento Bill) |
 | 1.38 | 05/12 | #124 | Repositório muda para a organização `wordtrip-app`: endereço novo `wordtrip-app.github.io/wordtrip/` |
 | — | 05/12 | #123 | Histórico de versões (este arquivo) e próximos passos (`docs/10`) |
 | — | 05/12 | #122 | Manual técnico: `CLAUDE.md` enxuto e `docs/01–09` por área |

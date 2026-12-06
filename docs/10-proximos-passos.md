@@ -8,7 +8,7 @@ Legenda: ✅ **aprovado**, aguarda a ordem · 💭 **ideia**, ainda não decidid
 
 ## Rota principal (mapa)
 
-- ✅ **B1, cidades 19 a 26** (de San Diego, `en:b1:19`, até a fronteira do B1), em lotes de até 4
+- ✅ **B1, cidades 20 a 26** (de Los Angeles, `en:b1:20`, até a fronteira do B1), em lotes de até 4
   cidades por PR, no formato de `docs/08`. A fronteira do B1 tem chefão em conversa longa (cerca de
   25 falas, por exemplo uma entrevista de emprego) que libera o B2.
 - ✅ **B2, 30 cidades até Nova York:** 50 palavras por cidade + cerca de 15 frases e expressões
