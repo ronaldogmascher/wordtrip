@@ -313,4 +313,25 @@ export const STORIES: Record<string, CityStory> = {
       en: "San Diego is known as the place where California began: in 1769, Spanish friars founded the first of the state’s 21 missions there. Every winter, gray whales pass the city’s coast on a migration of more than 15,000 kilometers, there and back, between Alaska and Mexico. And the mornings of May and June are so cloudy that they have nicknames: “May Gray” and “June Gloom”.",
     },
   },
+  'en:b1:20': {
+    boss: { name: "Stella, a diretora de Hollywood", icon: "🎬", about: "Ela dirige filmes desde os 25 anos e já levou atores desconhecidos ao tapete vermelho. Só deixa seguir viagem quem conversa com ela em inglês sobre cinema, fama e o trânsito de Los Angeles, como um ator de verdade." },
+    curiosity: {
+      pt: "O famoso letreiro de Hollywood nasceu em 1923 como propaganda de um loteamento e dizia “HOLLYWOODLAND”; as quatro últimas letras saíram em 1949. Cada letra tem cerca de 14 metros de altura. E a Calçada da Fama, no Hollywood Boulevard, já tem mais de 2.700 estrelas com nomes de artistas.",
+      en: "The famous Hollywood sign was born in 1923 as an advertisement for new houses, and it said “HOLLYWOODLAND”; the last four letters came down in 1949. Each letter is about 14 meters tall. And the Walk of Fame, on Hollywood Boulevard, has more than 2,700 stars with the names of artists.",
+    },
+  },
+  'en:b1:21': {
+    boss: { name: "Walt, o poeta eremita", icon: "📜", about: "Ele mora sozinho há trinta anos numa cabana sem luz elétrica, no meio das sequoias, e escreve tudo à mão. Só deixa seguir viagem quem conversa com ele em inglês sobre a estrada, a floresta e o silêncio, sem olhar o celular." },
+    curiosity: {
+      pt: "O nome Big Sur vem do espanhol “el sur grande”, o grande sul, como os colonos de Monterey chamavam aquela costa selvagem. A estrada Highway 1 levou 18 anos para ser construída e só abriu em 1937; a famosa ponte Bixby Creek tem cerca de 80 metros de altura. Até hoje, deslizamentos de terra às vezes fecham a estrada por meses.",
+      en: "The name Big Sur comes from the Spanish “el sur grande”, the big south, as the settlers in Monterey called that wild coast. Highway 1 took 18 years to build and only opened in 1937; the famous Bixby Creek Bridge is about 80 meters high. Even today, landslides sometimes close the road for months.",
+    },
+  },
+  'en:b1:22': {
+    boss: { name: "Frankie, o condutor do bondinho", icon: "🚋", about: "Antes de conduzir o bondinho mais antigo da cidade, ele foi guia em Alcatraz por vinte anos. Só deixa seguir viagem quem conversa com ele em inglês sobre as ladeiras, a velha prisão e a San Francisco das startups, sem largar o poste na descida." },
+    curiosity: {
+      pt: "Os bondinhos de San Francisco começaram a rodar em 1873 e são puxados por um cabo de aço que corre debaixo da rua; hoje são um dos últimos sistemas desse tipo ainda funcionando no mundo. A ponte Golden Gate abriu em 1937, e a cor dela tem nome: “laranja internacional”. Já Alcatraz foi prisão federal de 1934 a 1963.",
+      en: "San Francisco’s cable cars started running in 1873, and they are pulled by a steel cable that moves under the street; today they are one of the last systems of this kind still working in the world. The Golden Gate Bridge opened in 1937, and its color has a name: “international orange”. Alcatraz was a federal prison from 1934 to 1963.",
+    },
+  },
 }
