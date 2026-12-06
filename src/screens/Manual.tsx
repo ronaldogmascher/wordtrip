@@ -36,7 +36,7 @@ export default function Manual() {
               </li>
             ))}
           </ol>
-          <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1 e A2 já estão completos, e o B1 já tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, Cancún, Tulum, a Cidade do México e Acapulco, no México, Houston e San Antonio, já no Texas, Nova Orleans, na Luisiana, Miami, Key West e Orlando, na Flórida, Nashville e Memphis, no Tennessee, Santa Fe, no Novo México, o Grand Canyon, no Arizona, Monument Valley, em Utah, Las Vegas, em Nevada, e San Diego, Los Angeles, Big Sur e San Francisco, na Califórnia; as palavras das outras cidades chegam aos poucos, nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
+          <p className="muted">O mapa já mostra a viagem inteira. Os trechos A1, A2 e B1 já estão completos. O B1 tem a Costa Rica (a cidade-piloto do formato novo), Tikal, na Guatemala, Cancún, Tulum, a Cidade do México e Acapulco, no México, Houston e San Antonio, já no Texas, Nova Orleans, na Luisiana, Miami, Key West e Orlando, na Flórida, Nashville e Memphis, no Tennessee, Santa Fe, no Novo México, o Grand Canyon, no Arizona, Monument Valley, em Utah, Las Vegas, em Nevada, San Diego, Los Angeles, Big Sur, San Francisco e Yosemite, na Califórnia, Portland, no Oregon, Seattle, em Washington, e Vancouver, no Canadá, a fronteira que fecha o B1. O trecho B2 chega nas próximas versões. Cada trecho abre e fecha ao tocar no título (a setinha ▾ mostra isso), e o trecho atual já começa aberto. Cada cidade tem a bandeira do país e um ícone próprio, que aparece no lugar do cadeado quando você chega nela.</p>
           <p>No mapa, cada cidade aparece fechada, só com o nome, o estado e o ponto turístico: toque para abrir. A cidade atual já vem aberta, e o mapa abre direto na altura dela, acompanhando a viagem. O áudio 🐢 Devagar fala em 50% da velocidade normal, e as horas com a.m. e p.m. são lidas sem a pausa dos pontos.</p>
         </details>
         <details>
@@ -55,7 +55,7 @@ export default function Manual() {
           <summary>🔄 Frases que mudam</summary>
           <p>Cada card tem pelo menos três frases, em situações diferentes. Cada vez que o card aparece (novo ou revisão), o app sorteia uma frase que você ainda não viu. Quando todas já foram vistas, começa uma nova rodada, sem repetir a última. Assim você aprende a palavra, e não a frase de cor. O chefão também sorteia a frase.</p>
           <p>As frases mostram a palavra em formas diferentes conforme a viagem avança: ele/ela com -s (she <em>runs</em>), plurais (two <em>churches</em>), depois o passado no fim do A1 e outros tempos verbais no A2. As opções erradas sempre vêm na mesma forma da resposta, para a escolha ser pela palavra certa.</p>
-          <p>Todas as cidades do A1 e do A2, e as 14 primeiras do B1 (até Memphis), têm três frases por card. As cidades novas já chegam com as três frases.</p>
+          <p>Todas as cidades do A1, do A2 e do B1 têm três frases por card. As cidades novas já chegam com as três frases.</p>
         </details>
         <details>
           <summary>🔢 A nota de cada card</summary>

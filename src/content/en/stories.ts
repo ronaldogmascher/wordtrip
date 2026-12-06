@@ -334,4 +334,32 @@ export const STORIES: Record<string, CityStory> = {
       en: "San Francisco’s cable cars started running in 1873, and they are pulled by a steel cable that moves under the street; today they are one of the last systems of this kind still working in the world. The Golden Gate Bridge opened in 1937, and its color has a name: “international orange”. Alcatraz was a federal prison from 1934 to 1963.",
     },
   },
+  'en:b1:23': {
+    boss: { name: "Rita, a escaladora do El Capitan", icon: "🧗", about: "Ela já subiu o El Capitan mais de trinta vezes e passa os invernos numa cabana na neve. Só deixa seguir viagem quem conversa com ela em inglês sobre escalada, ursos e o frio da montanha, sem olhar para baixo." },
+    curiosity: {
+      pt: "O El Capitan tem cerca de 900 metros de granito na vertical, e a primeira escalada, em 1958, levou 47 dias espalhados por mais de um ano. A Yosemite Falls cai 739 metros, uma das cachoeiras mais altas da América do Norte. E foi para proteger este vale e as sequoias gigantes que Abraham Lincoln assinou uma lei em 1864, a primeira do tipo nos Estados Unidos.",
+      en: "El Capitan is about 900 meters of vertical granite, and the first climb, in 1958, took 47 days over more than a year. Yosemite Falls drops 739 meters, one of the highest waterfalls in North America. And to protect this valley and the giant sequoias, Abraham Lincoln signed a law in 1864, the first of its kind in the United States.",
+    },
+  },
+  'en:b1:24': {
+    boss: { name: "June, a dona da livraria", icon: "📚", about: "Ela passa os dias entre estantes e cafés e conhece cada food truck da cidade. Só deixa seguir viagem quem conversa com ela em inglês sobre livros, café e bicicletas na garoa." },
+    curiosity: {
+      pt: "O nome da cidade foi decidido no cara ou coroa, em 1845: os dois fundadores queriam homenagear as suas cidades natais, Portland (no Maine) e Boston, e Portland ganhou. A Powell’s City of Books ocupa um quarteirão inteiro e tem cerca de um milhão de livros, novos e usados. E o International Rose Test Garden tem mais de 10 mil roseiras de mais de 600 tipos, por isso Portland é a City of Roses.",
+      en: "The city’s name was chosen with a coin toss in 1845: the two founders wanted to name it after their hometowns, Portland (in Maine) and Boston, and Portland won. Powell’s City of Books fills a whole city block and has about a million new and used books. And the International Rose Test Garden has more than 10,000 rose bushes of over 600 kinds, which is why Portland is the City of Roses.",
+    },
+  },
+  'en:b1:25': {
+    boss: { name: "Ray, o peixeiro do mercado", icon: "🐟", about: "Ele arremessa salmões no mercado há vinte anos e nunca deixou um cair. Só deixa seguir viagem quem conversa com ele em inglês sobre peixe, chuva, música e o caminho até o Canadá." },
+    curiosity: {
+      pt: "O Pike Place Market abriu em 1907 e é um dos mercados públicos mais antigos dos Estados Unidos ainda funcionando; lá os peixeiros jogam os peixes por cima do balcão para os clientes verem. O Space Needle, de 184 metros, foi construído para a Feira Mundial de 1962. E apesar da fama de chuvosa, Seattle tem menos chuva por ano que Nova York: o que ela tem é muito dia nublado e garoa.",
+      en: "Pike Place Market opened in 1907 and is one of the oldest public markets in the United States that still works today; there, the fishmongers throw fish over the counter for the customers to see. The 184-meter Space Needle was built for the 1962 World’s Fair. And even with its rainy fame, Seattle gets less rain per year than New York: what it has is lots of cloudy days and drizzle.",
+    },
+  },
+  'en:b1:26': {
+    boss: { name: "Agente Claire, da fronteira canadense", icon: "🍁", about: "Ela confere passaportes na fronteira há quinze anos, sempre séria e sempre educada. Só deixa entrar no Canadá, e fechar o trecho B1, quem conversa com ela em inglês sobre documentos, a vida canadense e a viagem inteira desde a Costa Rica." },
+    curiosity: {
+      pt: "O Stanley Park é maior que o Central Park de Nova York, e o calçadão em volta dele tem uns 9 quilômetros. Em 2010, Vancouver recebeu as Olimpíadas de Inverno, e o Canadá ganhou o ouro no hóquei masculino e no feminino. E a moeda de um dólar canadense tem um mergulhão (loon, em inglês), por isso o povo a chama de loonie.",
+      en: "Stanley Park is bigger than New York’s Central Park, and the seawall around it is about 9 kilometers long. In 2010, Vancouver hosted the Winter Olympics, and Canada won gold in both men’s and women’s hockey. And the Canadian one-dollar coin has a loon on it, so people call it the loonie.",
+    },
+  },
 }
