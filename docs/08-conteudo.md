@@ -73,8 +73,8 @@ ambiguidade.
 6. Verbos novos: forma em `verbForms.ts`. Sinônimos/antônimos que não são lemas: tradução em
    `synonymPt.ts`. Depois rode `build-word-ipa.mjs` para o IPA deles (precisa do arquivo do CMU;
    instruções no topo do script).
-7. Rode `npm test` (o `content.test.ts` confere quase tudo) e atualize o texto do manual do app que
-   lista as cidades do B1 (`Manual.tsx`, seção "A rota") e `docs/` se algo mudar.
+7. Rode `npm test` (o `content.test.ts` confere quase tudo) e confira as cidades por extenso de
+   `content/legs.ts` (o manual do app mostra essa lista no tópico "A rota") e `docs/` se algo mudar.
 8. Lotes de até 4 cidades por PR.
 
 **Estado atual:** A1 (12) e A2 (12) completos; B1 completo (26, de Costa Rica a
@@ -90,8 +90,8 @@ em `examples/`; Santa Fe em diante já nascem com 3 frases no próprio card.
    linha em PT), `souvenir` (ímã: ícone e nome), `boss` (mini chefão: ícone, nome, descrição) e
    **30 sentidos** feitos com `word(...)` de `packs/helpers.ts` (nível A2, uma frase por palavra).
 2. Acrescente em `packs/index.ts`. A tela ordena por nome dentro da prateleira.
-3. Tire o tema de `COMING_SOON` em `game/shop.ts`, se estava lá; atualize a lista de pacotes do
-   manual do app.
+3. Tire o tema de `COMING_SOON` em `game/shop.ts`, se estava lá; se for o primeiro pacote de uma
+   prateleira, atualize o tópico "Lojinha do posto" em `src/manual/topics.ts`.
 4. Ids de sentido do pacote não podem repetir os da rota (o teste confere).
 
 Ditado temático: entrada nova em `dictationPacks` (`dictation/packs.ts`), id `en:dict:<slug>`, 20

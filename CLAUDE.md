@@ -60,7 +60,7 @@ nova, basta ler as primeiras linhas da tabela.
 
 1. **Mudou uma regra, tela, tabela ou conteúdo?** Atualize o arquivo de `docs/` correspondente no
    mesmo PR. O manual descreve só o estado atual; o histórico vai para o `CHANGELOG.md`.
-2. Atualize também o **manual do app** (`src/screens/Manual.tsx`) quando a regra aparece para o
+2. Atualize também o **manual do app** (`src/manual/topics.ts`) quando a regra aparece para o
    usuário, e os textos de ajuda (ⓘ) da tela.
 3. Suba a versão em `src/version.ts` (minor +1 por rodada que chega ao celular) e acrescente
    **uma linha curta** no topo da tabela do `CHANGELOG.md` (versão, data, PR, o que mudou). PR só

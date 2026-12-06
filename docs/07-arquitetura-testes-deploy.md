@@ -32,7 +32,7 @@ rodar à mão quando entrarem verbos ou sinônimos novos).
   `recordPractice`, `attempts.ts`).
 - **Telas leem com `useLiveQuery`** (dexie-react-hooks), então tudo se atualiza sozinho.
 - **Constantes de regra com nome** no topo de cada módulo (`BOSS_PASS_SHARE`, `KM_SCALE`, `HOTEL`,
-  `SHELVES`…). O manual do app (`Manual.tsx`) importa essas constantes para não divergir.
+  `SHELVES`…). O manual do app (`src/manual/topics.ts`) importa essas constantes para não divergir.
 - Transações Dexie para gravações que mexem em mais de uma tabela. Cuidado: `markExerciseDone`
   roda fora da transação da prova (`Dexie.ignoreTransaction`), senão a gravação falha.
 - Nada de bibliotecas novas sem necessidade; nada que exija servidor.
@@ -81,4 +81,4 @@ rodar à mão quando entrarem verbos ou sinônimos novos).
 - O dono faz o merge dos PRs e testa no celular. Um PR por assunto; conteúdo de cidades em lotes
   (até 4 cidades por PR). Não começar a próxima etapa sem pedido explícito.
 - PRs empilhados: depois que o anterior entra, troque a base para `main` antes do merge.
-- Todo PR que muda regra atualiza `docs/` e, se for visível, `Manual.tsx` (ver `CLAUDE.md`).
+- Todo PR que muda regra atualiza `docs/` e, se for visível, o manual do app (`src/manual/topics.ts`) (ver `CLAUDE.md`).

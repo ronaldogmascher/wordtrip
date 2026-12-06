@@ -6,6 +6,7 @@ quando. PRs só de documentação não sobem a versão.
 
 | Versão | Data | PR | O que mudou |
 |---|---|---|---|
+| 1.43 | 06/12 | #129 | 📘 Manual reorganizado: 7 grupos retráteis com tópicos curtos em bullets, tudo fechado ao entrar, e busca no topo |
 | 1.42 | 06/12 | #128 | 🔁 Revisões na Autoescola (filtros de nível, semáforo e tema; sorteio ou mais fracos); aviso quando a cidade de partida já é um destino da rota |
 | 1.41 | 06/12 | #127 | Cidades 47 a 50: Yosemite, Portland, Seattle e Vancouver (fronteira): B1 completo |
 | 1.40 | 06/12 | #126 | Cidades 44 a 46: Los Angeles, Big Sur e San Francisco (50 palavras, frases do dia a dia, 3 diálogos e chefão cada) |
