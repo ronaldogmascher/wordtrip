@@ -10,7 +10,7 @@ import { DEFAULT_HOME, routeCities } from './route.ts'
 /** 'start' = from day one; 'license' = after the CNH exam; otherwise the phase whose boss opens it. */
 export type Milestone = 'start' | 'license' | string
 
-export type FeatureId = 'numbers' | 'directions' | 'ipa' | 'grammar' | 'dictation' | 'workshop' | 'shop' | 'caravan' | 'sync' | 'export' | 'hotel' | 'radio'
+export type FeatureId = 'numbers' | 'directions' | 'ipa' | 'grammar' | 'dictation' | 'workshop' | 'shop' | 'caravan' | 'sync' | 'export' | 'hotel' | 'radio' | 'reviews'
 
 export interface Feature {
   id: FeatureId
@@ -38,6 +38,7 @@ export const FEATURES: Feature[] = [
   { id: 'shop', icon: '🏪', name: 'Parada no posto', about: 'A lojinha: gaste o combustível em pacotes de palavras, ditados temáticos e estepes.', to: '/loja', visible: 'start', opens: 'start' },
   { id: 'hotel', icon: '🏨', name: 'Hotel', about: 'Dias de descanso ganhos com a constância: reserve e a sequência continua sem estudar.', to: '/hotel', visible: 'license', opens: 'en:a1:06' },
   { id: 'radio', icon: '📻', name: 'Rádio', about: 'Aprenda com as músicas que você gosta: cole a letra e treine as palavras dela. Em construção.', to: '/radio', visible: 'en:a1:06', opens: 'en:a1:12' },
+  { id: 'reviews', icon: '🔁', name: 'Revisões', about: 'Treino sob medida com os cards da rota que você já viu: filtre por nível, cor do semáforo e tema, e escolha quantos.', to: '/revisoes', visible: 'license', opens: 'en:a1:12' },
   { id: 'export', icon: '📤', name: 'Exportar para Excel e SQL', about: 'Os seus dados de estudo em planilha ou banco de dados, para analisar do seu jeito.', to: '/ajustes', visible: 'en:a1:01', opens: 'en:a1:07' },
 ]
 

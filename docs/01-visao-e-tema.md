@@ -41,7 +41,10 @@ O aluno é um viajante que dirige um motorhome da sua cidade até Nova York.
 | 3 | B1 | América Central, México, EUA (Costa Rica a Vancouver) | 26 | ~2.500 |
 | 4 | B2 | Canadá, Alasca e Nova York (Anchorage ao Empire State) | 30 | ~4.000 |
 
-- A cidade 1 é a cidade do próprio aluno (nome escolhido no cadastro; padrão "Sua cidade").
+- A cidade 1 é a cidade do próprio aluno (nome escolhido no cadastro; padrão "Sua cidade"). Não
+  pode ser um destino da rota: no cadastro e em Ajustes, digitar uma das 80 cidades (sem ligar
+  para acento, maiúscula ou "- SP") mostra um aviso sugerindo um bairro dela ou outra cidade; o
+  cadastro não segue e Ajustes não salva o nome repetido (`game/homeCity.ts`).
 - Cada cidade tem um **chefão**: um personagem local fictício, com nome, ícone e uma descrição, e
   uma **curiosidade** sobre o lugar em português e inglês (`src/content/en/stories.ts`).
 - Vencer o chefão dá o **cartão-postal** da cidade, a **recompensa pessoal** que o aluno definiu

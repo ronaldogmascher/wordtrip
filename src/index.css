@@ -768,3 +768,14 @@ details.shelf > summary h2 { display: inline; }
 .conversion-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; }
 .conversion-table th, .conversion-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
 .conversion-table th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+
+/* Revisões: filter cards with an on/off switch beside the title */
+.filter-head { display: flex; align-items: center; gap: 10px; }
+.filter-title { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+.filter-title h2 { margin: 0; font-size: 1.05rem; }
+.filter-fold .chips { margin-top: 12px; }
+.filter-switch input { appearance: none; width: 44px; height: 26px; border-radius: 999px; background: var(--border); position: relative; cursor: pointer; transition: background 0.2s; margin: 0; }
+.filter-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: transform 0.2s; }
+.filter-switch input:checked { background: var(--primary); }
+.filter-switch input:checked::after { transform: translateX(18px); }
+.filter-off .chips { opacity: 0.6; }

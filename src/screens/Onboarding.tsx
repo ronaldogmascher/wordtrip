@@ -7,6 +7,8 @@ import { GoalSlider, POMODORO_PITCH, PomodoroFields } from '../components/Pomodo
 import { CHARACTERS, PETS } from '../game/traveler.ts'
 import { LEVELS, STARTS_AS_BEGINNER } from '../school/levels.ts'
 import { dailySplit } from '../study/session.ts'
+import HomeCityWarning from '../components/HomeCityWarning.tsx'
+import { routeDestination } from '../game/homeCity.ts'
 
 // First launch: who is traveling. Everything can be changed later in Ajustes.
 
@@ -87,8 +89,9 @@ export default function Onboarding() {
             De qual cidade você parte?
             <input value={homeCity} onChange={(e) => setHomeCity(e.target.value)} placeholder="Ex.: Santo André" />
           </label>
+          <HomeCityWarning name={homeCity} />
           <p className="muted">É a primeira parada da viagem. Depois a rota segue por São Paulo, Rio de Janeiro e outras cidades até Nova York.</p>
-          <button className="button primary" disabled={!name.trim()} onClick={() => setStep(2)}>Continuar</button>
+          <button className="button primary" disabled={!name.trim() || !!routeDestination(homeCity)} onClick={() => setStep(2)}>Continuar</button>
         </div>
       )}
       {step === 2 && (

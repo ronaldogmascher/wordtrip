@@ -9,6 +9,7 @@ import { unlockedPhaseIds } from '../game/progress.ts'
 import { newStudyCard, retrievability } from './scheduler.ts'
 import { formSlot, inSlot } from './examples.ts'
 import { cardKmKind } from '../game/km.ts'
+import { matchesFilters, pickRound, routeCandidates, type RoundRequest } from './customRound.ts'
 import { kmNow } from '../game/kmStore.ts'
 
 /** Share of the daily goal that goes to reviews (rounded down); the rest is new words. */
@@ -137,7 +138,7 @@ export async function dayPlan(now: Date): Promise<DayPlan> {
   return { reviewsDue: reviews.length, reviewsPlanned, newToday, newRoom, newRemaining, recovery, estimatedMinutes }
 }
 
-export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack' | 'revisit' | 'workshop'
+export type SessionKind = 'mixed' | 'reviews' | 'new' | 'detour' | 'city' | 'pack' | 'revisit' | 'workshop' | 'custom'
 
 /** New words a shop-pack session brings at most (they also count toward the daily limit). */
 export const PACK_NEW_PER_SESSION = 10
@@ -207,6 +208,16 @@ async function buildRevisitQueue(phaseId: string | undefined, now: Date): Promis
 }
 
 /**
+ * "Revisões" in the Autoescola: route cards already answered that pass the traveler's filters,
+ * picked at random (or the weakest first) and shuffled. Answers count like any review.
+ */
+async function buildCustomQueue(request: RoundRequest | undefined, now: Date): Promise<QueueItem[]> {
+  if (!request) return []
+  const pool = routeCandidates(await db.cards.toArray()).filter((c) => matchesFilters(c, request.filters))
+  return pickRound(pool, request.size, request.weakestFirst, now).map(({ card, sense }) => ({ card, sense, isNew: false }))
+}
+
+/**
  * "Treinar estas palavras" in the Oficina: the words in it now, as ordinary cards, due or not.
  * Answers count like any review (km, traffic light, next review by FSRS).
  */
@@ -266,7 +277,8 @@ function shuffled<T>(items: T[]): T[] {
 }
 
 /** Builds the queue for a session. Cards for new senses are created only when answered. */
-export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string, packId?: string): Promise<QueueItem[]> {
+export async function buildQueue(kind: SessionKind, now: Date, detourId?: number, phaseId?: string, packId?: string, round?: RoundRequest): Promise<QueueItem[]> {
+  if (kind === 'custom') return buildCustomQueue(round, now)
   if (kind === 'detour') return detourId === undefined ? [] : buildDetourQueue(detourId, now)
   if (kind === 'city') return buildCityQueue(phaseId, now)
   if (kind === 'revisit') return buildRevisitQueue(phaseId, now)
