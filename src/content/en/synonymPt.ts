@@ -681,4 +681,5 @@ export const SYNONYM_PT: Record<string, string> = {
   "dancer": "dançarina, dançarino",
   "chances": "chances",
   "porter": "carregador",
+  "spacious": "espaçoso",
 }
