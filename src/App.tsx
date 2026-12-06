@@ -16,6 +16,7 @@ import Revisit from './screens/Revisit.tsx'
 import Onboarding from './screens/Onboarding.tsx'
 import CardView from './screens/CardView.tsx'
 import Favorites from './screens/Favorites.tsx'
+import Reviews from './screens/Reviews.tsx'
 import Dictionary from './screens/Dictionary.tsx'
 import DetourNew from './screens/DetourNew.tsx'
 import DetourView from './screens/DetourView.tsx'
@@ -115,6 +116,7 @@ export default function App() {
           <Route path="/oficina/rival" element={<FeatureGate id="workshop"><Rival /></FeatureGate>} />
           <Route path="/ditado" element={<Dictation />} />
           <Route path="/favoritos" element={<Favorites />} />
+          <Route path="/revisoes" element={<FeatureGate id="reviews"><Reviews /></FeatureGate>} />
           <Route path="/card/:id" element={<CardView />} />
           <Route path="/hotel" element={<FeatureGate id="hotel"><Hotel /></FeatureGate>} />
           <Route path="/radio" element={<FeatureGate id="radio"><Radio /></FeatureGate>} />

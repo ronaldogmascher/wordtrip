@@ -17,6 +17,7 @@ import { timeUntil } from '../study/when.ts'
 import { BANDS, finalScore, toRating } from '../study/scoring.ts'
 import { formSlot, nextSeen, pickExample } from '../study/examples.ts'
 import { formIpa } from '../content/pronounce.ts'
+import { parseRoundQuery } from '../study/customRound.ts'
 import { buildQueue, distractors, saveAnswer, type QueueItem, type SessionKind } from '../study/session.ts'
 import { canSpeak, speak, speakAll, secondIcon, secondLabel } from '../study/speech.ts'
 import { filled, rightCount, yourTurns, type TurnResult } from '../study/dialogue.ts'
@@ -54,10 +55,13 @@ export default function Study() {
   const phaseId = params.get('cidade') ?? undefined
   const packSlug = params.get('pacote')
   const packId = packSlug ? `en:pack:${packSlug}` : undefined
+  // "Revisões": the filters travel in the URL; the cards are drawn again on every start.
+  const roundKey = kind === 'custom' ? params.toString() : ''
   // A shop pack's session goes back to the pack's page.
   const back = packSlug ? { to: `/loja/${packSlug}`, label: 'Voltar ao pacote' }
     : kind === 'revisit' && phaseId ? { to: `/revisitar/${phaseId}`, label: 'Voltar à cidade' }
     : kind === 'workshop' ? { to: '/oficina', label: 'Voltar à Oficina' }
+    : kind === 'custom' ? { to: '/revisoes', label: 'Voltar às Revisões' }
     : { to: '/', label: 'Voltar ao início' }
   const [queue, setQueue] = useState<QueueItem[] | null>(null)
   const [index, setIndex] = useState(0)
@@ -68,7 +72,8 @@ export default function Study() {
 
   useEffect(() => {
     // From the last cities of A2 on, the daily session also brings a few dictations.
-    void buildQueue(kind, new Date(), detourId, phaseId, packId)
+    const round = roundKey ? parseRoundQuery(new URLSearchParams(roundKey)) : undefined
+    void buildQueue(kind, new Date(), detourId, phaseId, packId, round)
       .then((q) => (kind === 'mixed' ? insertDictations(q) : q))
       .then(setQueue)
     void getSettings().then((s) => {
@@ -76,7 +81,7 @@ export default function Study() {
       setSoundEffects(s.soundEffects)
       setBeginnerMode(s.beginnerMode)
     })
-  }, [kind, detourId, phaseId, packId])
+  }, [kind, detourId, phaseId, packId, roundKey])
 
   const done = queue !== null && index >= queue.length
   // Finishing the daily session (or finding nothing left for today) makes the day count for the streak.

@@ -111,6 +111,7 @@ que a tela mostra.
 | `new` · Só novas | novas dentro da meta (desligado no modo recuperação) |
 | `pack` · pacote da lojinha | revisões do pacote + até 10 novas dentro do limite do dia; a **1ª sessão** do pacote sempre traz uma **degustação de 10** mesmo com o limite estourado |
 | `revisit` · Revisitar a cidade | até 20 palavras já estudadas da cidade, as de maior risco primeiro (vencidas ou não), valendo como revisão |
+| `custom` · 🔁 Revisões (Autoescola) | cards da rota já respondidos que passam nos filtros (nível, semáforo, tema), 10 a 50, sorteados e embaralhados a cada vez (ou os de maior risco primeiro, embaralhados), valendo como revisão; filtros na URL (`nivel`, `cor`, `tema`, `n`, `fracos`) |
 | `workshop` · Treinar as palavras da Oficina | as palavras que estão na Oficina, valendo como revisão |
 | `detour` · Desvio | revisões do desvio + até 10 novas, fora do limite diário |
 | `city` · só no modo desenvolvedor | até 10 novas de uma cidade, mesmo trancada |

@@ -103,6 +103,7 @@ ela); senão, o chefão da cidade indicada.
 | 🏨 Hotel | CNH | chefão dos Lençóis (cidade 6) |
 | 📤 Exportar para Excel e SQL | chefão da cidade 1 | chefão de Noronha (cidade 7) |
 | 📻 Rádio (em construção) | chefão dos Lençóis | chefão de Foz (fronteira A1) |
+| 🔁 Revisões | CNH | chefão de Foz (fronteira A1) |
 
 Telas de peças fechadas mostram um cartão "abre ao …" (`FeatureGate`). A Garagem lista as peças na
 ordem em que abrem. O **modo desenvolvedor** abre tudo.

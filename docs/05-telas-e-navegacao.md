@@ -25,6 +25,7 @@ confirmação (`mayLeave`).
 | `/numeros`, `/direcoes`, `/ipa`, `/gramatica`, `/gramatica/livre`, `/ditado` | trilhas | |
 | `/oficina`, `/oficina/rival` | Workshop, Rival | peça `workshop` |
 | `/favoritos`, `/card/:id` | Favorites, CardView | card só para consulta |
+| `/revisoes` | Reviews | 🔁 Revisões: treino com filtros (abre no chefão de Foz) |
 | `/hotel`, `/radio` | Hotel, Radio | peças |
 | `/autoescola`, `/nivelamento` | School, Placement | |
 | `/manual`, `/dicas` | Manual, Tips | manual do app e "Como estudar melhor" |
@@ -34,7 +35,7 @@ Telas de peça usam `FeatureGate`: enquanto a peça está fechada, mostram o que
 ## Cadastro (`Onboarding`)
 
 Passos: apresentação (com "☁️ Já viajo em outro aparelho: trazer do Google Drive") → nome e cidade
-de partida → nível de inglês (5 opções, cada uma explica onde a viagem começa) e sotaque → quem
+de partida (não pode ser um destino da rota: aviso e botão bloqueado, ver docs/01) → nível de inglês (5 opções, cada uma explica onde a viagem começa) e sotaque → quem
 dirige (🧔/👩) → pet (🐶/🐱/sem pet, com nome) → nome do motorhome → cards por dia (10–100) e
 minutos por dia (com explicação do pomodoro acima de 30 min). Níveis do zero, pré e iniciante ligam
 o modo iniciante. Depois do cadastro aparece "Como estudar melhor" (`/dicas`).
@@ -51,7 +52,7 @@ o modo iniciante. Depois do cadastro aparece "Como estudar melhor" (`/dicas`).
    X de Y min · Z km"), botões **Sessão do dia**, Só revisão, Só novas.
 7. **🚗 Autoescola**: botão das aulas e da CNH e a **Prática livre** em grade de 2 colunas:
    Números | Direções, Gramática | IPA, Hotel | Ditado, Rádio | Garagem, Oficina | Lojinha,
-   Favoritos. Embaixo, "N de 12 peças · Próxima: …".
+   Favoritos | 🔁 Revisões. Embaixo, "N de 13 peças · Próxima: …".
 8. Prova de nivelamento (intermediário/avançado, enquanto houver tentativa).
 9. Cartão de sincronização (quando o login do Google expirou) e dica de instalar o app.
 10. "Hora de renovar o seguro do motorhome" (backup vencido).

@@ -135,6 +135,19 @@ Trilha em 4 grupos, cada um com sua cadeia de desafios (o 1º de cada grupo aber
   palavra; 70% → **75 ⛽** e conquista no Mural. Mesmas palavras até vencer; depois volta com outras
   10 (`schoolLessons` `rival:N`).
 
+## 🔁 Revisões (`/revisoes`, `study/customRound.ts`)
+
+- Treino sob medida na Autoescola; abre no chefão de Foz do Iguaçu (fim do A1). Só **cards da rota
+  já respondidos** (com cor); pacotes da lojinha, Diário de bordo e trilhas ficam de fora (as
+  trilhas já têm treino livre próprio).
+- 3 filtros retráteis, cada um com chave liga/desliga (desligado ou sem escolha = vale tudo;
+  fechado, mostra o resumo ao lado do título): **nível** (trechos com cards vistos), **semáforo**
+  (🔴🟡🟢) e **tema** (`TOPIC_PT`). Cada opção mostra quantos cards passam com os outros filtros.
+- Quantidade de 10 a 50 (padrão 20, `RoundSize`). Os cards são **sorteados ao começar** e vêm
+  embaralhados: os mesmos filtros nunca repetem a ordem. **🎯 Priorizar os mais fracos** (desligado
+  por padrão) pega os de menor retrievability do FSRS entre os filtrados e também embaralha.
+- Vale como revisão (FSRS, semáforo, km), como o Revisitar a cidade.
+
 ## ⭐ Favoritos (`src/favorites/`)
 
 - ☆ no card depois de responder e nos cards do Dicionário marca o **sentido** (`favorites`).

@@ -19,6 +19,8 @@ import { useTripState } from '../game/useTrip.ts'
 import { getSyncState } from '../sync/sync.ts'
 import { dailySplit } from '../study/session.ts'
 import { recordingFiles, recordingsZip, zipFileName } from '../recordings/export.ts'
+import HomeCityWarning from '../components/HomeCityWarning.tsx'
+import { routeDestination } from '../game/homeCity.ts'
 
 const MIN_CARDS_PER_DAY = 10
 const MAX_CARDS_PER_DAY = 100
@@ -257,6 +259,23 @@ function ExportBlock() {
   )
 }
 
+/** The starting city: a city that is already a stop of the trip is not saved (the old one stays). */
+function HomeCityField({ saved, onSave }: { saved: string; onSave: (name: string) => void }) {
+  const [value, setValue] = useState(saved)
+  return (
+    <>
+      <label className="field">
+        Cidade de partida
+        <input value={value} placeholder="Sua cidade" onChange={(e) => {
+          setValue(e.target.value)
+          if (!routeDestination(e.target.value)) onSave(e.target.value)
+        }} />
+      </label>
+      <HomeCityWarning name={value} />
+    </>
+  )
+}
+
 /** The traveler set up on first launch: name, character, pet and the motorhome's name. */
 function TravelerCard() {
   const profile = useLiveQuery(() => db.profile.get('me'))
@@ -268,10 +287,7 @@ function TravelerCard() {
         Seu nome
         <input value={profile.name} onChange={(e) => update({ name: e.target.value })} />
       </label>
-      <label className="field">
-        Cidade de partida
-        <input value={profile.homeCity ?? ''} onChange={(e) => update({ homeCity: e.target.value })} placeholder="Sua cidade" />
-      </label>
+      <HomeCityField saved={profile.homeCity ?? ''} onSave={(homeCity) => update({ homeCity })} />
       <label className="field">
         Nome do motorhome
         <input value={profile.motorhomeName} onChange={(e) => update({ motorhomeName: e.target.value })} />
