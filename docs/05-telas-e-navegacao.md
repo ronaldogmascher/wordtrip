@@ -92,6 +92,19 @@ fim, a versão do app: tocar 5 vezes liga o **modo desenvolvedor** (`src/dev.ts`
 navegador): abre todas as cidades, peças e trilhas, mostra botões de teste por cidade e compra de
 graça.
 
+## Manual (`Manual`)
+
+- Texto em `src/manual/topics.ts`: grupos (🗺️ A viagem, 🃏 Os cards, 🔥 Constância, 🚗 Autoescola,
+  ⛽ Km, combustível e lojinha, 📊 Progresso e amigos, ⚙️ Ajustes), cada um com tópicos curtos em
+  bullets. O grupo Ajustes segue a ordem dos blocos da tela de Ajustes.
+- Explica só como o app funciona hoje: nada de histórico nem "mudou na versão X".
+- Ao entrar, tudo fechado (inclusive 📌 Em resumo), com a frase "Toque num assunto para abrir, ou
+  busque uma palavra".
+- Busca no topo (`src/manual/search.ts`): sem diferenciar acento nem maiúscula, todas as palavras
+  digitadas precisam aparecer no tópico. Cada resultado mostra o caminho (Grupo › Tópico) e um
+  trecho; o toque abre o grupo e o tópico e rola até ele.
+- Os números das regras vêm das constantes do código (`BOSS_PASS_SHARE`, `KM_SCALE`…).
+
 ## Padrão visual
 
 - Coluna única, até 640 px, cartões (`.card`) arredondados com borda; espaço padrão de 16 px entre
