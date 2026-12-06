@@ -40,7 +40,7 @@ As funções de `src/game/` são puras (sem banco) e testadas.
 - **Prova do chefão (A1 e A2):** 20 perguntas escritas (fronteira: **50**, com palavras do trecho
   inteiro), só com palavras já estudadas, cada uma com uma frase sorteada, sem tradução e sem dica.
 - **Chefão do B1 em diante:** uma **conversa** com o personagem, sorteada entre 2 ou mais
-  (`bossTalks`), com 8+ falas do viajante. Falas de escolher e lacunas para digitar; lacuna cuja
+  (`bossTalks`), com 8+ falas do viajante (no B2, 10+ e com opinião e argumento). Falas de escolher e lacunas para digitar; lacuna cuja
   palavra ainda não tem card vira de escolher (`choiceForUnstudied`).
 - **Vence com 70%** (`passMark` = arredondado para cima). Placar escondido durante a prova.
 - **Tentativas:** depois da 1ª derrota de uma rodada, revanche na hora; depois de **2 derrotas

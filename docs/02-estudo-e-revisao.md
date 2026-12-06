@@ -124,13 +124,14 @@ para aumentar os cards por dia sem exagerar).
 
 - **Frase do dia a dia** (`kind: 'phrase'`): a expressão inteira é o que se aprende; a lacuna é uma
   palavra dela, com 3 opções erradas próprias. Aparecem nas 3 últimas cidades do A2 (fora do
-  chefão e do progresso da cidade) e em todas as cidades do B1 (≥ 8, cerca de 10 por cidade).
+  chefão e do progresso da cidade), em todas as cidades do B1 (≥ 8, cerca de 10 por cidade) e,
+  no B2, como expressões idiomáticas (≥ 12, cerca de 15 por cidade).
 - **Mini-diálogo** (`kind: 'dialogue'`): uma cena curta é **um card só**. O outro personagem fala;
   nas falas do viajante 🧳 ou se escolhe a palavra da lacuna, ou a fala mais natural entre 3 com
   erros típicos de brasileiro. Começa de escolher; depois de alguns acertos, as lacunas passam a
   ser digitadas (aceitando todas as respostas cadastradas), exceto as marcadas `choiceOnly`.
   Conta como certa só com todas as falas certas (typo vale). No fim, 🔊 ouve a conversa inteira.
-  Do B1 em diante, 2 a 3 por cidade, estudados depois das frases.
+  No B1, 2 a 3 por cidade, estudados depois das frases; no B2, um diálogo mais longo por cidade.
 
 ## Áudio e voz
 

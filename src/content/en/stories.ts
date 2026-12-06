@@ -362,4 +362,32 @@ export const STORIES: Record<string, CityStory> = {
       en: "Stanley Park is bigger than New York’s Central Park, and the seawall around it is about 9 kilometers long. In 2010, Vancouver hosted the Winter Olympics, and Canada won gold in both men’s and women’s hockey. And the Canadian one-dollar coin has a loon on it, so people call it the loonie.",
     },
   },
+  'en:b2:01': {
+    boss: { name: "Dale, o gerente durão do aeroporto", icon: "🧾", about: "Ele cuida da locadora de carros e do portão de embarque e conhece cada regra de cada contrato. No B2, o chefão não faz prova: você precisa argumentar em inglês, com educação e firmeza, para não pagar o que não deve." },
+    curiosity: {
+      pt: "O Lago Hood, em Anchorage, é a base de hidroaviões mais movimentada do mundo. Em 1964, a cidade sofreu o terremoto de magnitude 9,2, o mais forte da história dos Estados Unidos. E é daqui que sai, todo mês de março, a largada cerimonial da Iditarod, a famosa corrida de trenós puxados por cães.",
+      en: "Lake Hood, in Anchorage, is the busiest floatplane base in the world. In 1964, the city was hit by a magnitude 9.2 earthquake, the strongest in United States history. And every March, the ceremonial start of the Iditarod, the famous sled dog race, happens right here.",
+    },
+  },
+  'en:b2:02': {
+    boss: { name: "Hank, o guia de montanha teimoso", icon: "🏔️", about: "Ele já subiu o Denali doze vezes e acha que sabe tudo, do tempo ao futuro do parque. Para seguir viagem, você precisa discordar dele em inglês, com bons argumentos e sem perder a educação." },
+    curiosity: {
+      pt: "Com 6.190 metros, o Denali é a montanha mais alta da América do Norte, e o nome quer dizer “a alta” na língua de um povo atabascano da região. O parque é maior que o estado de New Hampshire e tem uma única estrada, de cerca de 150 quilômetros, onde carros particulares quase não entram. E só mais ou menos metade dos alpinistas que tentam chegar ao cume consegue.",
+      en: "At 6,190 meters, Denali is the highest mountain in North America, and its name means “the high one” in the language of an Athabascan people of the region. The park is bigger than the state of New Hampshire and has a single road, about 150 kilometers long, where private cars are mostly not allowed. And only about half of the climbers who try to reach the summit make it.",
+    },
+  },
+  'en:b2:03': {
+    boss: { name: "Rick, o dono da agência de passeios", icon: "🚢", about: "Ele vende passeios para os turistas dos navios e quer cada vez mais navios na cidade. Para seguir viagem, você precisa debater com ele em inglês, numa reunião da cidade e no balcão da agência, até chegar a um acordo." },
+    curiosity: {
+      pt: "Juneau é a capital do Alasca desde 1906, e não há estrada que a ligue ao resto do país: tudo chega de barco ou de avião. A Geleira Mendenhall fica a uns vinte minutos do centro. E em 2023 a cidade, de cerca de 32 mil moradores, recebeu mais de 1,6 milhão de passageiros de cruzeiro, o que levou a um grande debate sobre limites.",
+      en: "Juneau has been the capital of Alaska since 1906, and no road connects it to the rest of the country: everything arrives by boat or plane. The Mendenhall Glacier is about twenty minutes from downtown. And in 2023 the city, home to about 32,000 people, received more than 1.6 million cruise passengers, which started a big debate about limits.",
+    },
+  },
+  'en:b2:04': {
+    boss: { name: "Marge, a dona das cabanas", icon: "🪵", about: "Ela aluga cabanas de troncos à beira de um lago há quarenta invernos e é famosa por nunca baixar o preço. Só deixa seguir viagem quem negocia com ela em inglês e defende o próprio conforto sem perder a educação." },
+    curiosity: {
+      pt: "Em 1896, encontraram ouro num riacho perto do rio Klondike, e dezenas de milhares de pessoas partiram para o norte. Dawson chegou a ter cerca de 30 mil moradores e depois encolheu para poucas centenas quando o ouro acabou. Hoje o Yukon inteiro tem cerca de 45 mil habitantes, a maioria em Whitehorse, e a aurora boreal aparece no céu do fim de agosto até abril.",
+      en: "In 1896, gold was found in a creek near the Klondike River, and tens of thousands of people headed north. Dawson grew to about 30,000 people and then shrank to a few hundred when the gold ran out. Today the whole Yukon has about 45,000 people, most of them in Whitehorse, and the northern lights fill the sky from late August to April.",
+    },
+  },
 }

@@ -76,6 +76,17 @@ describe('dialogues', () => {
     }
   })
 
+  it('gives every B2 city idioms, a long dialogue and argument bosses', () => {
+    for (const p of phases.filter((p) => p.cefr === 'B2')) {
+      expect(p.phrases?.length ?? 0, p.id).toBeGreaterThanOrEqual(12)
+      expect(p.dialogues?.length ?? 0, p.id).toBeGreaterThanOrEqual(1)
+      // The long dialogue: at least 10 answers.
+      for (const d of p.dialogues ?? []) expect(d.dialogue!.turns.filter((t) => t.speaker === 'you').length, d.id).toBeGreaterThanOrEqual(10)
+      expect(p.bossTalks?.length ?? 0, p.id).toBeGreaterThanOrEqual(2)
+      for (const d of p.bossTalks ?? []) expect(d.turns.filter((t) => t.speaker === 'you').length, p.id).toBeGreaterThanOrEqual(10)
+    }
+  })
+
   it.each(scenes)('%s is well formed', (_name, d) => {
     expect(d.scene.length).toBeGreaterThan(10)
     expect(d.scenePt.length).toBeGreaterThan(10)
