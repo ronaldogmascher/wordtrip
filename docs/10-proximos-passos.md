@@ -8,9 +8,9 @@ Legenda: ✅ **aprovado**, aguarda a ordem · 💭 **ideia**, ainda não decidid
 
 ## Rota principal (mapa)
 
-- ✅ **B2, 30 cidades até Nova York:** 50 palavras por cidade + cerca de 15 frases e expressões
-  idiomáticas ("break the ice", "call it a day") + um diálogo mais longo. Chefões viram conversas
-  com opinião e argumento (reclamar de uma conta, negociar um aluguel).
+- ✅ **B2, 30 cidades até Nova York:** em andamento, 4 de 30 feitas (Anchorage, Denali, Juneau e
+  Yukon); a próxima é Banff. Formato: 50 palavras + cerca de 15 expressões idiomáticas + um
+  diálogo longo por cidade, chefões com opinião e argumento. Lotes de 4 cidades, só com ordem.
 - ✅ **Jogo "Who am I?"** (estilo Perfil, no B2): cartas "I am a place / an object / a job" com até
   10 dicas em inglês, da mais difícil para a mais fácil; menos dicas = mais km e ⛽. Baralhos:
   Lugares dos EUA, Profissões, Comida, Objetos de casa, Filmes e séries, Negócios e finanças. O

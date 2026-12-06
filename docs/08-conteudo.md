@@ -11,6 +11,7 @@ histórias), e fica em `src/content/` sob CC BY-NC 4.0. Nada é copiado de dicio
 | `phases/NN-cidade.ts` | uma fase por cidade: id, número, nível, texto de chegada, as **50 palavras** (`senses`) e, quando houver, `phrases`, `dialogues`, `bossTalks` |
 | `phrases/a2.ts` | frases do dia a dia das 3 últimas cidades do A2 (Medellín, Cartagena, Panamá) |
 | `phrases/b1.ts`, `phrases/b1-<cidade>.ts` | por cidade do B1: frases do dia a dia, mini-diálogos e conversas do chefão |
+| `phrases/b2-<cidade>.ts` | por cidade do B2: ~15 expressões idiomáticas, um diálogo longo e as conversas de argumentação do chefão |
 | `examples/a1-NN.ts`, `a2-NN.ts`, `b1-NN.ts` | frases extras (2 por card) das cidades que nasceram com uma frase só; somadas aos exemplos do card em `content/index.ts` |
 | `stories.ts` | chefão (nome, ícone, descrição em PT) e curiosidade (PT e EN) de cada cidade, por phaseId |
 | `packs/<tema>.ts`, `packs/index.ts` | pacotes da lojinha (30 palavras cada) |
@@ -67,6 +68,9 @@ ambiguidade.
 2. Do B1 em diante, `phrases/b1-<cidade>.ts` com ~10 frases do dia a dia (mínimo 8), 3
    mini-diálogos e 3 conversas de chefão (8+ falas do viajante cada; cada tentativa sorteia uma),
    ligados na fase por `phrases`, `dialogues` e `bossTalks`.
+   No B2, `phrases/b2-<cidade>.ts` com ~15 expressões idiomáticas (mínimo 12), **um** diálogo
+   longo (10+ falas do viajante) e 2 conversas de chefão com opinião e argumento (reclamar,
+   negociar, debater; 10+ falas do viajante cada).
 3. Importe a fase em `content/index.ts` e acrescente-a ao array `phases` na ordem.
 4. Aumente `SHIPPED` do trecho em `journey.ts`.
 5. Acrescente o chefão e a curiosidade em `stories.ts`.
@@ -79,8 +83,8 @@ ambiguidade.
 
 **Estado atual:** A1 (12) e A2 (12) completos; B1 completo (26, de Costa Rica a
 Vancouver, a fronteira; o chefão de Vancouver tem conversas mais longas, e a 3ª, com 25 falas,
-relembra o trecho inteiro). B2 ainda sem conteúdo (formato planejado: expressões e o jogo
-"Who am I?", estilo Perfil). As cidades do A1, do A2 e as 14 primeiras do B1 têm as frases extras
+relembra o trecho inteiro). B2 com as 4 primeiras de 30 (Anchorage, Denali, Juneau e Yukon); a
+próxima é Banff. As cidades do A1, do A2 e as 14 primeiras do B1 têm as frases extras
 em `examples/`; Santa Fe em diante já nascem com 3 frases no próprio card.
 
 ## Como adicionar um pacote da lojinha

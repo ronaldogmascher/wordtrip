@@ -1,0 +1,233 @@
+import { dialogue, phrase } from '../../helpers.ts'
+import type { Dialogue, Sense } from '../../types.ts'
+
+// Yukon (B2): idioms and expressions, one long dialogue (an aurora night) and the boss conversations
+// (negotiating a winter cabin lease and complaining about life off the grid). Original content written for WordTrip.
+
+const p = (text: string, ipaUS: string, ipaUK: string, f: Omit<Parameters<typeof phrase>[3], 'cefr'>) =>
+  phrase(text, ipaUS, ipaUK, { cefr: 'B2', ...f })
+
+export const yukonPhrases: Sense[] = [
+  p("Strike gold", "straɪk ɡoʊld", "straɪk ɡəʊld", {
+    definition: "find something very valuable, or suddenly become very successful",
+    definitionPt: "Encontrar algo muito valioso, ou ter um sucesso repentino.",
+    translationPt: "Tirar a sorte grande, achar ouro",
+    example: { text: "Many came to strike ____, but few got rich.", answer: "gold", wrong: ["cold", "golf", "goal"], pt: "Muitos vieram tirar a sorte grande, mas poucos ficaram ricos." },
+    topics: ['money'],
+  }),
+  p("That’s a steal!", "ðæts ə stiːl", "ðæts ə stiːl", {
+    definition: "it is very cheap for what you get",
+    definitionPt: "Está muito barato pelo que oferece.",
+    translationPt: "Está de graça!",
+    example: { text: "A furnished cabin for that price? That’s a ____!", answer: "steal", wrong: ["steel", "stale", "seal"], pt: "Uma cabana mobiliada por esse preço? Está de graça!" },
+    topics: ['money'],
+  }),
+  p("In the ballpark", "ɪn ðə ˈbɔːlpɑːrk", "ɪn ðə ˈbɔːlpɑːk", {
+    definition: "close to the right number or amount",
+    definitionPt: "Perto do número ou do valor certo.",
+    translationPt: "Mais ou menos dentro do esperado",
+    example: { text: "Twelve hundred a month is in the ____ of what I expected.", answer: "ballpark", wrong: ["ballpoint", "backpack", "ballroom"], pt: "Mil e duzentos por mês está mais ou menos dentro do que eu esperava." },
+    topics: ['money'],
+  }),
+  p("Drive a hard bargain", "draɪv ə hɑːrd ˈbɑːrɡən", "draɪv ə hɑːd ˈbɑːɡɪn", {
+    definition: "be tough when you discuss a price, and not accept less than you want",
+    definitionPt: "Ser durão ao discutir um preço e não aceitar menos do que quer.",
+    translationPt: "Negociar duro, pechinchar muito",
+    example: { text: "You drive a hard ____, but I like you.", answer: "bargain", wrong: ["bargains", "burden", "barn"], pt: "Você negocia duro, mas eu gosto de você." },
+    topics: ['money', 'communication'],
+  }),
+  p("She won’t budge", "ʃi woʊnt bʌdʒ", "ʃi wəʊnt bʌdʒ", {
+    definition: "she refuses to change her decision or her position",
+    definitionPt: "Ela se recusa a mudar a decisão ou a posição.",
+    translationPt: "Ela não cede",
+    example: { text: "I asked for a lower price, but she won’t ____.", answer: "budge", wrong: ["badge", "budget", "judge"], pt: "Pedi um preço mais baixo, mas ela não cede." },
+    topics: ['communication'],
+  }),
+  p("This is my final offer", "ðɪs ɪz maɪ ˈfaɪnəl ˈɔːfər", "ðɪs ɪz maɪ ˈfaɪnəl ˈɒfə", {
+    definition: "this is the last price I will propose; I won’t change it again",
+    definitionPt: "Este é o último preço que vou propor; não vou mudar de novo.",
+    translationPt: "Esta é a minha última proposta",
+    example: { text: "Eleven hundred, and this is my final ____.", answer: "offer", wrong: ["office", "order", "offers"], pt: "Mil e cem, e esta é a minha última proposta." },
+    topics: ['money', 'communication'],
+  }),
+  p("Cut me some slack", "kʌt mi sʌm slæk", "kʌt mi sʌm slæk", {
+    definition: "be less strict with me, and don’t judge me so hard",
+    definitionPt: "Seja menos rígido comigo e não me julgue com tanto rigor.",
+    translationPt: "Pega leve comigo",
+    example: { text: "It’s my first winter here, so cut me some ____.", answer: "slack", wrong: ["snack", "slacks", "stack"], pt: "É o meu primeiro inverno aqui, então pega leve comigo." },
+    topics: ['communication'],
+  }),
+  p("At the end of the day", "æt ði end əv ðə deɪ", "æt ði end əv ðə deɪ", {
+    definition: "when everything is considered; what matters most is",
+    definitionPt: "Considerando tudo; o que mais importa é.",
+    translationPt: "No fim das contas",
+    example: { text: "At the end of the ____, the cabin is warm and that’s what matters.", answer: "day", wrong: ["way", "days", "date"], pt: "No fim das contas, a cabana está quente e é isso que importa." },
+    topics: ['communication'],
+  }),
+  p("Get cold feet", "ɡet koʊld fiːt", "ɡet kəʊld fiːt", {
+    definition: "suddenly feel nervous and almost decide not to do something",
+    definitionPt: "De repente ficar nervoso e quase desistir de fazer algo.",
+    translationPt: "Amarelar, ficar com medo na hora",
+    example: { text: "I almost got cold ____ before signing the lease.", answer: "feet", wrong: ["foot", "feat", "fees"], pt: "Quase amarelei antes de assinar o contrato." },
+    topics: ['feelings'],
+  }),
+  p("Over the moon", "ˈoʊvər ðə muːn", "ˈəʊvə ðə muːn", {
+    definition: "extremely happy",
+    definitionPt: "Extremamente feliz.",
+    translationPt: "Nas nuvens, radiante",
+    example: { text: "We saw the aurora on our first night, and we were over the ____!", answer: "moon", wrong: ["mood", "moan", "noon"], pt: "Vimos a aurora na primeira noite e ficamos radiantes!" },
+    topics: ['feelings'],
+  }),
+  p("A once-in-a-lifetime experience", "ə ˌwʌns ɪn ə ˈlaɪftaɪm ɪkˈspɪriəns", "ə ˌwʌns ɪn ə ˈlaɪftaɪm ɪkˈspɪəriəns", {
+    definition: "something so special that it will probably happen to you only one time",
+    definitionPt: "Algo tão especial que provavelmente só vai acontecer uma vez com você.",
+    translationPt: "Uma experiência única na vida",
+    example: { text: "Seeing the northern lights was a once-in-a-lifetime ____.", answer: "experience", wrong: ["experiment", "expense", "experiences"], pt: "Ver a aurora boreal foi uma experiência única na vida." },
+    topics: ['feelings', 'places'],
+  }),
+  p("On my bucket list", "ɑːn maɪ ˈbʌkɪt lɪst", "ɒn maɪ ˈbʌkɪt lɪst", {
+    definition: "among the things I want to do before I die",
+    definitionPt: "Entre as coisas que quero fazer antes de morrer.",
+    translationPt: "Na minha lista de sonhos",
+    example: { text: "The aurora has been on my ____ list for years.", answer: "bucket", wrong: ["basket", "pocket", "buckets"], pt: "A aurora está na minha lista de sonhos há anos." },
+    topics: ['places', 'feelings'],
+  }),
+  p("In the dead of winter", "ɪn ðə ded əv ˈwɪntər", "ɪn ðə ded əv ˈwɪntə", {
+    definition: "in the coldest and darkest part of the cold season",
+    definitionPt: "Na parte mais fria e escura da estação fria.",
+    translationPt: "Em pleno inverno",
+    example: { text: "In the ____ of winter, the sun rises after ten.", answer: "dead", wrong: ["death", "deed", "bed"], pt: "Em pleno inverno, o sol nasce depois das dez." },
+    topics: ['nature', 'time'],
+  }),
+  p("Name your price", "neɪm jɔːr praɪs", "neɪm jɔː praɪs", {
+    definition: "tell me how much money you want",
+    definitionPt: "Diga quanto dinheiro você quer.",
+    translationPt: "Diga o seu preço",
+    example: { text: "Tell me what you want: name your ____.", answer: "price", wrong: ["prize", "place", "prices"], pt: "Diga o que você quer: diga o seu preço." },
+    topics: ['money'],
+  }),
+  p("It’s a deal!", "ɪts ə diːl", "ɪts ə diːl", {
+    definition: "I agree to your proposal",
+    definitionPt: "Eu aceito a sua proposta.",
+    translationPt: "Fechado!",
+    example: { text: "Eleven hundred a month with firewood? It’s a ____!", answer: "deal", wrong: ["dial", "meal", "deals"], pt: "Mil e cem por mês com lenha? Fechado!" },
+    topics: ['money', 'communication'],
+  }),
+]
+
+const dlg1: Sense = dialogue("yukon-aurora-night", "An aurora night", {
+  cefr: 'B2',
+  summaryPt: "Numa noite de −35 °C com um guia: tripé, exposição, partículas do sol e a aurora dançando",
+  topics: ['nature', 'hobbies'],
+  dialogue: {
+    scene: "You join a night tour to photograph the northern lights outside Whitehorse. A guide helps you with the camera while you wait.",
+    scenePt: "Você entra num passeio noturno para fotografar a aurora boreal perto de Whitehorse. Um guia ajuda com a câmera enquanto vocês esperam.",
+    partner: { name: "Kai, the aurora guide", icon: "📸" },
+    turns: [
+      { speaker: 'them', text: "Welcome to the aurora camp! Is this your first time this far north?", pt: "Bem-vindos ao acampamento da aurora! É a primeira vez de vocês tão ao norte?" },
+      { speaker: 'you', text: "Yes! The aurora has been on my ____ list for years.", answer: "bucket", wrong: ["basket", "pocket", "buckets"], pt: "Sim! A aurora está na minha lista de sonhos há anos." },
+      { speaker: 'them', text: "Then tonight is your night. Did you bring a camera?", pt: "Então hoje é a sua noite. Trouxe câmera?" },
+      { speaker: 'you', text: "Yes, and I know you need a ____ to photograph the northern lights.", answer: "tripod", wrong: ["tripods", "trophy", "triangle"], pt: "Sim, e sei que você precisa de um tripé para fotografar a aurora boreal." },
+      { speaker: 'them', text: "Good. Which lens did you bring?", pt: "Ótimo. Que lente você trouxe?" },
+      { speaker: 'you', text: "This one. A wide-angle ____ shows more of the sky.", answer: "lens", wrong: ["lenses", "lane", "less"], pt: "Esta. Uma lente grande-angular mostra mais do céu." },
+      { speaker: 'them', text: "Perfect. And your settings?", pt: "Perfeito. E as configurações?" },
+      { speaker: 'you', text: "Use a long ____, about ten seconds, for the aurora. Is that right?", answer: "exposure", wrong: ["exposures", "explosion", "composure"], pt: "Use uma exposição longa, de uns dez segundos, para a aurora. Está certo?" },
+      { speaker: 'them', text: "Exactly. While we wait... do you know what the aurora actually is?", pt: "Exatamente. Enquanto esperamos... sabe o que a aurora é de verdade?" },
+      { speaker: 'you', text: "I read that the aurora happens when ____ from the sun hit our atmosphere.", answer: "particles", wrong: ["particle", "parties", "articles"], pt: "Li que a aurora acontece quando partículas do sol atingem a nossa atmosfera." },
+      { speaker: 'them', text: "Right. But why do we see it here and not in Brazil?", pt: "Isso. Mas por que a vemos aqui e não no Brasil?" },
+      { speaker: 'you', text: "Because the Earth’s ____ field pulls the sun’s particles toward the poles.", answer: "magnetic", wrong: ["magnet", "magical", "majestic"], pt: "Porque o campo magnético da Terra puxa as partículas do sol para os polos." },
+      { speaker: 'them', text: "You did your homework! Look over there, above the trees. What do you see?", pt: "Fez a lição de casa! Olhe ali, acima das árvores. O que você vê?" },
+      { speaker: 'you', text: "Just a ____ gray cloud... is that the aurora?", answer: "faint", wrong: ["fate", "paint", "fainted"], pt: "Só uma nuvem cinza fraquinha... aquilo é a aurora?" },
+      { speaker: 'them', text: "Yes! Wait a minute... here it comes!", pt: "É! Espere um minuto... lá vem ela!" },
+      { speaker: 'you', text: "Wow! The aurora ____ like a curtain in the wind!", answer: "wavers", wrong: ["waivers", "weavers", "waver"], pt: "Uau! A aurora ondula como uma cortina ao vento!" },
+      { speaker: 'them', text: "Shh. Turn off your flashlight and listen.", pt: "Shh. Desliguem a lanterna e escutem." },
+      { speaker: 'you', text: "Nothing... The silence in the frozen forest is ____.", answer: "eerie", wrong: ["airy", "early", "eerily"], pt: "Nada... O silêncio na floresta congelada é sinistro." },
+      { speaker: 'them', text: "How are your fingers? It’s minus thirty-five.", pt: "Como estão os seus dedos? Está fazendo menos trinta e cinco." },
+      { speaker: 'you', text: "The night is ____, but the sky is perfect. I’m staying!", answer: "frigid", wrong: ["rigid", "frigidly", "fridge"], pt: "A noite está gelada, mas o céu está perfeito. Eu fico!" },
+      { speaker: 'them', text: "Ha! Back at the van now. So, how long did the show last?", pt: "Ha! De volta à van. E então, quanto tempo durou o espetáculo?" },
+      { speaker: 'you', text: "Green lights ____ across the sky for an hour. Amazing!", answer: "flickered", wrong: ["flicked", "flickers", "flowered"], pt: "Luzes verdes tremeluziram pelo céu por uma hora. Incrível!" },
+      { speaker: 'them', text: "How do you feel?", pt: "Como você está se sentindo?" },
+      { speaker: 'you', text: "I can’t believe it. I’m over the ____!", answer: "moon", wrong: ["mood", "moan", "noon"], pt: "Não acredito. Estou radiante!" },
+      { speaker: 'them', text: "Was it worth the cold?", pt: "Valeu o frio?" },
+      { speaker: 'you', text: "Absolutely. Seeing the northern lights was a once-in-a-lifetime ____.", answer: "experience", wrong: ["experiment", "expense", "experiences"], pt: "Com certeza. Ver a aurora boreal foi uma experiência única na vida." },
+    ],
+  },
+})
+
+export const yukonDialogues: Sense[] = [dlg1]
+
+const marge = { name: "Marge, a dona das cabanas", icon: "🪵" }
+
+const boss1: Dialogue = {
+  scene: "You want to spend the winter in a log cabin by a lake. Marge, the owner, is famous for never lowering her prices.",
+  scenePt: "Você quer passar o inverno numa cabana de troncos à beira de um lago. A Marge, a dona, é famosa por nunca baixar os preços.",
+  partner: marge,
+  turns: [
+    { speaker: 'them', text: "So, you want the cabin by the lake. It’s twelve hundred a month.", pt: "Então você quer a cabana do lago. São mil e duzentos por mês." },
+    { speaker: 'you', text: "OK. Twelve hundred a month is in the ____ of what I expected.", answer: "ballpark", wrong: ["ballpoint", "backpack", "ballroom"], pt: "Tá. Mil e duzentos por mês está mais ou menos dentro do que eu esperava." },
+    { speaker: 'them', text: "Good. The lease is for three months, from November to January.", pt: "Ótimo. O contrato é de três meses, de novembro a janeiro." },
+    { speaker: 'you', text: "And are ____ included in the rent?", answer: "utilities", wrong: ["utility", "facilities", "utensils"], pt: "E as contas de luz e água estão incluídas no aluguel?" },
+    { speaker: 'them', text: "Electricity and water, yes. Firewood, no.", pt: "Luz e água, sim. Lenha, não." },
+    { speaker: 'you', text: "I saw the photos. The cabin is fully ____: beds, table, pots and blankets, right?", answer: "furnished", wrong: ["furniture", "furnace", "furnishes"], pt: "Vi as fotos. A cabana é toda mobiliada: camas, mesa, panelas e cobertores, certo?" },
+    { speaker: 'them', text: "Everything you need. You just bring food.", pt: "Tudo o que você precisa. Só traga comida." },
+    { speaker: 'you', text: "The ad said the price is ____ if you stay all winter.", answer: "negotiable", wrong: ["negotiate", "navigable", "noticeable"], pt: "O anúncio dizia que o preço é negociável se a gente ficar o inverno todo." },
+    { speaker: 'them', text: "Hmm. The ad says a lot of things.", pt: "Hmm. O anúncio diz muita coisa." },
+    { speaker: 'you', text: "So can we ____? I’d like to stay longer for less.", answer: "negotiate", wrong: ["negotiable", "navigate", "nominate"], pt: "Então podemos negociar? Eu gostaria de ficar mais tempo pagando menos." },
+    { speaker: 'them', text: "Why should I give you a discount?", pt: "Por que eu deveria te dar desconto?" },
+    { speaker: 'you', text: "Because a monthly rental is ____ cheaper than a hotel. Otherwise, I go to a hotel.", answer: "considerably", wrong: ["considerable", "considerately", "consistently"], pt: "Porque um aluguel mensal é bem mais barato que um hotel. Senão, eu vou para um hotel." },
+    { speaker: 'them', text: "Fine. Make me an offer.", pt: "Tá bom. Me faça uma proposta." },
+    { speaker: 'you', text: "Here’s my ____: one thousand a month, firewood included.", answer: "counteroffer", wrong: ["counterpart", "countdown", "counteroffers"], pt: "Aqui está a minha contraproposta: mil por mês, com lenha." },
+    { speaker: 'them', text: "One thousand? No way. Eleven fifty, no firewood.", pt: "Mil? De jeito nenhum. Mil cento e cinquenta, sem lenha." },
+    { speaker: 'you', text: "Your new offer is only ____ better than the first one.", answer: "marginally", wrong: ["marginal", "mainly", "magically"], pt: "A sua nova oferta é só um pouquinho melhor que a primeira." },
+    { speaker: 'them', text: "It’s a fair price. And you’re new here, you don’t know how winter works.", pt: "É um preço justo. E você é novo aqui, não sabe como o inverno funciona." },
+    { speaker: 'you', text: "Exactly, it’s my first winter here, so cut me some ____.", answer: "slack", wrong: ["snack", "slacks", "stack"], pt: "Exatamente, é o meu primeiro inverno aqui, então pega leve comigo." },
+    { speaker: 'them', text: "Ha! First winter or not, the price is the price.", pt: "Ha! Primeiro inverno ou não, o preço é o preço." },
+    { speaker: 'you', text: "I can make one ____: I’ll pay two months in advance.", answer: "concession", wrong: ["confession", "concussion", "concessions"], pt: "Posso fazer uma concessão: pago dois meses adiantados." },
+    { speaker: 'them', text: "Two months in advance... OK, eleven hundred. But no firewood.", pt: "Dois meses adiantados... Tá, mil e cem. Mas sem lenha." },
+    { speaker: 'you', text: "Eleven hundred, and this is my final ____. Firewood included.", answer: "offer", wrong: ["office", "order", "offers"], pt: "Mil e cem, e esta é a minha última proposta. Com lenha." },
+    { speaker: 'them', text: "You drive a hard bargain... Fine, I’ll include the firewood. But there’s one rule: nobody else lives in my cabin.", pt: "Você negocia duro... Tá, eu incluo a lenha. Mas tem uma regra: mais ninguém mora na minha cabana." },
+    { speaker: 'you', text: "Understood. I can’t ____ the cabin without your permission.", answer: "sublet", wrong: ["subtract", "sublets", "submit"], pt: "Entendido. Não posso sublocar a cabana sem a sua permissão." },
+    { speaker: 'them', text: "Exactly. So, eleven hundred a month, with firewood. Do we agree?", pt: "Exatamente. Então, mil e cem por mês, com lenha. Combinado?" },
+    { speaker: 'you', text: "Eleven hundred a month with firewood? It’s a ____!", answer: "deal", wrong: ["dial", "meal", "deals"], pt: "Mil e cem por mês com lenha? Fechado!" },
+    { speaker: 'them', text: "And between us, for a cabin by the lake, you got a great price.", pt: "E cá entre nós, por uma cabana à beira do lago, você conseguiu um ótimo preço." },
+    { speaker: 'you', text: "I know! A furnished cabin for that price? That’s a ____!", answer: "steal", wrong: ["steel", "stale", "seal"], pt: "Eu sei! Uma cabana mobiliada por esse preço? Está de graça!" },
+  ],
+}
+
+const boss2: Dialogue = {
+  scene: "Two weeks later, after a terrible night in the cabin, you knock on Marge’s door. She thinks life off the grid is supposed to be tough.",
+  scenePt: "Duas semanas depois, após uma noite terrível na cabana, você bate na porta da Marge. Ela acha que a vida fora da rede tem que ser dura mesmo.",
+  partner: marge,
+  turns: [
+    { speaker: 'them', text: "Good morning! You look tired. Everything OK in the cabin?", pt: "Bom dia! Você parece cansado. Tudo bem na cabana?" },
+    { speaker: 'you', text: "Not really. The ____ went out at night, and we woke up freezing.", answer: "stove", wrong: ["stone", "store", "stoves"], pt: "Não muito. O fogão a lenha apagou de noite, e acordamos congelando." },
+    { speaker: 'them', text: "Did you put enough wood in it?", pt: "Vocês colocaram lenha suficiente?" },
+    { speaker: 'you', text: "Yes, but the ____ was blocked, and smoke filled the cabin.", answer: "chimney", wrong: ["chimneys", "journey", "chimera"], pt: "Sim, mas a chaminé estava entupida, e a fumaça encheu a cabana." },
+    { speaker: 'them', text: "Oh, that old chimney. It happens.", pt: "Ah, aquela chaminé velha. Acontece." },
+    { speaker: 'you', text: "And the walls are thin. You ____ on insulation, and the cabin was freezing.", answer: "skimped", wrong: ["skimps", "skimmed", "slumped"], pt: "E as paredes são finas. Você economizou no isolamento, e a cabana estava congelando." },
+    { speaker: 'them', text: "Those walls are a hundred years old. They’re part of the charm!", pt: "Essas paredes têm cem anos. Fazem parte do charme!" },
+    { speaker: 'you', text: "Charm doesn’t keep us warm. You should ____ the walls before the winter.", answer: "insulate", wrong: ["insult", "isolate", "insulates"], pt: "Charme não nos aquece. Você deveria isolar as paredes antes do inverno." },
+    { speaker: 'them', text: "It’s already winter! Just use the kerosene heater.", pt: "Já é inverno! É só usar o aquecedor a querosene." },
+    { speaker: 'you', text: "We did, but we ran out of ____ on the coldest night.", answer: "kerosene", wrong: ["keratin", "kennel", "carousel"], pt: "Usamos, mas o querosene acabou na noite mais fria." },
+    { speaker: 'them', text: "Careful with that heater, by the way.", pt: "Cuidado com esse aquecedor, aliás." },
+    { speaker: 'you', text: "I know. ____ the cabin when you use the kerosene heater.", answer: "Ventilate", accepted: ["ventilate"], wrong: ["Ventilation", "Vacate", "Validate"], pt: "Eu sei. Areje a cabana quando usar o aquecedor a querosene." },
+    { speaker: 'them', text: "And the generator? It works, right?", pt: "E o gerador? Funciona, né?" },
+    { speaker: 'you', text: "No. The ____ broke, so we used candles.", answer: "generator", wrong: ["generation", "generous", "operator"], pt: "Não. O gerador quebrou, então usamos velas." },
+    { speaker: 'them', text: "Honey, this is the Yukon. Life off the grid is supposed to be tough.", pt: "Querido, aqui é o Yukon. A vida fora da rede é para ser dura." },
+    { speaker: 'you', text: "I know many cabins here are ____, with solar panels and a generator. But they work!", answer: "off-grid", wrong: ["off-road", "overgrown", "offbeat"], pt: "Sei que muitas cabanas aqui são fora da rede, com painéis solares e um gerador. Mas elas funcionam!" },
+    { speaker: 'them', text: "In my day, people didn’t complain. They lived with nothing.", pt: "No meu tempo, ninguém reclamava. Viviam sem nada." },
+    { speaker: 'you', text: "That’s true. The first miners had to be ____ for the whole winter.", answer: "self-sufficient", wrong: ["self-centered", "self-conscious", "sufficient"], pt: "É verdade. Os primeiros garimpeiros tinham que ser autossuficientes o inverno inteiro." },
+    { speaker: 'them', text: "Exactly! And they loved the peace and quiet.", pt: "Exatamente! E eles adoravam a paz e o sossego." },
+    { speaker: 'you', text: "Some people love the ____ of the north. But we’re not miners, we’re paying customers!", answer: "isolation", wrong: ["insulation", "isolated", "installation"], pt: "Algumas pessoas adoram o isolamento do norte. Mas não somos garimpeiros, somos clientes pagantes!" },
+    { speaker: 'them', text: "Fair enough. Do you have enough firewood, at least?", pt: "Justo. Pelo menos vocês têm lenha suficiente?" },
+    { speaker: 'you', text: "No. Our firewood is ____; we need more before the storm.", answer: "dwindling", wrong: ["dwindle", "dwelling", "dangling"], pt: "Não. A nossa lenha está acabando; precisamos de mais antes da tempestade." },
+    { speaker: 'them', text: "Take more from mine, then.", pt: "Então peguem mais da minha." },
+    { speaker: 'you', text: "But you told me the ____ behind the cabin must last all winter.", answer: "woodpile", wrong: ["woodpiles", "woodpecker", "wildfire"], pt: "Mas você me disse que a pilha de lenha atrás da cabana tem que durar o inverno todo." },
+    { speaker: 'them', text: "Hmm... OK. I’ll bring more wood and clean the chimney today. And I’ll send someone to fix the generator.", pt: "Hmm... Tá. Eu trago mais lenha e limpo a chaminé hoje. E mando alguém consertar o gerador." },
+    { speaker: 'you', text: "Thank you. At the end of the ____, a warm cabin is all we want.", answer: "day", wrong: ["way", "days", "date"], pt: "Obrigado. No fim das contas, uma cabana quente é tudo o que queremos." },
+    { speaker: 'them', text: "And that stove is older than me, but it’s strong.", pt: "E aquele fogão é mais velho do que eu, mas é forte." },
+    { speaker: 'you', text: "Ha! This stove will ____ all of us!", answer: "outlast", wrong: ["outcast", "outlasts", "outlet"], pt: "Ha! Esse fogão vai durar mais que todos nós!" },
+  ],
+}
+
+export const yukonBosses: Dialogue[] = [boss1, boss2]
